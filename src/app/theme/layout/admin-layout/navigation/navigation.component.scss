@@ -125,3 +125,27 @@
   background: #edf2ff;
   color: #1b3db4;
 }
+/* ================= COMPANY ITEM ================= */
+
+.company-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* circle logo */
+.company-logo {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: contain;
+  border: 1px solid #e2e6f0;
+  background: #f5f7ff;
+}
+
+/* company name */
+.company-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: #2b3550;
+}

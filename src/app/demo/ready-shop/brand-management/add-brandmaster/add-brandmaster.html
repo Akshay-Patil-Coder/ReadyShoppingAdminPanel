@@ -1,6 +1,6 @@
 <div class="card border-2">
   <div class="card-body">
-    <form [formGroup]="brandForm"(ngSubmit)="isEdit ? onUpdate() : onSave()">
+    <form [formGroup]="brandForm" (ngSubmit)="isEdit ? onUpdate() : onSave()">
 
       <div class="row">
         <h5 class="mb-4 text-start">Add New Brand</h5>
@@ -31,7 +31,7 @@
             <input type="file" id="brandImage" class="form-control" accept="image/*" (change)="onFileChange($event)" />
           </div>
           <div class="mt-0">
-            <img id="imagePreview" src="" alt="Preview" class="img-fluid rounded shadow-sm mt-4" 
+            <img id="imagePreview" src="" alt="Preview" class="img-fluid rounded shadow-sm mt-4"
               style="display:none; max-height:100px;" />
           </div>
 
@@ -50,20 +50,17 @@
 
 <div class="container mt-4" *ngIf="(alreadyselectsubCategorylist?.length || subCategorylist?.length)">
   <div class="row g-4">
-
+    <h3 class="text-info">Select Category</h3>
     <!-- Combined Loop -->
     <div class="col-md-3" *ngFor="let leaf of getAllSubCategories()">
       <div class="card product-card shadow-sm border-2">
         <div class="card-img-top position-relative">
-          <img [src]="getLeafImageUrl(leaf)" [alt]="leaf.categoryName"
-               class="img-fluid" (error)="onImgError($event)" />
+          <img [src]="getLeafImageUrl(leaf)" [alt]="leaf.categoryName" class="img-fluid" (error)="onImgError($event)" />
 
           <div class="position-absolute top-0 end-0 m-2">
-            <input type="checkbox"
-                   class="form-check-input"
-                   title="Add to Wishlist"
-                   (change)="toggleLeaf(leaf._id, $event.target.checked)"
-                   [checked]="selectedSubCategoryIds?.includes(leaf._id)" />
+            <input type="checkbox" class="form-check-input" title="Add to Wishlist"
+              (change)="toggleLeaf(leaf._id, $event.target.checked)"
+              [checked]="selectedSubCategoryIds?.includes(leaf._id)" />
           </div>
         </div>
 
@@ -75,7 +72,7 @@
 
       </div>
     </div>
-    
+
   </div>
 </div>
 

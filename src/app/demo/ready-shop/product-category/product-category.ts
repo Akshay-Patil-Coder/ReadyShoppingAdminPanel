@@ -157,7 +157,6 @@ export class ProductCategory {
     } else {
       this.categoryService.addCategory(formData).subscribe({
         next: (res: any) => {
-          console.log("add category....",res)
           if (res.success) {
             this.toastr.success('Category added');
             this.modalRef.hide();

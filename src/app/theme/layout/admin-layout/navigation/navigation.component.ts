@@ -55,7 +55,7 @@ export class NavigationComponent implements OnInit {
   public filteredNavItems: any[] = [];
 
   // Constructor
-  constructor() {
+  constructor(private globalService: Globalservice) {
     this.windowWidth = window.innerWidth;
     this.navCollapsedMob = false;
     effect(() => {
@@ -89,7 +89,10 @@ export class NavigationComponent implements OnInit {
     document.querySelector('app-navigation.pc-sidebar')?.classList.add('coded-trigger');
   }
 
-
+  get imageBaseUrl() {
+    return this.globalService.imageBaseUrl;
+  }
+  
   getcompanies() {
     try {
       this.companyservice.getCompanies().subscribe({
@@ -149,7 +152,7 @@ export class NavigationComponent implements OnInit {
     // clear previous
     this.navFunctions = [];
     this.selectedCompanyData = null;
-    
+
     if (this.selectedCompanyId) {
       this.getAdminUsersData(this.selectedCompanyId);
     }

@@ -64,8 +64,8 @@ export class AuthLoginComponent implements OnInit {
       return Swal.fire({
         icon: 'error',
         title: 'Required!',
-        text: 'Please provide all fields or select a role',
-        confirmButtonColor: '#d33'
+        text: 'Please provide all fields or select a role OR Wrong Password',
+        confirmButtonColor: 'hsl(218, 71%, 53%)'
       });
     }
 
@@ -83,7 +83,6 @@ export class AuthLoginComponent implements OnInit {
         loginMethod = this.loginservice.ServiceProviderLogin(this.loginForm.value);
       }
       else {
-        console.warn(userRole, '........')
         return Swal.fire({
           icon: 'error',
           title: 'Invalid Role',
@@ -102,9 +101,6 @@ export class AuthLoginComponent implements OnInit {
               confirmButtonColor: '#d33'
             });
           }
-
-          console.log('login succefully : ', data);
-
           Swal.fire({
             icon: 'success',
             title: 'Login Successful',
@@ -113,10 +109,6 @@ export class AuthLoginComponent implements OnInit {
           });
 
           localStorage.setItem('access_token', data.token);
-          // localStorage.setItem('role', data.role);
-          // localStorage.setItem('companyId', data.companyId || '');
-          // console.log('service provider id ', data.serviceprovider);
-          // localStorage.setItem('ServiceProviderId', data.ServiceProviderId || '')
         },
       })
 
@@ -150,4 +142,8 @@ export class AuthLoginComponent implements OnInit {
 
     }
   }
+
+
+
+  
 }

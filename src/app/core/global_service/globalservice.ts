@@ -23,6 +23,8 @@ export class Globalservice {
   ProductImage = `${this.baseUrl}/ProductImage/`
   BatchImages = `${this.baseUrl}/BatchImages/`
   FunctionallityLogo = `${this.baseUrl}/FunctionallityLogos/`
+  imageBaseUrl = `${this.baseUrl}/CompanyLogos/`;
+
 
   UserData: any;
   token: any;

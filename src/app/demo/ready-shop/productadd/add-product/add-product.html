@@ -1,3 +1,11 @@
+<div class="loader-overlay" *ngIf="isLoading">
+    <div class="loader-box">
+        <div class="spinner-border text-primary" role="status"></div>
+        <p class="mt-2">Please wait, saving data...</p>
+    </div>
+</div>
+
+
 <div class="container mt-4">
     <div class="card shadow-sm p-3" style="max-width: 1000px; margin: auto;">
         <h5 class="mb-3">Add Product</h5>
@@ -80,25 +88,23 @@
                 <!-- Product Images -->
                 <div class="col-md-6 mb-3">
                     <label class="form-label">Common Images</label>
-                
+
                     <input type="file" class="form-control" multiple (change)="onFileSelect($event)">
-                
+
                     <!-- Image Preview -->
                     <div class="row mt-2">
-                        <div class="col-4 col-sm-3 col-lg-2 mb-2 position-relative" *ngFor="let img of imagePreviewsCommon; let i=index">
-                
+                        <div class="col-4 col-sm-3 col-lg-2 mb-2 position-relative"
+                            *ngFor="let img of imagePreviewsCommon; let i=index">
+
                             <!-- Remove Button -->
-                            <button type="button"
-                                    class="btn btn-danger btn-sm position-absolute top-0 end-0 px-1 py-0"
-                                    style="z-index:3"
-                                    (click)="removeImage(i)">X</button>
-                
-                            <img [src]="img" class="img-thumbnail" 
-                                 style="width:100%; height:100px; object-fit:cover;">
+                            <button type="button" class="btn btn-danger btn-sm position-absolute top-0 end-0 px-1 py-0"
+                                style="z-index:3" (click)="removeImage(i)">X</button>
+
+                            <img [src]="img" class="img-thumbnail" style="width:100%; height:100px; object-fit:cover;">
                         </div>
                     </div>
                 </div>
-                
+
 
 
                 <!-- Product Videos -->
@@ -162,8 +168,8 @@
                         <!-- Amount -->
                         <div class="col-md-6 mb-3">
                             <label class="form-label">Amount</label>
-                            <input type="number" class="form-control" formControlName="amount" 
-                            [ngClass]="{'is-invalid': card.get('amount')?.invalid && card.get('amount')?.touched}" />
+                            <input type="number" class="form-control" formControlName="amount"
+                                [ngClass]="{'is-invalid': card.get('amount')?.invalid && card.get('amount')?.touched}" />
                         </div>
 
                         <!-- Expiry -->
@@ -219,68 +225,68 @@
                         <div class="col-md-12 mb-3">
                             <label class="form-label">Variant Product Name</label>
                             <input type="text" class="form-control" formControlName="varientProductName"
-                            [ngClass]="{'is-invalid': variant.get('varientProductName')?.invalid && variant.get('varientProductName')?.touched}" />
+                                [ngClass]="{'is-invalid': variant.get('varientProductName')?.invalid && variant.get('varientProductName')?.touched}" />
                         </div>
 
                         <!-- Price -->
                         <div class="col-md-12 mb-3">
                             <label class="form-label">Price</label>
                             <input type="number" class="form-control" formControlName="price"
-                            [ngClass]="{'is-invalid': variant.get('price')?.invalid && variant.get('price')?.touched}" />
+                                [ngClass]="{'is-invalid': variant.get('price')?.invalid && variant.get('price')?.touched}" />
                         </div>
 
                         <!-- Offer Percentage -->
                         <div class="col-md-12 mb-3">
                             <label class="form-label">Offer Percentage</label>
-                            <input type="number" class="form-control" formControlName="offerPercentage"
-                            [ngClass]="{'is-invalid': variant.get('offerPercentage')?.invalid && variant.get('offerPercentage')?.touched}" />
+                            <input type="number" class="form-control" formControlName="offerPercentage" />
                         </div>
+
                         <div class="row">
                             <!-- Inventory Base -->
                             <div class="col-md-4 mb-3">
-                              <label class="form-label">Inventory Based</label>
-                              <select class="form-control" formControlName="inventoryBase">
-                                <option [value]="true">Yes</option>
-                                <option [value]="false">No</option>
-                              </select>
+                                <label class="form-label">Inventory Based</label>
+                                <select class="form-control" formControlName="inventoryBase">
+                                    <option [ngValue]="true">Yes</option>
+                                    <option [ngValue]="false">No</option>
+                                </select>
                             </div>
-                          
+
                             <!-- Stock -->
                             <div class="col-md-4 mb-3">
-                              <label class="form-label">Stock</label>
-                              <input
-                                type="number"
-                                class="form-control"
-                                formControlName="stock"
-                                min="0"
-                              />
+                                <label class="form-label">Stock</label>
+                                <input type="number" class="form-control" formControlName="stock" />
                             </div>
-                          
+
                             <!-- Available Stock -->
                             <div class="col-md-4 mb-3">
-                              <label class="form-label">Available Stock</label>
-                              <input
-                                type="number"
-                                class="form-control"
-                                formControlName="AvailableStock"
-                                min="0"
-                              />
+                                <label class="form-label">Available Stock</label>
+                                <input type="number" class="form-control" formControlName="AvailableStock" />
                             </div>
-                          </div>
-                          
+                        </div>
+
 
                         <!-- Variant Product Images -->
                         <div class="col-md-12 mb-3">
                             <label class="form-label">Variant Product Images</label>
-                            <input type="file" class="form-control" multiple (change)="onVariantImageSelect($event, i)">
+                            <input type="file" class="form-control" multiple #variantFileInput
+                                (change)="onVariantImageSelect($event, i)">
 
                             <!-- Image Preview -->
                             <div class="row mt-2">
-                                <div class="col-4 mb-2" *ngFor="let img of variantss.at(i).value.imagePreviews">
+                                <div class="col-4 mb-2 position-relative"
+                                    *ngFor="let img of imagePreviewsVariant[i]; let imgIndex = index">
                                     <img [src]="img" class="img-thumbnail"
-                                        style="width:100%; height:100px; object-fit:cover;">
+                                        style="width:100%; height:100px; object-fit:cover;" />
+
+                                    <!-- Cancel Button -->
+                                    <button type="button"
+                                        class="btn btn-danger btn-sm position-absolute top-0 end-0 m-1"
+                                        (click)="removeVariantImage(i, imgIndex)">
+                                        ✕
+                                    </button>
                                 </div>
                             </div>
+
 
 
 
@@ -290,14 +296,16 @@
                                 <!-- Head -->
                                 <div class="mb-2">
                                     <!-- use formControlName because parent [formGroup] is set -->
-                                    <input type="text" class="form-control" placeholder="Head" formControlName="descriptionHead1" 
-                                    [ngClass]="{'is-invalid': variant.get('descriptionHead1')?.invalid && variant.get('descriptionHead1')?.touched}" />
+                                    <input type="text" class="form-control" placeholder="Head"
+                                        formControlName="descriptionHead1"
+                                        [ngClass]="{'is-invalid': variant.get('descriptionHead1')?.invalid && variant.get('descriptionHead1')?.touched}" />
                                 </div>
 
                                 <!-- Text -->
                                 <div class="mb-2">
-                                    <textarea class="form-control" rows="2" placeholder="Text" formControlName="descriptionText1"
-                                    [ngClass]="{'is-invalid': variant.get('descriptionText1')?.invalid && variant.get('descriptionText1')?.touched}"></textarea>
+                                    <textarea class="form-control" rows="2" placeholder="Text"
+                                        formControlName="descriptionText1"
+                                        [ngClass]="{'is-invalid': variant.get('descriptionText1')?.invalid && variant.get('descriptionText1')?.touched}"></textarea>
                                 </div>
 
                                 <!-- Points -->
@@ -307,6 +315,9 @@
                                         <input type="text" class="form-control" placeholder="Point {{p + 1}}"
                                             formControlName="point"
                                             [ngClass]="{ 'is-invalid': pointCtrl.get('point')?.invalid && pointCtrl.get('point')?.touched }" />
+                                        <div class="text-danger" *ngIf="pointCtrl.touched && !pointCtrl.value">
+                                            Point is required before adding a new one
+                                        </div>
                                         <button type="button" class="btn btn-danger btn-sm rounded"
                                             (click)="removePoint1(i, p)">x</button>
                                     </div>
@@ -340,13 +351,15 @@
                                                         [formGroupName]="s">
 
                                                         <td>
-                                                            <input type="text" class="form-control" formControlName="key" 
-                                                            [ngClass]="{'is-invalid': spec.get('key')?.invalid && spec.get('key')?.touched}" />
+                                                            <input type="text" class="form-control"
+                                                                formControlName="key"
+                                                                [ngClass]="{'is-invalid': spec.get('key')?.invalid && spec.get('key')?.touched}" />
                                                         </td>
 
                                                         <td>
-                                                            <input type="text" class="form-control" formControlName="value" 
-                                                            [ngClass]="{'is-invalid': spec.get('value')?.invalid && spec.get('value')?.touched}" />
+                                                            <input type="text" class="form-control"
+                                                                formControlName="value"
+                                                                [ngClass]="{'is-invalid': spec.get('value')?.invalid && spec.get('value')?.touched}" />
                                                         </td>
 
                                                         <td class="text-center">
@@ -367,9 +380,6 @@
                             </div>
 
 
-
-
-                            <!-- inside the *ngFor="let variant of variantss.controls; let i = index" -->
                             <div class="card p-3 mt-3">
                                 <h5 class="mb-3">Variant Details</h5>
 
@@ -400,30 +410,26 @@
                                                     <select class="form-control form-select"
                                                         (change)="onVariantSelect($event, i, r)">
                                                         <option value="">Select</option>
-                                                        <option *ngFor="let v of variants"
-                                                        [value]="v._id"
-                                                        [selected]="v._id === row.variantId">{{
+                                                        <option *ngFor="let v of variants" [value]="v._id"
+                                                            [selected]="v._id === row.variantId">{{
                                                             v.VariantName }}</option>
                                                     </select>
                                                 </td>
 
                                                 <td>
-                                                    <input
-                                                    class="form-control"
-                                                    [type]="getInputType(rowsPerVariant[i][r])"
-                                                    [(ngModel)]="rowsPerVariant[i][r].value"
-                                                    [ngModelOptions]="{ standalone: true }"
-                                                    [attr.list]="'variantValues_' + i + '_' + r"
-                                                    placeholder="Enter or select value"
-                                                  />
-                                                
-                                                  <datalist [id]="'variantValues_' + i + '_' + r">
-                                                    <option
-                                                      *ngFor="let val of rowsPerVariant[i][r].valuesList"
-                                                      [value]="val.Value">
-                                                    </option>
-                                                  </datalist>
-                                                  
+                                                    <input class="form-control"
+                                                        [type]="getInputType(rowsPerVariant[i][r])"
+                                                        [(ngModel)]="rowsPerVariant[i][r].value"
+                                                        [ngModelOptions]="{ standalone: true }"
+                                                        [attr.list]="'variantValues_' + i + '_' + r"
+                                                        placeholder="Enter or select value" />
+
+                                                    <datalist [id]="'variantValues_' + i + '_' + r">
+                                                        <option *ngFor="let val of rowsPerVariant[i][r].valuesList"
+                                                            [value]="val.Value">
+                                                        </option>
+                                                    </datalist>
+
                                                 </td>
 
                                                 <td>

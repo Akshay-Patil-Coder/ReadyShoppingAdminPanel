@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, OnInit, QueryList, ViewChildren } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { SharedModule } from 'primeng/api';
@@ -51,7 +51,10 @@ export class AddProduct implements OnInit {
   rows: any[] = [];
   productForm!: FormGroup;
   companyId: any
-  variantImageMap: { [variantIndex: number]: File[] } = {};   // <-- ADD THIS
+  variantImageMap: { [variantIndex: number]: File[] } = {};
+  @ViewChildren('variantFileInput')
+  variantFileInputs!: QueryList<ElementRef<HTMLInputElement>>;
+  isLoading = false;
 
 
 
@@ -89,12 +92,11 @@ export class AddProduct implements OnInit {
     // const action = this.route.snapshot.queryParamMap.get('action');
     this.loadMainCategories();
     this.companyId = localStorage.getItem('companyId');
-
   }
+  
 
 
   loadMainCategories() {
-    console.log("Calling loadMainCategories with companyId =", this.companyId);
     this.categoryService.getCategoryWithLeafNodes(this.companyId).subscribe({
       next: (res: any) => {
         console.log("load categrory res..", res)
@@ -107,12 +109,16 @@ export class AddProduct implements OnInit {
       },
       error: (err) => {
         console.error('Error fetching head categories:', err);
-        this.toastr.error('Failed to load head categories');
+        const errorMsg =
+        err?.error?.message ||
+        err?.message ||
+        'Something went wrong while fetching categories';
+      this.toastr.error(errorMsg);
       }
     });
   }
 
-  // ✅ When Head Category changes → Load Subcategories (Leaf nodes)
+
   onHeadCategoryChange(event: any) {
     const headId = event.target.value;
     // this.SelectedHeadCategoryId = headId;
@@ -129,12 +135,17 @@ export class AddProduct implements OnInit {
       },
       error: (err) => {
         console.error('Error fetching subcategories:', err);
-        this.toastr.error('Failed to load subcategories');
+        const errorMsg =
+        err?.error?.message ||
+        err?.message ||
+        'Something went wrong while fetching Subcategories';
+
+      this.toastr.error(errorMsg);
       }
     });
   }
 
-  // ✅ When subcategory changes → load brands by API
+
   onSubCategoryChange(event: any) {
     const subId = event.target.value;
     const headId = this.productForm.value.HeadCategoryId;
@@ -162,7 +173,12 @@ export class AddProduct implements OnInit {
       },
       error: (err) => {
         console.error(err);
-        this.toastr.error('Failed to fetch brands');
+        const errorMsg =
+        err?.error?.message ||
+        err?.message ||
+        'Something went wrong while fetching brands';
+
+      this.toastr.error(errorMsg);
       },
     });
     this.loadVariants();
@@ -203,20 +219,8 @@ export class AddProduct implements OnInit {
     });
   }
 
-  // onVariantImageSelect(event: any, variantIndex: number) {
-  //   const files = Array.from(event.target.files) as File[]; 
 
-  //   this.VariantImagesFiles[variantIndex] = files;
 
-  //   this.imagePreviewsVariant[variantIndex] = [];
-  //   files.forEach(file => {
-  //     const reader = new FileReader();
-  //     reader.onload = (e: any) => this.imagePreviewsVariant[variantIndex].push(e.target.result);
-  //     reader.readAsDataURL(file);
-  //   });
-  // }
-
-  // Getter
   get extraCards(): FormArray {
     return this.productForm.get('extraCards') as FormArray;
   }
@@ -228,14 +232,14 @@ export class AddProduct implements OnInit {
     return this.productForm.get('points1') as FormArray;
   }
 
-  // Create a Point FormGroup
+
   createPoint(): FormGroup {
     return this.fb.group({
       point: ['', Validators.required]
     });
   }
 
-  // Add a Point
+
   addPoint() {
     const lastPoint = this.points.at(this.points.length - 1);
 
@@ -246,7 +250,7 @@ export class AddProduct implements OnInit {
     }
     this.points.push(this.createPoint());
   }
-  // Remove a Point
+
   removePoint(index: number) {
     this.points.removeAt(index);
     this.toastr.info('Point removed');
@@ -254,10 +258,8 @@ export class AddProduct implements OnInit {
 
   onFileSelect(event: any) {
     const files = Array.from(event.target.files) as File[];
-
     files.forEach(file => {
       this.CommonImagesFiles.push(file);
-
       const reader = new FileReader();
       reader.onload = () => {
         this.imagePreviewsCommon.push(reader.result as string);
@@ -269,7 +271,6 @@ export class AddProduct implements OnInit {
 
   onVideoSelect(event: any) {
     this.CommonVideosFiles = Array.from(event.target.files);
-
     this.selectedVideos = [];
     this.CommonVideosFiles.forEach(file => {
       const url = URL.createObjectURL(file);
@@ -280,14 +281,12 @@ export class AddProduct implements OnInit {
   AddProductService() {
     if (this.extraCards.length > 0) {
       const lastCard = this.extraCards.at(this.extraCards.length - 1);
-      // If last card is invalid → Show toast & stop
       if (lastCard.invalid) {
         this.toastr.warning("Please fill all fields before adding another service");
-        lastCard.markAllAsTouched();  // highlight errors
+        lastCard.markAllAsTouched();
         return;
       }
     }
-    // If valid → Add new service card
     this.extraCards.push(this.createExtraCard());
     this.showExtraCard = true;
   }
@@ -296,7 +295,6 @@ export class AddProduct implements OnInit {
     this.extraCards.removeAt(index);
     this.toastr.info('Product Service removed');
   }
-
 
   createExtraCard(): FormGroup {
     return this.fb.group({
@@ -316,50 +314,63 @@ export class AddProduct implements OnInit {
     });
   }
 
-
   rowsPerVariant: Array<Array<{ variantId: string; value: any; ext: string; valuesList: any[]; }>> = [];
-
-
   addVariant() {
     const variantsArray = this.productForm.get('variants') as FormArray;
-
-    // check if last card is incomplete
     if (variantsArray.length > 0) {
       const lastVariant = variantsArray.at(variantsArray.length - 1);
-
       if (lastVariant.invalid) {
         lastVariant.markAllAsTouched();
         this.toastr.error("Please fill all required fields before adding another variant product.");
         return;
       }
     }
-
-    // If valid → add new variant
     variantsArray.push(this.createVariantForm());
-    // initialize an empty rows array for this variant card
     this.rowsPerVariant.push([]);
     // this.cdr.detectChanges();
   }
 
-  createVariantForm() {
-    return this.fb.group({
+  createVariantForm(): FormGroup {
+    const variantForm = this.fb.group({
       varientProductName: ['', Validators.required],
       price: ['', Validators.required],
-      offerPercentage: ['', Validators.required],
+      offerPercentage: [''],
       descriptionHead1: [''],
       descriptionText1: [''],
-      inventoryBase: [true],          // checkbox / default true
-      stock: [0, Validators.required],
-      AvailableStock: [0],
+      inventoryBase: [true],
+      stock: [{ value: 0, disabled: false }],
+      AvailableStock: [{ value: 0, disabled: false }],
       imagePreviews: [[]],
-      points1: this.fb.array([this.fb.group({ point: ['', Validators.required] })]),
+      points1: this.fb.array([
+        this.fb.group({ point: [''] })
+      ]),
       specifications: this.fb.array([
-        this.fb.group({ key: ['', Validators.required], value: ['', Validators.required] })
+        this.fb.group({
+          key: [''],
+          value: ['']
+        })
       ])
     });
+    variantForm.get('inventoryBase')?.valueChanges.subscribe(value => {
+      if (value === false) {
+        variantForm.get('stock')?.disable({ emitEvent: false });
+        variantForm.get('AvailableStock')?.disable({ emitEvent: false });
+    
+        variantForm.patchValue(
+          {
+            stock: 0,
+            AvailableStock: 0
+          },
+          { emitEvent: false }
+        );
+      } else {
+        variantForm.get('stock')?.enable({ emitEvent: false });
+        variantForm.get('AvailableStock')?.enable({ emitEvent: false });
+      }
+    });
+  
+    return variantForm;
   }
-
-
 
   removeImage(index: number) {
     this.imagePreviewsCommon.splice(index, 1);
@@ -372,18 +383,29 @@ export class AddProduct implements OnInit {
 
   addPoint1(index: number) {
     const arr = this.variantss.at(index).get('points1') as FormArray;
-    const lastPoint = arr.at(arr.length - 1);
-    // Check validation of last entered point
-    if (lastPoint.invalid) {
-      this.toastr.warning('Please fill the previous point before adding a new one!', 'Warning');
-      lastPoint.markAllAsTouched();
+    const lastPointGroup = arr.at(arr.length - 1) as FormGroup;
+    const pointValue = lastPointGroup.get('point')?.value?.trim();
+    if (!pointValue) {
+      this.toastr.warning(
+        'Please fill the previous point before adding a new one!',
+        'Warning'
+      );
+  
+      // mark only this field as touched
+      lastPointGroup.get('point')?.markAsTouched();
       return;
     }
-    // If valid, then add new point
-    arr.push(this.fb.group({ point: ['', Validators.required] }));
+  
+    // Add new empty point
+    arr.push(
+      this.fb.group({
+        point: ['']
+      })
+    );
+    // arr.push(this.fb.group({ point: ['', Validators.required] }));
   }
 
-  // Remove a variant product card
+
   removePoint1(vIndex: number, pIndex: number) {
     const arr = this.variantss.at(vIndex).get('points1') as FormArray;
     arr.removeAt(pIndex);
@@ -396,11 +418,7 @@ export class AddProduct implements OnInit {
 
   addSpecification(vIndex: number) {
     const specs = this.variantss.at(vIndex).get('specifications') as FormArray;
-
-    // Get last added spec row
     const lastSpec = specs.at(specs.length - 1) as FormGroup;
-
-    // If last row is empty → don't add new row
     if (lastSpec && (!lastSpec.get('key')?.value || !lastSpec.get('value')?.value)) {
       this.toastr.warning("Please fill the previous row before adding a new one");
       return;
@@ -419,15 +437,12 @@ export class AddProduct implements OnInit {
 
   onVariantImageSelect(event: any, index: number) {
     const files = Array.from(event.target.files) as File[];
-
     if (!this.VariantImagesFiles[index]) {
       this.VariantImagesFiles[index] = [];
       this.imagePreviewsVariant[index] = [];
     }
-
     files.forEach(file => {
       this.VariantImagesFiles[index].push(file);
-
       const reader = new FileReader();
       reader.onload = () => {
         this.imagePreviewsVariant[index].push(reader.result as string);
@@ -437,18 +452,13 @@ export class AddProduct implements OnInit {
   }
 
   removeVariantImage(vIndex: number, imgIndex: number) {
-    const variant = this.variantss.at(vIndex);
-
-    variant.value.imagePreviews.splice(imgIndex, 1);
-    variant.value.selectedImages.splice(imgIndex, 1);
-
-    variant.patchValue({
-      imagePreviews: [...variant.value.imagePreviews],
-      selectedImages: [...variant.value.selectedImages]
-    });
+    this.imagePreviewsVariant[vIndex].splice(imgIndex, 1);
+    this.VariantImagesFiles[vIndex].splice(imgIndex, 1);
+    const fileInput = this.variantFileInputs.toArray()[vIndex];
+    if (fileInput) {
+      fileInput.nativeElement.value = '';
+    }
   }
-
-
 
 
   onVariantSelect(event: any, variantIndex: number, rowIndex: number) {
@@ -461,7 +471,7 @@ export class AddProduct implements OnInit {
       row.variantId = selectedVariant._id;
       row.ext = selectedVariant.Extension || '';
       row.valuesList = selectedVariant.VariantValues || [];
-      row.value = ''; // reset old value
+      row.value = '';
     }
     // this.cdr.detectChanges();
   }
@@ -491,6 +501,19 @@ export class AddProduct implements OnInit {
       this.rowsPerVariant[variantIndex] = [];
     }
 
+    const rows = this.rowsPerVariant[variantIndex];
+    if (rows.length > 0) {
+      const lastRow = rows[rows.length - 1];
+  
+      if (!lastRow.variantId || !lastRow.value?.toString().trim()) {
+        this.toastr.warning(
+          'Please fill the previous variant and value before adding a new one!',
+          'Warning'
+        );
+        return;
+      }
+    }
+
     this.rowsPerVariant[variantIndex].push({
       variantId: '',
       value: '',
@@ -509,7 +532,6 @@ export class AddProduct implements OnInit {
 
   removeVariantProduct(index: number) {
     this.variantss.removeAt(index);
-    // remove the corresponding rows array (if any)
     if (this.rowsPerVariant[index]) this.rowsPerVariant.splice(index, 1);
     this.toastr.info('Variant product removed');
   }
@@ -524,37 +546,39 @@ export class AddProduct implements OnInit {
     this.showCreateCard = false;
     this.variants = [];
     this.loadVariants();
-
     this.cdr.detectChanges();
   }
 
 
+  handleResponseWithDelay(callback: () => void, startTime: number) {
+    const elapsed = Date.now() - startTime;
+    const remainingTime = Math.max(2000 - elapsed, 0);
+  
+    setTimeout(() => {
+      this.isLoading = false;
+      callback();
+    }, remainingTime);
+  }
 
-
+  
   submit() {
-    // if (this.productForm.invalid) {
-    //   this.productForm.markAllAsTouched(); // Show red fields
-    //   this.toastr.error("Please fill all required fields", "Validation Error");
-    //   return; // STOP here
-    // }
+    this.isLoading = true;
+    const startTime = Date.now();
     const formValue = this.productForm.value;
     const formData = new FormData();
-
-    // basic fields
     formData.append("companyId", this.companyId);
     formData.append("HeadCategoryId", formValue.HeadCategoryId);
     formData.append("SubCategoryId", formValue.SubCategoryId);
     formData.append("BrandId", formValue.BrandId);
     formData.append("ProductName", formValue.ProductName);
 
-    // common description
+
     formData.append("CommonDescription", JSON.stringify({
       Head: formValue.descriptionHead,
       Points: (formValue.points ?? []).map((p: any) => p.point),
       TextDescription: formValue.descriptionText
     }));
 
-    // product services
     formData.append("ProductServices", JSON.stringify(
       formValue.extraCards?.map((e: any) => ({
         Paid: e.isPaid,
@@ -572,14 +596,12 @@ export class AddProduct implements OnInit {
       })) ?? []
     ));
 
-    // --- Build filename map for variant images (backend WILL need the names) ---
     const variantImageMap: { [key: number]: string[] } = {};
     Object.keys(this.VariantImagesFiles).forEach(key => {
       const idx = Number(key);
       const arr: File[] = this.VariantImagesFiles[idx] || [];
       variantImageMap[idx] = arr.map(f => f.name);
     });
-
 
     const variantArray = this.variantss.value.map((v: any, index: number) => ({
       Price: v.price,
@@ -606,48 +628,51 @@ export class AddProduct implements OnInit {
         TextDescription: v.descriptionText1
       }
     }));
-
-    // Append the variant JSON (contains filenames)
     formData.append("VariantProductDatas", JSON.stringify(variantArray));
     this.CommonImagesFiles.forEach(file => {
       formData.append("ProductImages", file);
     });
-
 
     Object.keys(this.VariantImagesFiles).forEach(key => {
       const arr: File[] = this.VariantImagesFiles[Number(key)] || [];
       arr.forEach(file => formData.append("ProductImages", file));
     });
 
-
     formData.append("CommonImages", JSON.stringify(this.CommonImagesFiles.map(f => f.name)));
 
-    // Videos
     this.CommonVideosFiles.forEach(file => {
       formData.append("ProductVideos", file);
     });
 
-    // finally send
     this.addproductservice.addProduct(formData).subscribe({
       next: (res: any) => {
+        console.log("add res.....",res)
+        this.handleResponseWithDelay(() => {
         if (res.success) {
-          this.toastr.success("Product Created Successfully");
+          this.toastr.success(res.message);
           this.productForm.reset();
           this.imagePreviews = [];
           this.selectedVideos = [];
           this.CommonImagesFiles = [];
           this.VariantImagesFiles = {};
           // setTimeout(() => {
-          //      window.location.reload();
-          //    }, 500);
+          //   window.location.reload();
+          // }, 500);
         } else {
           this.toastr.error(res.message || "Something went wrong");
         }
+      }, startTime);
       },
       error: err => {
-        console.error("ERROR:", err);
-        this.toastr.error("Fill All Data Proper");
+        this.handleResponseWithDelay(() => {
+          console.error("ERROR:", err);
+          this.toastr.error(
+            err?.error?.message || "Backend error occurred"
+          );
+        }, startTime);
       }
     });
   }
+
+
 }

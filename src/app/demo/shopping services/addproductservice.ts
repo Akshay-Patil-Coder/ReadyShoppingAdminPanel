@@ -8,44 +8,44 @@ import { environment } from 'src/environments/environment';
   providedIn: 'root'
 })
 export class Addproductservice {
-  private baseUrl = `${environment.apiUrl}/products`;  
+  private baseUrl = `${environment.apiUrl}/products`;
   private baseUrls = `${environment.apiUrl}/productservices`;
-  companyId :any;
+  companyId: any;
 
-  constructor(private http : HttpClient , private globalservice :Globalservice) {
+  constructor(private http: HttpClient, private globalservice: Globalservice) {
     this.companyId = localStorage.getItem('companyId');
-   }
+  }
 
-   private getCompanyId(): any | null {
+  private getCompanyId(): any | null {
     return localStorage.getItem('companyId');
   }
 
   addProduct(data: FormData) {
     const companyId = this.getCompanyId();
-    return this.http.post(`${this.baseUrl}/addVariantProduct`, data , this.globalservice.gettoken());
+    return this.http.post(`${this.baseUrl}/addVariantProduct`, data, this.globalservice.gettoken());
   }
 
   getProductsDetails() {
     const companyId = this.getCompanyId();
 
-  const url = `${this.baseUrl}/getProductsById?companyId=${companyId}`;
+    const url = `${this.baseUrl}/getProductsById?companyId=${companyId}`;
 
-  return this.http.post(
-    url,
-    this.globalservice.gettoken()
-  );
+    return this.http.post(
+      url,
+      this.globalservice.gettoken()
+    );
   }
 
   getProductsById(productId: any) {
     const companyId = this.getCompanyId();
-  
+
     return this.http.post(
       `${this.baseUrl}/getProductsById`,
       {},
       {
         params: {
           companyId: companyId,
-          ProductId: productId   // 👈 THIS IS REQUIRED
+          ProductId: productId   
         },
         headers: this.globalservice.gettoken().headers
       }
@@ -54,7 +54,7 @@ export class Addproductservice {
 
   getProductServiceLists(headCategoryId: string, subCategoryId: string) {
     const companyId = this.getCompanyId();
-  
+
     return this.http.get(
       `${this.baseUrls}/getProductServicesById`,
       {
@@ -67,6 +67,57 @@ export class Addproductservice {
       }
     );
   }
-  
-  
+
+
+  updateProductDetail(payload: any): Observable<any> {
+    return this.http.put(
+      `${this.baseUrl}/UpdateProductDetail`,
+      payload,
+      this.globalservice.gettoken()
+    );
+  }
+
+
+
+  updateVariantProduct(data: FormData): Observable<any> {
+    return this.http.put(
+      `${this.baseUrl}/UpdateVariantProduct`,
+      data,
+      this.globalservice.gettoken()
+    );
+  }
+
+  updateCommonImages(formData: FormData) {
+    return this.http.put(
+      `${this.baseUrl}/UpdateCommonImages`,
+      formData,
+      this.globalservice.gettoken()
+    );
+  }
+
+  updateCommonVideos(formData: FormData) {
+    return this.http.put(
+      `${this.baseUrl}/UpdateCommonVideos`,
+      formData,
+      this.globalservice.gettoken()
+    );
+  }
+
+  deleteProductOrVariants(payload: {
+    ProductId: string;
+    deleteType: 'PRODUCT' | 'VARIANT';
+    VariantIds?: string[];
+  }): Observable<any> {
+
+    return this.http.delete(
+      `${this.baseUrl}/DeleteProductOrVariants`,
+      {
+        body: payload,
+        headers: this.globalservice.gettoken().headers 
+      }
+    );
+  }
+
+
+
 }

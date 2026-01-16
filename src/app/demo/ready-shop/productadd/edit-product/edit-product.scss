@@ -96,4 +96,11 @@
         font-size: 13px !important;
         padding: 3px 5px !important;
     }
+
+    .readonly-select {
+        pointer-events: none;     // ❌ cannot click
+        background-color: #e9ecef; // disabled look
+        opacity: 1;               // keep text readable
+      }
+      
 }

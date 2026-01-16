@@ -1,0 +1,189 @@
+<!-- Banner List Section -->
+<div class="container-fluid mt-4 edit-banner-section">
+  <div class="card shadow-sm border-0">
+    <div class="card-header bg-light fs-5 fw-semibold">
+      Edit / Update Banner
+    </div>
+
+    <div class="card-body">
+      <!-- Category Selection -->
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">Select Head Category</label>
+          <select class="form-select" [(ngModel)]="HeadIdForUpdateDetail" (change)="SubCategoryListForDetailUpdate()">
+            <option value="" disabled selected>Select Head Category</option>
+            <option *ngFor="let cat of MainCategories" [value]="cat._id">
+              {{ cat.categoryName }}
+            </option>
+          </select>
+        </div>
+
+        <div class="col-md-6" *ngIf="allSubCatForDetailUpdate.length > 0">
+          <label class="form-label">Select Sub Category</label>
+          <select class="form-select" [(ngModel)]="SubIdForUpdateDetail" (change)="getAllBanners()">
+            <option value="" disabled selected>Select Sub Category</option>
+            <option *ngFor="let sub of allSubCatForDetailUpdate" [value]="sub._id">
+              {{ sub.categoryName }}
+            </option>
+          </select>
+        </div>
+      </div>
+
+      <hr class="my-4" />
+
+      <!-- Spinner -->
+      <div *ngIf="isLoading" class="text-center my-3">
+        <div class="spinner-border text-primary"></div>
+      </div>
+
+      <!-- Banner List -->
+      <div *ngIf="!isLoading && allBannersListForUpdate.length > 0">
+        <div class="row g-3">
+          <div class="col-md-4" *ngFor="let banner of allBannersListForUpdate">
+            <div class="card h-100 shadow-sm border">
+              <img  [src]="banner?.BannerImage ? (BannerImagePath + banner.BannerImage) : 'assets/Images/default/image-not-found'"
+              alt="Banner" class="img-fluid rounded" />
+
+              <div class="card-body">
+                <h6 class="fw-semibold">{{ banner.BannerName }}</h6>
+                <p class="text-muted small mb-1">Type: {{ banner.BannerType }}</p>
+                <p class="text-muted small mb-1">Position: {{ banner.Position }}</p>
+                <p class="text-muted small mb-1">Category: {{ banner.HeadCategory[0]?.categoryName }}</p>
+                <p class="text-muted small" *ngIf="banner.BannerType == 'Offer'">
+                  Offer %: {{ banner.OfferPercentage }}
+                </p>
+              </div>
+              <div class="card-footer bg-transparent border-top-0 d-flex justify-content-between">
+                <button class="btn btn-sm btn-outline-success" (click)="openEditModal(banner)">
+                  Edit
+                </button>
+                <button class="btn btn-sm btn-outline-danger" (click)="DeleteBanner(banner._id)">
+                  Delete
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="!isLoading && !allBannersListForUpdate.length" class="text-center text-muted mt-3">
+        No banners available.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!--  Popup Modal -->
+<div class="modal fade" id="editBannerModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg rounded-4">
+      <div class="modal-header bg-light">
+        <h5 class="modal-title fw-semibold">Update Banner</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Update Form -->
+        <div class="row g-3 align-items-center">
+          <div class="col-md-6">
+            <label class="form-label">Banner Name <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" placeholder="Enter Banner Name" [(ngModel)]="UpdateBannerName" />
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Banner Image</label>
+            <div class="d-flex align-items-center gap-3">
+              <img *ngIf="UpdateImagePreviewUrl" [src]="UpdateImagePreviewUrl"  (error)="onImageError($event)" alt="Preview" class="rounded border"
+                style="height: 80px; width: 80px; object-fit: cover;" />
+
+              <label class="btn btn-outline-secondary m-0">
+                <i class="bi bi-upload"></i> {{ imageName3 }}
+                <input type="file" hidden (change)="uploadUpdatedBannnerimage($event)" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Offer Banner Product Section -->
+        <div *ngIf="selectedBanner?.BannerType === 'Offer'" class="mt-4">
+          <h5 class="fw-semibold mb-3">Manage Offer Products</h5>
+
+          <!-- Product List -->
+          <div *ngIf="selectedBanner?.ProductData?.length > 0; else noProducts">
+            <div class="row g-3">
+              <div *ngFor="let product of selectedBanner.ProductData" class="col-12 col-md-6 col-lg-4">
+                <div class="card shadow-sm h-100 border-0 position-relative">
+                  <!-- Checkbox -->
+                  <input type="checkbox" class="form-check-input position-absolute top-0 end-0 m-2"
+                    [checked]="selectedProducts.includes(product._id)" (change)="toggleProductSelection(product)" />
+
+                  <div class="card-body">
+                    <!-- Product Image -->
+                    <div class="text-center mb-2">
+                      <img *ngIf="product.CommonImages?.length > 0; else noImage"
+                        [src]="ProductImagePath + product.CommonImages[0]" class="img-fluid rounded shadow-sm border"
+                        style="height: 120px; object-fit: cover;" />
+                      <ng-template #noImage>
+                        <img src="../../../assets/default/image-not-found.jpg"
+                          class="img-fluid rounded shadow-sm border" style="height: 120px; object-fit: cover;" />
+                      </ng-template>
+                    </div>
+
+                    <!-- Product Info -->
+                    <h6 class="fw-semibold text-center">{{ product.ProductName }}</h6>
+                    <p class="text-center text-muted small mb-1">
+                      {{ selectedBanner.HeadCategory[0]?.categoryName }} >
+                      {{ selectedBanner.SubCategory[0]?.categoryName }}
+                    </p>
+
+                    <!-- <p class="text-center fw-semibold small mb-1">
+                      Brand: {{ selectedBanner.Brands[0]?.BrandName || 'No Brand' }}
+                    </p> -->
+
+                    <!-- Variants -->
+                    <div *ngIf="product.VariantProducts?.length > 0">
+                      <h6 class="fw-semibold small mt-2">Variants:</h6>
+                      <ul class="list-unstyled small text-muted">
+                        <li *ngFor="let v of product.VariantProducts">
+                          <strong>{{ v.VariantProductName }}</strong> - ₹{{ v.Price }}
+                        </li>
+                      </ul>
+                    </div>
+
+                    <!-- Price -->
+                    <!-- <h6 class="text-success mt-2 fw-bold text-center">
+                      ₹{{ product.VariantProducts[0]?.Price || 0 }}
+                    </h6> -->
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="text-end mt-3">
+              <button class="btn btn-outline-primary me-2" (click)="addSelectedProducts()">
+                <i class="bi bi-plus-circle"></i> Add Selected
+              </button>
+              <button class="btn btn-outline-danger" (click)="removeSelectedProducts()">
+                <i class="bi bi-trash"></i> Delete Selected
+              </button>
+            </div>
+          </div>
+
+          <ng-template #noProducts>
+            <p class="text-muted small">No products available for this banner.</p>
+          </ng-template>
+        </div>
+
+
+
+      </div>
+
+      <div class="modal-footer bg-light">
+        <button class="btn btn-success" [disabled]="!UpdateBannerName" (click)="updateFormOfBannerDetailUpdate()">
+          <i class="bi bi-check-circle"></i> Update Banner
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

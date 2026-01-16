@@ -1,0 +1,59 @@
+<div class="card border-5">
+  <div class="card-body">
+    <h5 class="mb-3 text-start">Select Product List</h5>
+    <div class="row">
+      <!-- Dropdown 1 -->
+      <div class="col-md-6">
+        <label class="form-label fw-semibold">Head Category</label>
+        <select class="form-select" (change)="onHeadCategoryChange($event)">
+          <option value="">-- Select Head Category --</option>
+          <option *ngFor="let item of headCategoryList" [value]="item._id">
+            {{ item.categoryName }}
+        </select>
+      </div>
+
+      <!-- Dropdown 2 -->
+      <div class="col-md-6">
+        <label class="form-label fw-semibold">Sub Category</label>
+        <select class="form-select">
+          <option value="">-- Select Sub Category --</option>
+          <option *ngFor="let sub of subCategorylist" [value]="sub._id">
+            {{ sub.categoryName }}
+          </option>
+        </select>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<div class="container mt-4">
+  <div class="row g-4">
+
+    <!-- Card 1 -->
+    <div class="col-md-3">
+      <div class="card product-card shadow-sm border-5">
+        <div class="card-img-top position-relative">
+          <img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30" alt="Sports Shoes"
+            class="img-fluid" />
+          <div class="position-absolute top-0 end-0 m-2">
+            <input type="checkbox" class="form-check-input" title="Add to Wishlist" />
+          </div>
+        </div>
+        <div class="card-body text-center">
+          <h5 class="card-title mb-1 text-truncate">Nike Air Zoom Pegasus</h5>
+          <p class="text-muted mb-1">Brand: Nike</p>
+          <p class="text-muted mb-3">Category: Sports Shoes</p>
+          <h5 class="text-primary mb-3">₹4,999
+            <span class="text-muted text-decoration-line-through ms-1 small">₹6,200</span>
+          </h5>
+        </div>
+        <div class="card-footer">
+          <button class="btn btn-outline-primary btn-sm">More Details</button>
+        </div>
+      </div>
+    </div>
+
+  
+  </div>
+</div>

@@ -1,0 +1,31 @@
+.logo-preview img {
+    width: 80px;
+    height: 55px;
+    object-fit: contain;
+    border-radius: 8px;
+    background: hsla(210, 17%, 98%, 0.894);
+}
+
+
+.car-card {
+    border-radius: 12px;
+    overflow: hidden;
+    transition: 0.3s ease;
+    cursor: pointer;
+}
+
+.car-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+}
+
+.car-img {
+    height: 160px;
+    object-fit: contain;
+}
+
+input[readonly] {
+    color: #000 !important;
+    background-color: #f8f9fa;
+    opacity: 1 !important;
+}

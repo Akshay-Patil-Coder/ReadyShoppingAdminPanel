@@ -1,0 +1,387 @@
+/* company-card.component.css */
+:host {
+  display: block;
+  box-sizing: border-box;
+}
+
+/* Root variables */
+:root {
+  --card: #ffffff;
+  /* Main card solid color */
+  --card-hover: #f5f5f5;
+  /* Hover color */
+  --primary: #2563eb;
+  --primary-light: #3b82f6;
+  --accent: #4f46e5;
+  --muted: #6b7280;
+  --shadow: rgba(0, 0, 0, 0.08);
+  --shadow-hover: rgba(0, 0, 0, 0.12);
+  --radius: 16px;
+  --transition: all .25s ease;
+}
+
+/* Layout container */
+.container {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0 12px;
+}
+
+/* Main card -> single solid color */
+/* NOTE: reduced border-width so it doesn't cause overflow on small screens */
+.main-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 24px;
+  box-shadow: 0 10px 30px var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  transition: var(--transition);
+  animation: fadeInUp .6s ease-out;
+  min-width: 0;
+}
+
+
+
+/* Sub-cards */
+.sub-card {
+  background: rgba(255, 255, 255, 0.98);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: 0 5px 15px var(--shadow);
+  transition: var(--transition);
+  border: 1px solid rgba(0, 0, 0, 0.04);
+  /* softened */
+  animation: fadeInUp .6s ease-out both;
+  min-width: 0;
+}
+
+
+/* Headings */
+.sub-card h3 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--primary);
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.sub-card h3 i {
+  color: var(--accent);
+}
+
+/* Header card */
+.header-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 18px;
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.03), rgba(79, 70, 229, 0.03));
+  border-radius: calc(var(--radius) - 4px);
+  min-width: 0;
+}
+
+/* Logo */
+.company-logo {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  object-fit: contain;
+  border: 3px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+  transition: transform .25s ease;
+}
+
+.header-card:hover .company-logo {
+  transform: scale(1.03);
+}
+
+/* Header text */
+.company-name {
+  font-size: 1.45rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  -webkit-background-clip: text;
+  margin-bottom: 4px;
+}
+
+.company-domain {
+  font-size: 0.98rem;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.tagline {
+  color: var(--muted);
+  font-style: italic;
+  margin-top: 6px;
+  font-size: .92rem;
+}
+
+/* Status pill */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  background: rgba(34, 197, 94, 0.08);
+  color: #16a34a;
+  border-radius: 18px;
+  font-size: .82rem;
+  font-weight: 600;
+  margin-top: 8px;
+}
+
+/* Info grid and rows */
+/* Use min-width:0 to let grid items shrink properly within flex or small containers */
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+  margin-top: 8px;
+  min-width: 0;
+}
+
+/* Improved info-row: lighter bg, smaller padding on small screens */
+.info-row {
+  display: block;
+  /* changed from flex */
+  justify-content: flex-start;
+  align-items: center;
+  padding: 13px 15px;
+  border-radius: 10px;
+  background: rgba(224, 215, 225, 0.9);
+  margin-bottom: 0;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+  transition: var(--transition);
+  border-left: 3px solid transparent;
+  min-width: 0;
+  overflow: hidden;
+}
+
+
+/* On hover keep subtle (avoid transform on mobile) */
+
+/* Label & value styling, allow truncation */
+.label {
+  font-weight: 600;
+  color: #111827;
+  display: block;
+  margin-bottom: 4px;
+  align-items: center;
+  gap: 8px;
+  font-size: .95rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: normal;
+  /* changed */
+}
+
+.value {
+  display: block;
+  color: var(--muted);
+  text-align: left;
+  font-size: .92rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: normal;
+  /* changed */
+  margin-left: 12px;
+}
+
+/* Accessibility focus */
+.info-row:focus-within,
+.sub-card :focus {
+  outline: 2px solid rgba(37, 99, 235, 0.12);
+  outline-offset: 2px;
+}
+
+/* ===== Responsive tweaks ===== */
+/* Tablet / small laptops */
+@media (max-width: 900px) {
+  .main-card {
+    padding: 20px;
+    gap: 18px;
+  }
+
+  .company-logo {
+    width: 80px;
+    height: 80px;
+  }
+
+  .company-name {
+    font-size: 1.35rem;
+  }
+}
+
+/* Mobile — including 422px and below */
+@media (max-width: 422px) {
+  .container {
+    padding: 0 10px;
+  }
+
+  .main-card {
+    padding: 14px;
+    gap: 12px;
+    border-radius: 12px;
+  }
+
+  .sub-card {
+    padding: 14px;
+    border-radius: 12px;
+  }
+
+  .header-card {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 10px;
+    padding: 14px;
+  }
+
+  .company-logo {
+    width: 64px;
+    height: 64px;
+  }
+
+  .company-name {
+    font-size: 1.12rem;
+  }
+
+  .company-domain,
+  .tagline {
+    font-size: .85rem;
+  }
+
+  .status {
+    font-size: .78rem;
+    padding: 4px 8px;
+  }
+
+  /* Make each info-row full width, stack label/value vertically to prevent overflow */
+  .info-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .info-row {
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 10px;
+  }
+
+  .label {
+    font-size: .92rem;
+    white-space: normal;
+  }
+
+  .value {
+    font-size: .9rem;
+    white-space: normal;
+    text-align: right;
+  }
+}
+
+/* smaller very small screens */
+@media (max-width: 360px) {
+  .company-logo {
+    width: 56px;
+    height: 56px;
+  }
+
+  .company-name {
+    font-size: 1rem;
+  }
+
+  .label,
+  .value {
+    font-size: .88rem;
+  }
+}
+
+/* simple animation */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+
+.edit-btn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(37, 86, 191, 0.14);
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.06);
+  color: var(--primary);
+  border-radius: 8px;
+  /* rounded square */
+  cursor: pointer;
+  transition: transform .12s ease, box-shadow .12s ease, background .12s ease;
+  font-size: 0.95rem;
+  line-height: 1;
+}
+
+/* smaller icon size */
+.edit-btn i {
+  font-size: 14px;
+  pointer-events: none;
+}
+
+/* hover/focus states */
+.edit-btn:hover,
+.edit-btn:focus {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(37, 99, 235, 0.12);
+  background: #fff;
+  outline: none;
+}
+
+.edit-btn:focus-visible {
+  outline: 3px solid rgba(37, 99, 235, 0.16);
+  outline-offset: 2px;
+}
+
+/* responsive tweak */
+@media (max-width: 422px) {
+  .edit-btn {
+    top: 10px;
+    right: 10px;
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
+  }
+
+  .edit-btn i {
+    font-size: 12px;
+  }
+
+  .preview-img {
+    border-radius: 6px;
+    object-fit: cover;
+    border: 1px solid #e6e6e6;
+  }
+
+}

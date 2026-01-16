@@ -1,0 +1,198 @@
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body d-flex justify-content-end">
+        <div class="form-group d-flex col-md-12 justify-content-end">
+            <button type="button" class="btn btn-primary" (click)="showupadatemodal()">
+                <i class="fas fa-plus me-2"></i> Add New Variant
+            </button>
+        </div>
+    </div>
+</div>
+
+
+
+<p-dialog [(visible)]="displayupadte" [style]="{'width': '50vw'}" [modal]="true" [draggable]="true"
+    [dismissableMask]="true" [breakpoints]="{'1024px':'70vw','768px':'90vw','480px':'98vw'}" (onHide)="closedialog()">
+
+    <!-- Custom header -->
+    <ng-template pTemplate="header">
+        <span style="font-weight: bold; font-size: 1.2rem;">Add New Variant</span>
+    </ng-template>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-4">
+            <form [formGroup]="variantForm" (ngSubmit)="onSubmit()">
+                <!-- <form> -->
+                <div class="row g-3">
+                    <!-- Head Category -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Head Category</label>
+                        <select class="form-select" formControlName="HeadCategoryId"
+                            (change)="onHeadCategoryChange($event)" [disabled]="isEdit">
+                            <option value="">-- Select Head Category --</option>
+                            <option *ngFor="let item of headCategoryList" [value]="item._id">
+                                {{ item.categoryName }}
+                        </select>
+                    </div>
+
+                    <!-- Sub Category -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Sub Category</label>
+                        <select class="form-select" formControlName="SubCategoryId" [disabled]="isEdit">
+                            <option value="">-- Select Sub Category --</option>
+                            <option *ngFor="let sub of subCategorylist" [value]="sub._id">
+                                {{ sub.categoryName }}
+                            </option>
+                        </select>
+                    </div>
+
+                    <!-- Variant Name -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Variant Name</label>
+                        <input type="text" class="form-control" placeholder="Enter variant name"
+                            formControlName="VariantName" />
+                    </div>
+
+                    <!-- Variant Value Type -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Variant Value Type</label>
+                        <select class="form-select" formControlName="VariantType" (change)="onTypeChange($event)"
+                            [disabled]="isEdit">
+                            <option value="">-- Select Type --</option>
+                            <option value="Number">Number</option>
+                            <option value="String">String</option>
+                            <option value="Date">Date</option>
+                        </select>
+                    </div>
+
+                    <!-- Extensions -->
+                    <div formArrayName="Extensions" class="col-12">
+                        <div *ngFor="let ext of extensions.controls; let i = index" [formGroupName]="i" class="mb-3">
+
+                            <!-- Extension Name -->
+                            <label class="form-label fw-semibold">Extension</label>
+                            <div class="d-flex align-items-center mb-2">
+                                <input type="text" class="form-control" formControlName="name"
+                                    placeholder="Enter extension" />
+                                <button type="button" class="btn btn-danger btn-sm ms-2"
+                                    (click)="removeExtension(i)">×</button>
+                            </div>
+
+                            <!-- VariantValues inside this Extension -->
+                            <div formArrayName="VariantValues">
+                                <label class="form-label fw-semibold mb-0">Values</label>
+
+                                <div *ngFor="let val of variantValues(i).controls; let j = index"
+                                    class="d-flex align-items-center mb-2">
+                                    <input [type]="getVariantInputType()" class="form-control" [formControlName]="j"
+                                        [placeholder]="inputPlaceholder" (keypress)="onKeyPress($event)" />
+
+                                    <button type="button" class="btn btn-danger btn-sm ms-2"
+                                        (click)="removeVariantValue(i, j)">×</button>
+                                </div>
+                            </div>
+
+                            <!-- Add more VariantValues -->
+                            <button type="button" class="btn btn-outline-primary btn-sm mt-2"
+                                (click)="addVariantValue(i)" [disabled]="!canAddNextAddvalue(i)">
+                                + Add More Values
+                            </button>
+                        </div>
+
+                        <!-- Add more Extensions -->
+                        <button *ngIf="!isEdit" type="button" class="btn btn-outline-primary btn-sm mt-2"
+                            (click)="addExtension()" [disabled]="!canAddNextExtension()">
+                            + Add More Extension
+                        </button>
+                    </div>
+
+                </div>
+                <!-- Buttons -->
+                <div class="d-flex justify-content-center gap-3 mt-4">
+                    <button type="button" class="btn btn-secondary px-4" (click)="closedialog()">
+                        Cancel
+                    </button>
+                    <button *ngIf="isEdit" type="button" class="btn btn-primary px-4" (click)="onUpdateVariant()">
+                        Update
+                    </button>
+                    <button *ngIf="!isEdit" type="submit" class="btn btn-primary px-4">
+                        Save
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</p-dialog>
+
+
+
+
+
+
+
+
+
+
+<div class="card mt-3 shadow-sm">
+  <div class="card-header bg-light fw-bold">
+    Variant List
+  </div>
+
+  <div class="card-body p-0">
+    <!-- Responsive wrapper -->
+    <div class="table-responsive-custom">
+      <table class="table table-striped align-middle mb-0 responsive-variant-table">
+        <thead class="table-light">
+          <tr>
+            <th style="width: 5%">#</th>
+            <th style="width: 30%">Variant Name</th>
+            <th style="width: 25%">Variant Type</th>
+            <th style="width: 25%">Extension</th>
+            <th style="width: 15%">Action</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <!-- Loop through pagedVariantList so pagination works -->
+          <tr *ngFor="let v of pagedVariantList; let i = index">
+            <td data-label="#" class="cell-index">{{ first + i + 1 }}</td>
+
+            <!-- Add data-label attributes for mobile stacked view -->
+            <td data-label="Variant Name" class="cell-name">{{ v.VariantName }}</td>
+            <td data-label="Variant Type" class="cell-type">{{ v.VariantType }}</td>
+
+            <!-- Use truncate class to avoid overflow on large text -->
+            <td data-label="Extension" class="cell-extension truncate">{{ v.Extension  }}</td>
+
+            <td data-label="Action" class="cell-action">
+              <div ngbDropdown class="d-inline-block">
+                <button class="btn btn-sm btn-light border-0" ngbDropdownToggle title="Actions">
+                  <i class="fa-solid fa-ellipsis-vertical"></i>
+                </button>
+                <div ngbDropdownMenu class="dropdown-menu-end">
+                  <button class="dropdown-item" (click)="editevariant(v)">
+                    <i class="fa-solid fa-pen-to-square me-2"></i> Edit
+                  </button>
+                </div>
+              </div>
+            </td>
+          </tr>
+
+          <!-- Empty state -->
+          <tr *ngIf="!variantlist || variantlist.length === 0">
+            <td colspan="5" class="text-center text-muted py-3">No variants found.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- PrimeNG Paginator -->
+  <div class="card-footer bg-white border-top-0">
+    <div class="d-flex justify-content-end">
+      <p-paginator (onPageChange)="onPageChange($event)" [first]="first" [rows]="rows"
+                   [rowsPerPageOptions]="[5,10,20]" [totalRecords]="variantlist?.length || 0"
+                   styleClass="p-paginator-sm">
+      </p-paginator>
+    </div>
+  </div>
+</div>

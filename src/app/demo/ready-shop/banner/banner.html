@@ -1,0 +1,70 @@
+<div class="container-fluid mt-4">
+    <!-- 🌟 MAIN TABS: Add / Edit -->
+    <ul class="nav nav-tabs main-tabs justify-content-start">
+      <li class="nav-item">
+        <a
+          class="nav-link d-flex align-items-center gap-2"
+          [class.active]="activeTab === 'add'"
+          (click)="activeTab = 'add'"
+        >
+          <i class="bi bi-plus-circle"></i>
+          Add Banners
+        </a>
+      </li>
+      <li class="nav-item">
+        <a
+          class="nav-link d-flex align-items-center gap-2"
+          [class.active]="activeTab === 'edit'"
+          (click)="activeTab = 'edit'"
+        >
+          <i class="bi bi-pencil-square"></i>
+          Edit Banner
+        </a>
+      </li>
+    </ul>
+  
+    <div class="tab-content mt-4">
+      <!--  ADD BANNER SECTION -->
+      <div *ngIf="activeTab === 'add'">
+        <!-- SUB-TABS: Brand / Offer -->
+        <ul class="nav nav-tabs sub-tabs align-items-center mb-3">
+          <li class="nav-item me-2">
+            <a
+              class="nav-link d-flex align-items-center gap-2"
+              [class.active]="bannerType === 'brand'"
+              (click)="bannerType = 'brand'"
+            >
+              <i class="bi bi-bag-check"></i>
+              <span>Brand Related Banner</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a
+              class="nav-link d-flex align-items-center gap-2"
+              [class.active]="bannerType === 'offer'"
+              (click)="bannerType = 'offer'"
+            >
+              <i class="bi bi-gift"></i>
+              <span>Offer Related Banner</span>
+            </a>
+          </li>
+        </ul>
+  
+        <!-- SUB-TAB CONTENT -->
+        <div class="tab-content">
+          <div *ngIf="bannerType === 'brand'">
+            <app-brand-banner></app-brand-banner>
+          </div>
+          <div *ngIf="bannerType === 'offer'">
+            <app-offer-banner></app-offer-banner>
+          </div>
+        </div>
+      </div>
+  
+      <!-- 🌟 EDIT BANNER SECTION -->
+      <div *ngIf="activeTab === 'edit'">
+       <app-edit-banner></app-edit-banner>
+      </div>
+    </div>
+  </div>
+  

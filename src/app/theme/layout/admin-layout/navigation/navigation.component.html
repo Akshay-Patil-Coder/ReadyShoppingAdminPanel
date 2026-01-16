@@ -1,0 +1,53 @@
+  <nav>
+    <div class="navbar-wrapper">
+      <div class="m-header">
+        <a href="index.html" class="b-brand">
+          <!-- ========   Change your logo from here   ============ -->
+          @if (darkMode === false) {
+          <h3>ReadyShopping</h3>
+
+          } @else {
+          <img src="assets/images/logo-white.svg" alt="dark mode logo" class="logo logo-white logo-lg" />
+          }
+        </a>
+      </div>
+
+      <!-- ===================== Company Dropdown ===================== -->
+      <div class="nav-company-wrap" *ngIf="UserRole == 'Admin'">
+        <label>Select Company</label>
+
+        <div class="fancy-select" id="fancySelect" tabindex="0" aria-haspopup="listbox">
+          <input type="text" class="fs-input" id="fsInput" placeholder="Select Company" aria-label="Select Company"
+            [(ngModel)]="searchText" (input)="filterCompanies()" (focus)="openList()" />
+
+          <button class="fs-clear" id="fsClear" title="Clear" aria-label="Clear" (click)="clearSelection($event)"
+            *ngIf="searchText">
+            ✕
+          </button>
+
+          <button class="fs-toggle" id="fsToggle" aria-label="Open" (click)="toggleList($event)">
+            &#x25BE;
+          </button>
+
+          <ul class="fs-list" id="fsList" role="listbox" aria-labelledby="fsInput" [hidden]="isListHidden">
+            <li *ngFor="let company of filteredCompanies" class="fs-option" (click)="selectCompany(company)">
+              {{ company.CompanyName }}
+            </li>
+
+            <li *ngIf="filteredCompanies.length === 0" class="fs-option">
+              No Company Found
+            </li>
+          </ul>
+        </div>
+      </div>
+
+
+
+
+
+      <app-nav-content (NavCollapsedMob)="navCollapseMob()" (SubmenuCollapse)="navSubmenuCollapse()"
+        class="scroll-div w-100 compact"></app-nav-content>
+    </div>
+
+
+  </nav>

@@ -1,0 +1,106 @@
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body d-flex justify-content-end">
+        <div class="form-group d-flex col-md-12 justify-content-end">
+            <button type="button" class="btn btn-primary" (click)="showupadatemodal()">
+                <i class="fas fa-plus me-2"></i> Add New App Managment </button>
+        </div>
+    </div>
+</div>
+
+
+
+<p-dialog [(visible)]="displayupadte" [style]="{'width': '50vw'}" [modal]="true" [draggable]="true"
+    [dismissableMask]="true" [breakpoints]="{'1024px':'70vw','768px':'90vw','480px':'98vw'}" (onHide)="closedialog()">
+
+    <!-- Header -->
+    <ng-template pTemplate="header">
+        <span style="font-weight: bold; font-size: 1.2rem;">
+            {{ editingFunctionallityId ? 'Update Functionallity' : 'Add New Functionallity' }}
+        </span>
+    </ng-template>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-4">
+
+            <form  [formGroup]="FunctionallityForm">
+                <div class="row g-3">
+
+
+                    <!-- App Image -->
+                    <div class="col-md-12">
+                        <label class="form-label fw-semibold">App Image</label>
+
+                        <div class="d-flex align-items-center gap-3">
+
+                            <!-- File Input -->
+                            <input type="file" class="form-control" accept="image/*" (change)="onImageChange($event)" #fileInput/>
+
+                            <!-- Image Preview (Logo Style) -->
+                            <div *ngIf="imagePreview" class="logo-preview">
+                                <img [src]="imagePreview" alt="Logo Preview" class="img-thumbnail" />
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- App Name -->
+                    <div class="col-md-12">
+                        <label class="form-label fw-semibold">App Name</label>
+                        <input type="text" class="form-control" formControlName="FunctionallityName" [readonly]="editingFunctionallityId"
+                            placeholder="Enter Functionallity name" />
+                    </div>
+
+                </div>
+
+
+                <!-- Buttons -->
+                <div class="d-flex justify-content-center gap-3 mt-4">
+                    <button type="button" class="btn btn-secondary px-4" (click)="closedialog()">
+                        Cancel
+                    </button>
+                    <button type="button" class="btn btn-primary px-4"  (click)="editingFunctionallityId ? Update() : Save()">
+                        {{ editingFunctionallityId ? 'Update' : 'Save' }}
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</p-dialog>
+
+
+
+<div class="container mt-4">
+    <div class="row g-4">
+
+        <div class="col-xl-3 col-lg-4 col-md-6 col-sm-12" *ngFor="let App of AllFunctionallity">
+            <div class="card car-card position-relative">
+
+                <div class="position-absolute top-0 end-0 m-2">
+                    <div ngbDropdown class="d-inline-block">
+                        <button class="btn btn-sm btn-light p-0 border-0" ngbDropdownToggle>
+                            <i class="fa-solid fa-ellipsis-vertical"></i>
+                        </button>
+                        <div ngbDropdownMenu class="dropdown-menu-end">
+                            <button class="dropdown-item" (click)=onedite(App)>
+                                <i class="fa-solid fa-edit me-2"></i>Edit
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <img *ngIf="App.FunctionallityLogo" [src]="global.FunctionallityLogo + App.FunctionallityLogo"
+                    class="card-img-top car-img" />
+
+                <div class="card-body text-center">
+                    <h6 class="fw-semibold mb-0 text-primary">
+                        {{ App.FunctionallityName }}
+                    </h6>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</div>

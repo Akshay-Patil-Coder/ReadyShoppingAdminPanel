@@ -1,0 +1,62 @@
+/* Image Section */
+.product-card img {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  display: block;
+}
+
+/* Card Body */
+.card-body {
+  padding: 17px;
+  text-align: center;
+  flex: 1;
+}
+
+/* Titles and Text */
+.card-title {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.text-muted {
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+
+/* Price Section */
+h5 {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Footer Button */
+.card-footer {
+  padding: 6px 10px;
+  text-align: center;
+  background: #fff;
+  border-top: 1px solid #e5e7eb;
+}
+
+.card-footer .btn {
+  width: 100%;
+  font-size: 13px;
+  border-radius: 6px;
+  padding: 5px 10px;
+}
+
+/* Wishlist checkbox */
+.position-absolute input.form-check-input {
+  width: 2em;
+  height: 2em;
+  cursor: pointer;
+}
+
+/* Responsive adjustments */
+@media (max-width: 576px) {
+  .product-card img { height: 150px; }
+  .position-absolute input.form-check-input { width: 1.8em; height: 1.8em; }
+  .card-title { font-size: 13px; }
+  .text-muted { font-size: 11px; }
+}

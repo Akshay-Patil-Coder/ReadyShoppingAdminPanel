@@ -1,0 +1,14 @@
+.table th, .table td {
+    vertical-align: middle;
+  }
+  
+  .btn-group .btn {
+    min-width: 70px;
+  }
+
+ 
+.btn[ngbDropdownToggle]::after {
+    display: none !important;
+  }
+  
+  

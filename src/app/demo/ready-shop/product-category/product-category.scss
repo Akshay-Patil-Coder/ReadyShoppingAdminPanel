@@ -1,0 +1,40 @@
+.category-item {
+    transition: background 0.2s ease-in-out;
+  
+    .hover-bg-light:hover {
+      background: #f8f9fa;
+    }
+  
+    i.fa-folder,
+    i.fa-folder-open {
+      font-size: 16px;
+    }
+  
+    .dropdown-menu {
+      font-size: 14px;
+    }
+  }
+  
+  /* ✅ Three dots closer + small size */
+  .small-dot {
+    cursor: pointer;
+    font-size: 14px;
+    margin-left: 8px;
+    color: #6c757d;
+    transition: color 0.2s ease-in-out;
+  }
+  
+  .small-dot:hover {
+    color: #0d6efd;
+  }
+  
+  /* ✅ Subcategory connector line */
+  .border-start {
+    border-color: #e4e4e4 !important;
+  }
+  
+  /* ✅ Optional: reduce spacing for deeper levels */
+  .category-item .category-item {
+    margin-left: 8px;
+  }
+  

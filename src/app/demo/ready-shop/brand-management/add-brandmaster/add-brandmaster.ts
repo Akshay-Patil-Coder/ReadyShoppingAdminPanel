@@ -1,0 +1,328 @@
+import { CommonModule } from '@angular/common';
+import { Component, OnInit } from '@angular/core';
+import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
+import { NgbDropdownModule } from '@ng-bootstrap/ng-bootstrap';
+import { SharedModule } from 'primeng/api';
+import { DialogModule } from 'primeng/dialog';
+import { PaginatorModule } from 'primeng/paginator';
+import { Globalservice } from 'src/app/core/global_service/globalservice';
+import { BrandManagementservice } from 'src/app/demo/shopping services/brand-managementservice';
+import { ToastrService } from 'ngx-toastr';
+
+
+
+@Component({
+  selector: 'app-add-brandmaster',
+  imports: [
+    CommonModule,
+    SharedModule,
+    ReactiveFormsModule,
+    DialogModule,
+    NgbDropdownModule,
+    PaginatorModule
+  ],
+  templateUrl: './add-brandmaster.html',
+  styleUrl: './add-brandmaster.scss'
+})
+export class AddBrandmaster implements OnInit {
+
+  brandForm!: FormGroup;
+
+  headCategoryList: any[] = [];
+  subCategorylist: any[] = [];
+  alreadyselectsubCategorylist: any[] = [];
+  first: number = 0;
+  rows: number = 10;
+  imagePreviewSrc: string | null = null;
+  isEdit = false;
+  editBrandId: string | null = null;
+  editheadcategoryid: any
+  selectcategoryids: any = []
+  selectedSubCategoryIds: string[] = [];
+  constructor(private route: ActivatedRoute, private toastr: ToastrService, private router: Router, private brandservice: BrandManagementservice, private global: Globalservice, private fb: FormBuilder) {
+
+    this.brandForm = this.fb.group({
+      companyId: [],
+      HeadCategoryId: [],
+      SubCategoryId: [],
+      BrandName: [],
+      BrandImage: []
+    });
+
+  }
+  ngOnInit(): void {
+    this.edite()
+  }
+
+  edite = async () => {
+    const action = this.route.snapshot.queryParamMap.get('action');
+    const brandId = this.route.snapshot.queryParamMap.get('brandId');
+
+    // console.log('Action value:', action);
+    // console.log('BrandId value:', brandId);
+
+
+    try {
+      if (action === 'edit' && brandId) {
+        this.isEdit = true;
+        this.editBrandId = brandId.trim();
+
+        if (!this.editBrandId) {
+          console.warn('Brand not found');
+          return;
+        }
+
+        await this.loadBrandForEdit(this.editBrandId);
+      } else if (action === 'add') {
+        this.isEdit = false;
+        await this.loadfunctionheadcat();
+
+      }
+
+
+    } catch (error:any) {
+      console.error('Error initializing AddBrandmaster:', error.message);
+    }
+  };
+
+
+
+
+  loadfunctionheadcat = async () => {
+    try {
+      if (this.isEdit && this.editBrandId) {
+        let selectedids = this.selectcategoryids.length !== 0 ? this.selectcategoryids.join() : '';
+        this.brandservice.getdropodownlistwithselectids(this.editheadcategoryid, selectedids).subscribe({
+          next: (res: any) => {
+            try {
+              this.headCategoryList = res?.data || res;
+              this.alreadyselectsubCategorylist = res?.selectedCategories || [];
+              this.subCategorylist = this.headCategoryList[0]?.leafCategories || [];
+              console.log("Head Category List:", this.headCategoryList, this.alreadyselectsubCategorylist);
+            } catch (innerErr: any) {
+              console.error('Error inside loadfunctionheadcat next handler:', innerErr);
+            }
+          },
+          error: (error:any) => {
+            console.error('Error loading Head Categories:', error.error.message);
+          }
+        });
+      } else {
+        this.brandservice.getdropodownlist().subscribe({
+          next: (res: any) => {
+            try {
+              this.headCategoryList = res?.data || res;
+            } catch (innerErr: any) {
+              console.error('Error inside loadfunctionheadcat next handler:', innerErr);
+            }
+          },
+          error: (error) => {
+            console.error('Error loading Head Categories:', error);
+          }
+        });
+      }
+    } catch (error: any) {
+      console.error('Unexpected error in loadfunctionheadcat:', error?.message);
+    }
+  }
+
+  onFileChange(event: any) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    this.brandForm.patchValue({ BrandImage: file });
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = document.getElementById('imagePreview') as HTMLImageElement;
+      img.src = reader.result as string;
+      img.style.display = 'block';
+    };
+    reader.readAsDataURL(file);
+  }
+
+
+  getLeafImageUrl(leaf: any): string {
+    if (leaf?.imageName) {
+      return `${this.global.ProductCategoryImagePath}${leaf.imageName}`;
+    }
+    return 'assets/images/Defult/image_not_found.png';
+  }
+
+  onImgError(event: any) {
+    (event.target as HTMLImageElement).src = 'assets/images/Defult/image_not_found.png';
+  }
+
+
+  onHeadCategoryChange(event: any) {
+    try {
+      this.selectedSubCategoryIds=[]
+      this.subCategorylist = []
+      const selectedId = event.target.value;
+
+      if (!selectedId) {
+        this.subCategorylist = [];
+        return;
+      }
+
+      const selectedCategory = this.headCategoryList.find(x => x._id === selectedId);
+      this.subCategorylist = selectedCategory?.leafCategories || [];
+
+    } catch (error) {
+      this.subCategorylist = [];
+    }
+  }
+
+  toggleLeaf(id: string, checked: boolean) {
+    if (checked) this.selectedSubCategoryIds.push(id);
+    else this.selectedSubCategoryIds = this.selectedSubCategoryIds.filter(x => x !== id);
+  }
+
+
+  onSave() {
+    try {
+      const fd = new FormData();
+      fd.append('companyId', this.global.companyId || '');
+      fd.append('HeadCategoryId', this.brandForm.value.HeadCategoryId);
+      fd.append('BrandName', this.brandForm.value.BrandName);
+
+      const imgFile = this.brandForm.value.BrandImage;
+      if (imgFile) {
+        fd.append('BrandImage', imgFile);
+      }
+
+      fd.append('SubCategoryId', JSON.stringify(this.selectedSubCategoryIds));
+
+      this.brandservice.addbrands(fd).subscribe({
+        next: (res: any) => {
+
+          this.toastr.success('Brand saved successfully', 'Success');
+
+          this.brandForm.reset();
+          this.selectedSubCategoryIds = [];
+          this.subCategorylist = [];
+
+          const img = document.getElementById('imagePreview') as HTMLImageElement | null;
+          if (img) { img.src = ''; img.style.display = 'none'; }
+
+          setTimeout(() => {
+            this.router.navigate(['/ready-shop/brand-management']);
+          }, 600);
+
+        },
+        error: (err: any) => {
+          this.toastr.error('Failed to save brand. Check console for details.', 'Error');
+        }
+      });
+
+    } catch (error: any) {
+      this.toastr.error('Unexpected error. Check console.', 'Error');
+    }
+  }
+
+  loadBrandForEdit = async (id: any) => {
+    try {
+      if (!id) return;
+      const filters: any = { BrandId: id };
+      this.brandservice.getBrandsById(filters).subscribe({
+        next: async (res: any) => {
+          try {
+            const brand = (res?.data && res.data.length) ? res.data[0] : (res?.[0] ?? null);
+            if (!brand) return;
+
+            this.editheadcategoryid = brand.HeadCategoryId;
+            this.selectcategoryids = brand.SubCategoryId;
+
+            this.brandForm.patchValue({
+              HeadCategoryId: this.editheadcategoryid,
+              BrandName: brand.BrandName
+            });
+            this.brandForm.get('HeadCategoryId')?.disable();
+            if (brand.BrandImage) {
+              this.imagePreviewSrc = this.global.BrandImageImagePath + brand.BrandImage;
+              const img = document.getElementById('imagePreview') as HTMLImageElement | null;
+              if (img) {
+                img.src = this.imagePreviewSrc;
+                img.style.display = 'block';
+              }
+            }
+
+            await this.loadfunctionheadcat();
+
+            const subs = Array.isArray(brand.SubCategoryId)
+              ? brand.SubCategoryId.map((s: any) => s._id ?? s)
+              : (brand.SubCategoryId ? [brand.SubCategoryId._id ?? brand.SubCategoryId] : []);
+            this.selectedSubCategoryIds = subs;
+            // console.log("eeeeeee", this.alreadyselectsubCategorylist, this.subCategorylist);
+
+          } catch (innerErr: any) {
+            console.error("Error inside loadBrandForEdit subscribe:", innerErr);
+          }
+        },
+        error: (err: any) => {
+          console.error('Error loading brand for edit:', err.error.message);
+        }
+      });
+
+    } catch (error: any) {
+      console.error("Unexpected error in loadBrandForEdit:", error?.message);
+    }
+  }
+
+
+
+  onUpdate() {
+    try {
+      if (!this.editBrandId) {
+        this.toastr.warning('No brand selected for update.', 'Warning');
+        return;
+      }
+
+      const raw = this.brandForm.getRawValue();
+      const fd = new FormData();
+
+      fd.append('BrandId', this.editBrandId);
+      fd.append('HeadCategoryId', this.editheadcategoryid || '');
+      fd.append('BrandName', raw.BrandName || '');
+      fd.append('SubCategoryId', JSON.stringify(this.selectedSubCategoryIds || []));
+
+      const imgFile = this.brandForm.value.BrandImage;
+      if (imgFile) fd.append('BrandImage', imgFile);
+
+      this.brandservice.updateBrandDetails(fd).subscribe({
+        next: (res: any) => {
+          try {
+            this.toastr.success('Brand updated successfully!', 'Success');
+            this.isEdit = false;
+            this.editBrandId = null;
+            this.router.navigate(['/ready-shop/brand-management']);
+          } catch (innerErr: any) {
+            this.toastr.error('Unexpected error after update.', 'Error');
+          }
+        },
+        error: (err: any) => {
+          this.toastr.error('Error updating brand. Check console.', 'Error');
+        }
+      });
+
+    } catch (error: any) {
+      this.toastr.error('Unexpected error. Check console.', 'Error');
+    }
+  }
+
+
+
+  getAllSubCategories() {
+    return [
+      ...(this.alreadyselectsubCategorylist || []),
+      ...(this.subCategorylist || [])
+    ];
+
+  }
+
+
+
+
+
+}

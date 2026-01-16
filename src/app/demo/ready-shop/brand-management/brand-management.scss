@@ -1,0 +1,105 @@
+/* Product card styles (scoped) */
+.product-card {
+  border-radius: 8px;
+  overflow: hidden;
+  background: #fff;
+
+  /* Image Section */
+  & img {
+    width: 100%;
+    height: 180px;          /* default height for desktop */
+    object-fit: contain;
+    display: block;
+  }
+
+  /* Card Body (scoped to avoid global .card-body conflicts) */
+  .card-body {
+    padding: 8px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 68px;
+  }
+
+  /* Titles and Text */
+  .card-title,
+  h5 {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .text-muted {
+    font-size: 12px;
+    margin-bottom: 4px;
+  }
+
+  /* Footer Button */
+  .card-footer {
+    padding: 6px 10px;
+    text-align: center;
+    background: #fff;
+    border-top: 1px solid #e5e7eb;
+  }
+
+  .card-footer .btn {
+    width: 100%;
+    font-size: 13px;
+    border-radius: 6px;
+    padding: 5px 10px;
+  }
+
+  /* Wishlist checkbox / top-right controls */
+  .position-absolute input.form-check-input {
+    width: 2em;
+    height: 2em;
+    cursor: pointer;
+  }
+}
+
+/* Responsive adjustments */
+@media (max-width: 992px) {
+  .product-card img { height: 170px; }
+}
+
+@media (max-width: 768px) {
+  .product-card img { height: 140px; }
+}
+
+@media (max-width: 576px) {
+  .product-card img { height: 150px; }
+  .product-card .position-absolute input.form-check-input { width: 1.8em; height: 1.8em; }
+  .product-card .card-title { font-size: 13px; }
+  .product-card .text-muted { font-size: 11px; }
+}
+
+/* ngbDropdown toggle visual fix (keeps 3-dot icon clean) */
+:host ::ng-deep [ngbDropdownToggle]::after {
+  display: none !important;
+}
+
+/* Dropdown button — 3-dot only */
+.btn.bg-transparent {
+  box-shadow: none !important;
+}
+
+/* Dropdown menu simple clean look */
+.dropdown-menu {
+  min-width: 50px;
+  border-radius: 8px;
+}
+
+/* Icon-only items */
+.icon-only i {
+  font-size: 16px;
+  color: #555;
+  transition: color 0.2s;
+}
+
+.icon-only i:hover {
+  color: #000;
+}

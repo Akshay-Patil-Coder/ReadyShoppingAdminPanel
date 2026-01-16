@@ -1,0 +1,99 @@
+.expiry-card {
+    padding: 15px;
+    border-radius: 10px;
+}
+
+/* Wrapper */
+.expiry-wrapper {
+    display: flex;
+    border: 1px solid #bfbfbf;
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+/* Each box */
+.expiry-item {
+    flex: 1;
+    text-align: center;
+    position: relative;
+}
+
+/* Vertical dividers */
+.expiry-item:not(:last-child) {
+    border-right: 1px solid #bfbfbf;
+}
+
+/* Smaller + reduced width input */
+.expiry-item input {
+    width: 55%;
+    /* 🔥 reduced width here */
+    border: none;
+    height: 30px;
+    /* slightly smaller */
+    padding: 2px 5px;
+    font-size: 13px;
+    outline: none;
+    margin: 0 auto;
+    /* center horizontally */
+    display: block;
+}
+
+/* Mobile layout */
+@media (max-width: 576px) {
+    .expiry-wrapper {
+        flex-wrap: wrap;
+    }
+
+    .expiry-item {
+        flex: 1 1 45%;
+        border-right: none !important;
+        border-bottom: 1px solid #ccc;
+    }
+
+    .expiry-item:last-child {
+        border-bottom: none;
+    }
+
+    .expiry-item input {
+        width: 85%;
+    }
+
+    /* ensure thumbnails are consistent */
+    .thumb {
+        height: 100px;
+        object-fit: cover;
+        display: block;
+        width: 100%;
+    }
+
+    /* optional: force card full width inside flex parent */
+    .card.w-100 {
+        width: 100%;
+    }
+
+
+
+
+}
+
+/* Make table cells adjust on mobile */
+@media (max-width: 576px) {
+    .variant-table th,
+    .variant-table td {
+        padding: 6px !important;
+        font-size: 13px;
+        white-space: nowrap; /* prevent text breaking */
+    }
+
+    /* Buttons shrink on mobile */
+    .variant-table button {
+        padding: 3px 6px !important;
+        font-size: 12px !important;
+    }
+
+    select.form-control,
+    input.form-control {
+        font-size: 13px !important;
+        padding: 3px 5px !important;
+    }
+}

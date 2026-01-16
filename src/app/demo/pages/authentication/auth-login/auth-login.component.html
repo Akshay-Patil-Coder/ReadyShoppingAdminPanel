@@ -1,0 +1,73 @@
+<div class="auth-main">
+  <div class="auth-wrapper v3">
+    <div class="auth-form">
+      <div class="auth-header">
+        <a href="javascript:"><img src="assets/images/logo-dark.svg" alt="theme logo" /></a>
+      </div>
+      <div class="my-5">
+        <div class="card mt-4">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-end mb-4">
+              <h3 class="mb-0"><b>Login</b></h3>
+              <a [routerLink]="[this.authenticationService.isLoggedIn() ? '/auth/register' : '/register']"
+                class="link-primary">
+                Don't have an account?
+              </a>
+            </div>
+            <form [formGroup]="loginForm" (ngSubmit)="RoleLogin()">
+
+              <div class="form-group mb-3">
+                <label class="form-label" for="role">Select Role</label>
+                <select id="role" class="form-control" formControlName="userRole">
+                  <option value="">-- Select Role --</option>
+                  <option *ngFor="let EachUserRole of loginUser" [value]="EachUserRole">
+                    {{ EachUserRole }}
+                  </option>
+                </select>
+              </div>
+
+
+              <div class="form-group mb-3">
+                <label class="form-label" for="email">Email address / Username</label>
+                <input type="email" id="email" class="form-control" formControlName="Email" />
+              </div>
+
+              <div class="form-group mb-3 position-relative">
+                <label class="form-label" for="password">Password</label>
+
+                <input [type]="showPassword ? 'text' : 'password'" id="password" formControlName="Password"
+                  class="form-control pe-5" />
+
+                <!-- Eye Icon -->
+                <i class="fa-solid" [class.fa-eye]="!showPassword" [class.fa-eye-slash]="showPassword"
+                  (click)="togglePasswordVisibility()"
+                  style="position: absolute; top: 33px; right: 18px; cursor: pointer; color: #6c757d;">
+                </i>
+              </div>
+
+
+
+              <div class="d-flex mt-1 justify-content-between">
+                <div class="form-check">
+                  <input class="form-check-input input-primary" type="checkbox" id="customCheckc1" checked />
+                  <label class="form-check-label text-muted" for="customCheckc1">Keep me sign in</label>
+                </div>
+                <a [routerLink]="[this.authenticationService.isLoggedIn() ? '/auth/forgot-password' : '/forgot-password']"
+                  class="text-primary">
+                  Forgot Password?
+                </a>
+              </div>
+              <div class="d-grid mt-4">
+                <button class="btn btn-primary">Login</button>
+              </div>
+              @if (error) {
+              <div class="alert alert-danger mt-3 mb-0">{{ error }}</div>
+              }
+            </form>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>

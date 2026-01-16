@@ -1,0 +1,105 @@
+<div class="card border-2">
+  <div class="card-body">
+    <form [formGroup]="brandForm" (ngSubmit)="isEdit ? onUpdate() : onSave()">
+
+      <div class="row">
+        <h5 class="mb-4 text-start">Add New Brand</h5>
+
+        <div class="form-group row col-md-12 align-items-end">
+          <!-- Dropdown: Head Category -->
+          <div class="col-md-6">
+            <label for="roleSelect" class="form-label fw-semibold">Select Head Category</label>
+            <select id="roleSelect" class="form-control" formControlName="HeadCategoryId"
+              (change)="onHeadCategoryChange($event)">
+              <option value="" selected>-- Choose Head Category --</option>
+              <option *ngFor="let cat of headCategoryList" [value]="cat._id">
+                {{cat.categoryName}}
+            </select>
+          </div>
+
+
+          <!-- Brand Name -->
+          <div class="col-md-6">
+            <label for="brandName" class="form-label fw-semibold">Brand Name</label>
+            <input type="text" id="brandName" class="form-control" formControlName="BrandName"
+              placeholder="Enter brand name" />
+          </div>
+
+          <!-- Image Upload -->
+          <div class="col-md-6 mt-4">
+            <label for="brandImage" class="form-label fw-semibold">Upload Image</label>
+            <input type="file" id="brandImage" class="form-control" accept="image/*" (change)="onFileChange($event)" />
+          </div>
+          <div class="mt-0">
+            <img id="imagePreview" src="" alt="Preview" class="img-fluid rounded shadow-sm mt-4"
+              style="display:none; max-height:100px;" />
+          </div>
+
+        </div>
+
+        <div class="col-12 text-end mt-4">
+          <button type="submit" class="btn btn-primary px-4">
+            Save
+          </button>
+        </div>
+
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="container mt-4" *ngIf="(alreadyselectsubCategorylist?.length || subCategorylist?.length)">
+  <div class="row g-4">
+    <h3 class="text-info">Select Category</h3>
+    <!-- Combined Loop -->
+    <div class="col-md-3" *ngFor="let leaf of getAllSubCategories()">
+      <div class="card product-card shadow-sm border-2">
+        <div class="card-img-top position-relative">
+          <img [src]="getLeafImageUrl(leaf)" [alt]="leaf.categoryName" class="img-fluid" (error)="onImgError($event)" />
+
+          <div class="position-absolute top-0 end-0 m-2">
+            <input type="checkbox" class="form-check-input" title="Add to Wishlist"
+              (change)="toggleLeaf(leaf._id, $event.target.checked)"
+              [checked]="selectedSubCategoryIds?.includes(leaf._id)" />
+          </div>
+        </div>
+
+        <div class="card-body text-center">
+          <h3 class="text-primary mb-3">
+            {{ leaf.categoryName }}
+          </h3>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- <div class="container mt-4" *ngIf="subCategorylist?.length">
+  <div class="row">
+    <div class="col-md-3 mb-3" *ngFor="let leaf of subCategorylist">
+      <div class="card p-2" style="cursor:pointer;">
+        <img [src]="getLeafImageUrl(leaf)" [alt]="leaf.categoryName" class="img-fluid mb-2"
+          style="height:120px; object-fit:cover;" (error)="onImgError($event)" />
+
+        <div class="card-body p-2 text-center">
+          <h6 class="mb-1">{{ leaf.categoryName }}</h6>
+          <small class="text-muted">ID: {{ leaf._id }}</small>
+        </div>
+      </div>
+    </div>
+  </div>
+</div> -->

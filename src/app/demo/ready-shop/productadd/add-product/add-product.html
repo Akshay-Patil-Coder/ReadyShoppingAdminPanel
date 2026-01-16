@@ -1,0 +1,478 @@
+<div class="container mt-4">
+    <div class="card shadow-sm p-3" style="max-width: 1000px; margin: auto;">
+        <h5 class="mb-3">Add Product</h5>
+
+        <!-- bind the form group here -->
+        <form [formGroup]="productForm">
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Select Head Category</label>
+                    <select class="form-select" formControlName="HeadCategoryId"
+                        (change)="onHeadCategoryChange($event)">
+                        <option value="">Select Head Category</option>
+                        <option *ngFor="let cat of MainCategories" [value]="cat._id">
+                            {{ cat.categoryName }}
+                        </option>
+                    </select>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Select Sub Category</label>
+                    <select class="form-select" formControlName="SubCategoryId" (change)="onSubCategoryChange($event)">
+                        <option value="">Select Sub Category</option>
+                        <option *ngFor="let sub of subCategories" [value]="sub._id">
+                            {{ sub.categoryName }}
+                        </option>
+                    </select>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Select Brand</label>
+                    <select class="form-select" formControlName="BrandId">
+                        <option value="">Select Brand</option>
+                        <option *ngFor="let brand of brandList" [value]="brand._id">
+                            {{ brand.BrandName }}
+                        </option>
+                    </select>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Product Name</label>
+                    <input type="text" class="form-control" formControlName="ProductName">
+                </div>
+
+                <div class="col-md-12">
+                    <label class="form-label fw-semibold">Common Description</label>
+
+                    <!-- Head -->
+                    <div class="mb-2">
+                        <!-- use formControlName because parent [formGroup] is set -->
+                        <input type="text" class="form-control" placeholder="Head" formControlName="descriptionHead" />
+                    </div>
+
+                    <!-- Text -->
+                    <div class="mb-2">
+                        <textarea class="form-control" rows="2" placeholder="Text"
+                            formControlName="descriptionText"></textarea>
+                    </div>
+
+                    <!-- Points -->
+                    <div formArrayName="points">
+                        <div *ngFor="let pointCtrl of points.controls; let i = index" [formGroupName]="i"
+                            class="d-flex mb-2 gap-2">
+                            <input type="text" class="form-control" placeholder="Point {{i + 1}}"
+                                formControlName="point"
+                                [ngClass]="{ 'is-invalid': pointCtrl.get('point')?.invalid && pointCtrl.get('point')?.touched }" />
+                            <button type="button" class="btn btn-danger btn-sm rounded"
+                                (click)="removePoint(i)">x</button>
+                        </div>
+                    </div>
+
+                    <!-- Add More Point Button -->
+                    <button type="button" class="btn btn-outline-primary btn-sm mt-2" (click)="addPoint()">
+                        + Add More Point
+                    </button>
+                </div>
+            </div>
+
+
+            <div class="row mt-2">
+                <!-- Product Images -->
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Common Images</label>
+                
+                    <input type="file" class="form-control" multiple (change)="onFileSelect($event)">
+                
+                    <!-- Image Preview -->
+                    <div class="row mt-2">
+                        <div class="col-4 col-sm-3 col-lg-2 mb-2 position-relative" *ngFor="let img of imagePreviewsCommon; let i=index">
+                
+                            <!-- Remove Button -->
+                            <button type="button"
+                                    class="btn btn-danger btn-sm position-absolute top-0 end-0 px-1 py-0"
+                                    style="z-index:3"
+                                    (click)="removeImage(i)">X</button>
+                
+                            <img [src]="img" class="img-thumbnail" 
+                                 style="width:100%; height:100px; object-fit:cover;">
+                        </div>
+                    </div>
+                </div>
+                
+
+
+                <!-- Product Videos -->
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Common Videos</label>
+                    <input type="file" class="form-control" multiple accept="video/*" (change)="onVideoSelect($event)">
+
+                    <!-- Video Preview -->
+                    <div class="row mt-2">
+                        <div class="col-6 col-sm-4 col-lg-3 mb-2" *ngFor="let v of selectedVideos">
+                            <video [src]="v.url" controls
+                                style="width:100%; height:120px; object-fit:cover; border-radius:6px;"></video>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mt-4">
+                <div class="col-md-12 d-flex justify-content-end">
+                    <button class="btn btn-primary" (click)="AddProductService()">
+                        + Add Product Service
+                    </button>
+                </div>
+            </div>
+            <!-- Extra Card: show only when button clicked -->
+
+            <div formArrayName="extraCards">
+
+                <div *ngFor="let card of extraCards.controls; let i = index" [formGroupName]="i"
+                    class="card shadow-sm p-3 mt-3">
+
+                    <h5 class="mb-3">Extra Product Details #{{i + 1}}</h5>
+
+                    <div class="row">
+
+                        <!-- Paid -->
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Paid</label>
+                            <div class="d-flex gap-3">
+                                <label class="me-2">
+                                    <input type="radio" formControlName="isPaid" [value]="true" /> True
+                                </label>
+
+                                <label>
+                                    <input type="radio" formControlName="isPaid" [value]="false" /> False
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Product Service Dropdown -->
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Product Service</label>
+                            <select class="form-select" formControlName="ProductServiceId">
+                                <option value="">Select Service</option>
+                                <option *ngFor="let s of productServices" [value]="s._id">
+                                    {{ s.ServiceName }}
+                                </option>
+                            </select>
+                        </div>
+
+                        <!-- Amount -->
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Amount</label>
+                            <input type="number" class="form-control" formControlName="amount" 
+                            [ngClass]="{'is-invalid': card.get('amount')?.invalid && card.get('amount')?.touched}" />
+                        </div>
+
+                        <!-- Expiry -->
+                        <div formGroupName="expiry" class="card expiry-card mt-3">
+                            <h5 class="mb-3 text-center">Expiry Date</h5>
+                            <div class="expiry-wrapper">
+                                <div class="expiry-item"><input type="number" formControlName="hour" placeholder="Hour">
+                                </div>
+                                <div class="expiry-item"><input type="number" formControlName="minute"
+                                        placeholder="Minute"></div>
+                                <div class="expiry-item"><input type="number" formControlName="second"
+                                        placeholder="Second"></div>
+                                <div class="expiry-item"><input type="number" formControlName="day" placeholder="Day">
+                                </div>
+                                <div class="expiry-item"><input type="number" formControlName="week" placeholder="Week">
+                                </div>
+                                <div class="expiry-item"><input type="number" formControlName="month"
+                                        placeholder="Month"></div>
+                                <div class="expiry-item"><input type="number" formControlName="year" placeholder="Year">
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="d-flex justify-content-start mt-2">
+                        <button type="button" class="btn btn-outline-primary btn-sm" (click)="AddProductService()">+ Add
+                            more Product Service</button>
+                        <button type="button" class="btn btn-outline-secondary btn-sm"
+                            (click)="RemoveProductService(i)">Cancel</button>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="row mt-4">
+                <div class="col-md-12 d-flex justify-content-end mb-3">
+                    <button class="btn btn-primary" (click)="addVariant()">
+                        + Add Variant Product
+                    </button>
+                </div>
+            </div>
+
+            <!-- Variant Product Cards -->
+            <div formArrayName="variants">
+                <div *ngFor="let variant of variantss.controls; let i = index" [formGroupName]="i"
+                    class="card shadow-sm p-3 mt-3">
+                    <h5 class="mb-3">Variant Product #{{i + 1}}</h5>
+
+                    <div class="row">
+                        <!-- Variant Product Name -->
+                        <div class="col-md-12 mb-3">
+                            <label class="form-label">Variant Product Name</label>
+                            <input type="text" class="form-control" formControlName="varientProductName"
+                            [ngClass]="{'is-invalid': variant.get('varientProductName')?.invalid && variant.get('varientProductName')?.touched}" />
+                        </div>
+
+                        <!-- Price -->
+                        <div class="col-md-12 mb-3">
+                            <label class="form-label">Price</label>
+                            <input type="number" class="form-control" formControlName="price"
+                            [ngClass]="{'is-invalid': variant.get('price')?.invalid && variant.get('price')?.touched}" />
+                        </div>
+
+                        <!-- Offer Percentage -->
+                        <div class="col-md-12 mb-3">
+                            <label class="form-label">Offer Percentage</label>
+                            <input type="number" class="form-control" formControlName="offerPercentage"
+                            [ngClass]="{'is-invalid': variant.get('offerPercentage')?.invalid && variant.get('offerPercentage')?.touched}" />
+                        </div>
+                        <div class="row">
+                            <!-- Inventory Base -->
+                            <div class="col-md-4 mb-3">
+                              <label class="form-label">Inventory Based</label>
+                              <select class="form-control" formControlName="inventoryBase">
+                                <option [value]="true">Yes</option>
+                                <option [value]="false">No</option>
+                              </select>
+                            </div>
+                          
+                            <!-- Stock -->
+                            <div class="col-md-4 mb-3">
+                              <label class="form-label">Stock</label>
+                              <input
+                                type="number"
+                                class="form-control"
+                                formControlName="stock"
+                                min="0"
+                              />
+                            </div>
+                          
+                            <!-- Available Stock -->
+                            <div class="col-md-4 mb-3">
+                              <label class="form-label">Available Stock</label>
+                              <input
+                                type="number"
+                                class="form-control"
+                                formControlName="AvailableStock"
+                                min="0"
+                              />
+                            </div>
+                          </div>
+                          
+
+                        <!-- Variant Product Images -->
+                        <div class="col-md-12 mb-3">
+                            <label class="form-label">Variant Product Images</label>
+                            <input type="file" class="form-control" multiple (change)="onVariantImageSelect($event, i)">
+
+                            <!-- Image Preview -->
+                            <div class="row mt-2">
+                                <div class="col-4 mb-2" *ngFor="let img of variantss.at(i).value.imagePreviews">
+                                    <img [src]="img" class="img-thumbnail"
+                                        style="width:100%; height:100px; object-fit:cover;">
+                                </div>
+                            </div>
+
+
+
+                            <div class="col-md-12">
+                                <label class="form-label fw-semibold">Description</label>
+
+                                <!-- Head -->
+                                <div class="mb-2">
+                                    <!-- use formControlName because parent [formGroup] is set -->
+                                    <input type="text" class="form-control" placeholder="Head" formControlName="descriptionHead1" 
+                                    [ngClass]="{'is-invalid': variant.get('descriptionHead1')?.invalid && variant.get('descriptionHead1')?.touched}" />
+                                </div>
+
+                                <!-- Text -->
+                                <div class="mb-2">
+                                    <textarea class="form-control" rows="2" placeholder="Text" formControlName="descriptionText1"
+                                    [ngClass]="{'is-invalid': variant.get('descriptionText1')?.invalid && variant.get('descriptionText1')?.touched}"></textarea>
+                                </div>
+
+                                <!-- Points -->
+                                <div formArrayName="points1">
+                                    <div *ngFor="let pointCtrl of variantss.at(i).get('points1').controls; let p = index"
+                                        [formGroupName]="p" class="d-flex mb-2 gap-2">
+                                        <input type="text" class="form-control" placeholder="Point {{p + 1}}"
+                                            formControlName="point"
+                                            [ngClass]="{ 'is-invalid': pointCtrl.get('point')?.invalid && pointCtrl.get('point')?.touched }" />
+                                        <button type="button" class="btn btn-danger btn-sm rounded"
+                                            (click)="removePoint1(i, p)">x</button>
+                                    </div>
+                                </div>
+                                <button type="button" class="btn btn-outline-primary btn-sm mt-2"
+                                    (click)="addPoint1(i)">
+                                    + Add More Point
+                                </button>
+                            </div>
+
+
+                            <!-- Specifications Card -->
+                            <div class="row text-center">
+                                <div>
+                                    <div class="card p-3 mt-3 text-start">
+                                        <h5>Specifications</h5>
+
+                                        <!-- Make table responsive -->
+                                        <div class="table-responsive">
+                                            <table class="table table-bordered">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Key</th>
+                                                        <th>Value</th>
+                                                        <th class="text-center">Action</th>
+                                                    </tr>
+                                                </thead>
+
+                                                <tbody formArrayName="specifications">
+                                                    <tr *ngFor="let spec of variantss.at(i).get('specifications')['controls']; let s = index"
+                                                        [formGroupName]="s">
+
+                                                        <td>
+                                                            <input type="text" class="form-control" formControlName="key" 
+                                                            [ngClass]="{'is-invalid': spec.get('key')?.invalid && spec.get('key')?.touched}" />
+                                                        </td>
+
+                                                        <td>
+                                                            <input type="text" class="form-control" formControlName="value" 
+                                                            [ngClass]="{'is-invalid': spec.get('value')?.invalid && spec.get('value')?.touched}" />
+                                                        </td>
+
+                                                        <td class="text-center">
+                                                            <button type="button" class="btn btn-success btn-sm"
+                                                                (click)="addSpecification(i)">+</button>
+
+                                                            <button type="button" class="btn btn-danger btn-sm ms-2"
+                                                                (click)="removeSpecification(i, s)">X</button>
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+
+                                            </table>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+
+
+
+
+                            <!-- inside the *ngFor="let variant of variantss.controls; let i = index" -->
+                            <div class="card p-3 mt-3">
+                                <h5 class="mb-3">Variant Details</h5>
+
+                                <div class="table-responsive">
+                                    <table class="table table-bordered text-center align-middle variant-table">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>Variant</th>
+                                                <th>Value</th>
+                                                <th>Extension</th>
+                                                <th class="text-center">
+                                                    <button class="btn btn-success btn-sm me-2" type="button"
+                                                        (click)="addRow(i)">
+                                                        <i class="bi bi-plus-circle"></i> Use Existing
+                                                    </button>
+
+                                                    <button class="btn btn-primary btn-sm" type="button"
+                                                        (click)="openCreateVariant()">
+                                                        <i class="bi bi-file-earmark-plus"></i> New Variant
+                                                    </button>
+                                                </th>
+                                            </tr>
+                                        </thead>
+
+                                        <tbody>
+                                            <tr *ngFor="let row of rowsPerVariant[i]; let r = index">
+                                                <td>
+                                                    <select class="form-control form-select"
+                                                        (change)="onVariantSelect($event, i, r)">
+                                                        <option value="">Select</option>
+                                                        <option *ngFor="let v of variants"
+                                                        [value]="v._id"
+                                                        [selected]="v._id === row.variantId">{{
+                                                            v.VariantName }}</option>
+                                                    </select>
+                                                </td>
+
+                                                <td>
+                                                    <input
+                                                    class="form-control"
+                                                    [type]="getInputType(rowsPerVariant[i][r])"
+                                                    [(ngModel)]="rowsPerVariant[i][r].value"
+                                                    [ngModelOptions]="{ standalone: true }"
+                                                    [attr.list]="'variantValues_' + i + '_' + r"
+                                                    placeholder="Enter or select value"
+                                                  />
+                                                
+                                                  <datalist [id]="'variantValues_' + i + '_' + r">
+                                                    <option
+                                                      *ngFor="let val of rowsPerVariant[i][r].valuesList"
+                                                      [value]="val.Value">
+                                                    </option>
+                                                  </datalist>
+                                                  
+                                                </td>
+
+                                                <td>
+                                                    <input class="form-control" type="text"
+                                                        [value]="rowsPerVariant[i][r].ext" readonly />
+                                                </td>
+
+                                                <td class="text-center">
+                                                    <button class="btn btn-sm btn-danger" type="button"
+                                                        (click)="removeRow(i, r)">
+                                                        <i class="bi bi-x-circle"></i>
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+
+
+                            <p-dialog [(visible)]="showCreateCard" [style]="{'width': '60vw'}" [modal]="true">
+                                <app-variant [show]="showCreateCard" (onClose)="closeVariantPopup($event)">
+                                </app-variant>
+                            </p-dialog>
+
+
+
+
+                        </div>
+                    </div>
+
+                    <!-- Cancel Button -->
+                    <div class="d-flex justify-content-start gap-2 mt-2">
+                        <button type="button" class="btn btn-outline-primary btn-sm" (click)="addVariant()">
+                            + Add more Variant Product
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary btn-sm"
+                            (click)="removeVariantProduct(i)">
+                            Cancel
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mt-2">
+                <button class="btn btn-primary" (click)="submit()">Save</button>
+            </div>
+
+        </form>
+    </div>
+</div>

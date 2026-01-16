@@ -1,0 +1,154 @@
+/* =========================
+   Product Card Layout
+========================= */
+
+/* Main card */
+.product-card {
+  border-radius: 8px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border: 1px solid #e6e6e6;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.product-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+/* =========================
+   Image Section (Responsive)
+========================= */
+
+.product-card .card-img-top {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  /* keeps equal proportion on all devices */
+  overflow: hidden;
+  background: #f8f9fa;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.product-card .card-img-top img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  display: block;
+}
+
+/* Wishlist checkbox */
+.position-absolute input.form-check-input {
+  width: 2em;
+  height: 2em;
+  cursor: pointer;
+}
+
+/* =========================
+   Card Body
+========================= */
+.card-body {
+  padding: 5px;
+  text-align: center;
+  flex: 1;
+}
+
+/* Titles and Text */
+.card-title {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.text-muted {
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+
+/* Price Section */
+h5 {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* =========================
+   Card Footer / Button
+========================= */
+.card-footer {
+  padding: 6px 10px;
+  text-align: center;
+  background: #fff;
+  border-top: 1px solid #e5e7eb;
+}
+
+.card-footer .btn {
+  width: 100%;
+  font-size: 13px;
+  border-radius: 6px;
+  padding: 5px 10px;
+}
+
+/* =========================
+   Dropdown & Icons
+========================= */
+
+:host ::ng-deep [ngbDropdownToggle]::after {
+  display: none !important;
+}
+
+/* Dropdown button — 3-dot only */
+.btn.bg-transparent {
+  box-shadow: none !important;
+}
+
+/* Dropdown menu simple clean look */
+.dropdown-menu {
+  min-width: 50px;
+  border-radius: 8px;
+}
+
+/* Icon-only items */
+.icon-only i {
+  font-size: 16px;
+  color: #555;
+  transition: color 0.2s;
+}
+
+.icon-only i:hover {
+  color: #000;
+}
+
+/* =========================
+   Responsive Adjustments
+========================= */
+@media (max-width: 576px) {
+  .product-card .card-img-top {
+    aspect-ratio: 4 / 3;
+  }
+
+  .product-card .card-img-top img {
+    object-fit: contain;
+  }
+
+  .position-absolute input.form-check-input {
+    width: 1.8em;
+    height: 1.8em;
+  }
+
+  .card-title {
+    font-size: 13px;
+  }
+
+  .text-muted {
+    font-size: 11px;
+  }
+
+
+
+
+
+}

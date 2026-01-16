@@ -1,0 +1,75 @@
+.table-border-style {
+    margin-top: 15px;
+}
+
+
+/* Base responsive wrapper */
+.table-responsive-custom {
+  width: 100%;
+  overflow-x: auto;
+}
+
+/* -------- MOBILE VIEW (max-width: 480px) -------- */
+@media (max-width: 480px) {
+
+  /* Reduce table font sizes */
+  .responsive-variant-table td,
+  .responsive-variant-table th {
+    font-size: 12px !important;
+    padding: 6px 8px !important;
+    white-space: nowrap;
+  }
+
+  /* Reduce action column width */
+  .responsive-variant-table th:nth-child(5),
+  .responsive-variant-table td.cell-action {
+    width: 50px !important;
+    text-align: center !important;
+  }
+
+  /* Keep the ellipsis button visible */
+  .cell-action button {
+    padding: 2px 6px !important;
+    font-size: 14px;
+  }
+
+  /* Prevent extension text overflow */
+  .truncate {
+    max-width: 120px;
+    display: inline-block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Keep table scroll smooth */
+  .table-responsive-custom::-webkit-scrollbar {
+    height: 6px;
+  }
+
+  .table-responsive-custom::-webkit-scrollbar-thumb {
+    background: #bbb;
+    border-radius: 4px;
+  }
+
+  /* Card header adjust */
+  .card-header {
+    font-size: 14px;
+    padding: 10px 12px;
+  }
+
+  /* Paginator center */
+  .card-footer {
+    text-align: center;
+  }
+
+  .p-paginator {
+    justify-content: center !important;
+  }
+
+  button[ngbDropdownToggle] {
+  font-size: 22px;
+  line-height: 1;
+}
+
+}

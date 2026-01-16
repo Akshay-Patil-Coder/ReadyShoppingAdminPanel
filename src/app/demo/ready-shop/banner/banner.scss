@@ -1,0 +1,58 @@
+/* Main Tabs */
+.main-tabs {
+    border-bottom: 2px solid #dee2e6;
+    // display: inline-flex; /* 👈 prevents full-width underline */
+  
+    .nav-link {
+      font-weight: 500;
+      color: #6c757d;
+      border: none;
+      border-bottom: 3px solid transparent;
+      transition: all 0.3s ease;
+      padding: 10px 16px;
+  
+      &:hover {
+        color: #0d6efd;
+      }
+  
+      &.active {
+        color: #0d6efd;
+        border-bottom: 3px solid #0d6efd;
+        background: transparent;
+      }
+  
+      i {
+        font-size: 18px;
+      }
+    }
+  }
+  
+  /* Sub Tabs (Brand / Offer) */
+  .sub-tabs {
+    border-bottom: 2px solid #dee2e6;
+    display: inline-flex; /* 👈 keeps bottom line short */
+  
+    .nav-link {
+      font-weight: 500;
+      color: #6c757d;
+      border: none;
+      border-bottom: 3px solid transparent;
+      transition: all 0.3s ease;
+      padding: 8px 14px;
+  
+      &:hover {
+        color: #0d6efd;
+      }
+  
+      &.active {
+        color: #0d6efd;
+        border-bottom: 3px solid #0d6efd;
+        background: transparent;
+      }
+  
+      i {
+        font-size: 16px;
+      }
+    }
+  }
+  

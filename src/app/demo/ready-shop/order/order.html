@@ -1,0 +1,55 @@
+<div class="container py-4">
+    <div class="row g-3">
+
+        <div class="col-12 col-sm-6 col-md-4" *ngFor="let order of orders1">
+            <div class="card custom-order-card">
+
+                <!-- Header -->
+                <div class="d-flex justify-content-between align-items-start mb-3">
+
+                    <!-- LEFT SIDE : Name + Order ID -->
+                    <div>
+                        <small class="text-primary fw-semibold">User Name</small>
+                        <div class="fw-bold">{{ order.UserDetails.UserName }}</div>
+                        <div class="fw-bold small text-muted">
+                            {{ order.PaymentSession.orderId }}
+                        </div>
+                    </div>
+
+                    <!-- RIGHT SIDE : Order Details button -->
+                    <button class="btn btn-outline-primary rounded-pill" (click)="gotoProduct(order)">
+                        Order Details
+                    </button>
+
+                </div>
+
+
+                <!-- Body -->
+                <div class="mb-3">
+                    <h6 class="fw-bold mb-1">
+                        {{ order?.Products?.length }} Item(s)
+                        ₹{{ order.PaymentSession.amount }}
+                    </h6>
+
+                    <small class="text-danger fw-bold d-block">
+                        Package delivered on
+                        <strong>{{ order.createdAt | date:'dd MMM yyyy' }}</strong>
+                    </small>
+
+                    <div class="status" [ngClass]="getStatusClass(order.PaymentSession.status)">
+                        {{ order.PaymentSession.status }}
+                    </div>
+                </div>
+
+                <!-- Thumbnails -->
+                <div class="d-flex gap-2">
+                    <img *ngFor="let img of order.Products" class="order-thumb"
+                        [src]="getImageUrl(img?.ProductData?.VariantProductInfo?.VariantProductImage?.[0])"
+                        alt="Product">
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</div>

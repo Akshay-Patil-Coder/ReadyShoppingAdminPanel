@@ -6,6 +6,7 @@ import { NgbDropdownModule } from '@ng-bootstrap/ng-bootstrap';
 import { SharedModule } from 'primeng/api';
 import { DialogModule } from 'primeng/dialog';
 import { Addproductservice } from '../../shopping services/addproductservice';
+import { ToastrService } from 'ngx-toastr';
 
 @Component({
   selector: 'app-productadd',
@@ -34,7 +35,8 @@ export class Productadd implements OnInit {
   totalPages = 1;
   pages: number[] = [];
   companyId: any;
-  constructor(private router: Router, private productService: Addproductservice) {
+
+  constructor(private router: Router, private productService: Addproductservice , private toastr : ToastrService) {
 
   }
 
@@ -104,9 +106,27 @@ export class Productadd implements OnInit {
   }
 
   deleteUser(id: string) {
-    if (confirm("Are you sure you want to delete this user?")) {
-      this.userList = this.userList.filter(u => u._id !== id);
-      console.log("Deleted user:", id);
+    console.log("delete main product...",id)
+    if (!confirm('Are you sure you want to delete this product?')) {
+      return;
     }
+  
+    const payload = {
+      ProductId: id,          // 👈 main product id
+      deleteType: 'PRODUCT' as const
+    };
+  
+    this.productService.deleteProductOrVariants(payload)
+      .subscribe({
+        next: (res) => {
+          // ✅ Remove from UI only after API success
+          this.userList = this.userList.filter(u => u._id !== id);
+          this.toastr.success(res.message || 'Product deleted successfully');
+        },
+        error: (err) => {
+          console.error(err);
+          this.toastr.error( err.res.message||'Failed to delete product');
+        }
+      });
   }
 }

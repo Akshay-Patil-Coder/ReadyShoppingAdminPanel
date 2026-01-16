@@ -7,7 +7,7 @@
             <div class="row">
                 <div class="col-md-6 mb-3">
                     <label class="form-label">Select Head Category</label>
-                    <select class="form-select" formControlName="HeadCategoryId"
+                    <select class="form-select readonly-select" formControlName="HeadCategoryId"
                         (change)="onHeadCategoryChange($event)">
                         <option value="">Select Head Category</option>
                         <option *ngFor="let cat of MainCategories" [value]="cat._id">
@@ -18,7 +18,7 @@
 
                 <div class="col-md-6 mb-3">
                     <label class="form-label">Select Sub Category</label>
-                    <select class="form-select" formControlName="SubCategoryId" (change)="onSubCategoryChange($event)">
+                    <select class="form-select readonly-select" formControlName="SubCategoryId" (change)="onSubCategoryChange($event)">
                         <option value="">Select Sub Category</option>
                         <option *ngFor="let sub of subCategories" [value]="sub._id">
                             {{ sub.categoryName }}
@@ -28,7 +28,7 @@
 
                 <div class="col-md-6 mb-3">
                     <label class="form-label">Select Brand</label>
-                    <select class="form-select" formControlName="BrandId">
+                    <select class="form-select readonly-select" formControlName="BrandId">
                         <option value="">Select Brand</option>
                         <option *ngFor="let brand of brandList" [value]="brand._id">
                             {{ brand.BrandName }}
@@ -78,40 +78,73 @@
 
             <div class="row mt-2">
                 <!-- Product Images -->
-                <div class="col-md-6 mb-3">
-                    <label class="form-label">Common Images</label>
+                <div class="card mt-3">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h6 class="mb-0">Common Images</h6>
+                        <button class="btn btn-primary btn-sm" type="button" (click)="updateCommonImages()">
+                            Update Images
+                        </button>
+                    </div>
 
-                    <input type="file" class="form-control" multiple (change)="onFileSelect($event)">
+                    <div class="card-body">
+                        <!-- Upload -->
+                        <input type="file" class="form-control mb-3" multiple accept="image/*"
+                            (change)="onFileSelect($event)" />
 
-                    <!-- Image Preview -->
-                    <div class="row mt-2">
-                        <div class="col-4 col-sm-3 col-lg-2 mb-2 position-relative"
-                            *ngFor="let img of imagePreviewsCommon; let i=index">
+                        <!-- Preview -->
+                        <div class="row">
+                            <div class="col-md-3 position-relative mb-3"
+                                *ngFor="let img of imagePreviewsCommon; let i = index">
 
-                            <!-- Remove Button -->
-                            <button type="button" class="btn btn-danger btn-sm position-absolute top-0 end-0 px-1 py-0"
-                                style="z-index:3" (click)="removeImage(i)">X</button>
+                                <img [src]="img" class="img-fluid rounded border"
+                                    style="height: 140px; object-fit: cover;" />
 
-                            <img [src]="img" class="img-thumbnail" style="width:100%; height:100px; object-fit:cover;">
+                                <!-- Delete button -->
+                                <button type="button" class="btn btn-danger btn-sm position-absolute top-0 end-0"
+                                    (click)="deleteCommonImage(i)">
+                                    ✕
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>
+
 
 
 
                 <!-- Product Videos -->
-                <div class="col-md-6 mb-3">
-                    <label class="form-label">Common Videos</label>
-                    <input type="file" class="form-control" multiple accept="video/*" (change)="onVideoSelect($event)">
+                <div class="card mt-3">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h6 class="mb-0">Common Videos</h6>
+                        <button class="btn btn-primary btn-sm" type="button" (click)="updateCommonVideos()">
+                            Update Videos
+                        </button>
+                    </div>
 
-                    <!-- Video Preview -->
-                    <div class="row mt-2">
-                        <div class="col-6 col-sm-4 col-lg-3 mb-2" *ngFor="let v of selectedVideos">
-                            <video [src]="v.url" controls
-                                style="width:100%; height:120px; object-fit:cover; border-radius:6px;"></video>
+                    <div class="card-body">
+                        <!-- Upload -->
+                        <input type="file" class="form-control mb-3" multiple accept="video/*"
+                            (change)="onVideoSelect($event)" />
+
+                        <!-- Preview -->
+                        <div class="row">
+                            <div class="col-md-4 position-relative mb-3"
+                                *ngFor="let video of selectedVideos; let i = index">
+
+                                <video [src]="video.url" controls class="w-100 rounded border"
+                                    style="height: 180px; object-fit: cover;">
+                                </video>
+
+                                <!-- Delete -->
+                                <button type="button" class="btn btn-danger btn-sm position-absolute top-0 end-0"
+                                    (click)="deleteCommonVideo(i)">
+                                    ✕
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>
+
             </div>
 
             <div class="row mt-4">
@@ -234,18 +267,55 @@
                                 [ngClass]="{'is-invalid': variant.get('offerPercentage')?.invalid && variant.get('offerPercentage')?.touched}" />
                         </div>
 
+                        <div class="row">
+                            <!-- Inventory Base -->
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Inventory Based</label>
+                                <select class="form-control" formControlName="inventoryBase">
+                                    <option [value]="true">Yes</option>
+                                    <option [value]="false">No</option>
+                                </select>
+                            </div>
+
+                            <!-- Stock -->
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Stock</label>
+                                <input type="number" class="form-control" formControlName="stock" min="0" />
+                            </div>
+
+                            <!-- Available Stock -->
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Available Stock</label>
+                                <input type="number" class="form-control" formControlName="AvailableStock" min="0" />
+                            </div>
+                        </div>
+
                         <!-- Variant Product Images -->
                         <div class="col-md-12 mb-3">
                             <label class="form-label">Variant Product Images</label>
                             <input type="file" class="form-control" multiple (change)="onVariantImageSelect($event, i)">
 
-                            <!-- Image Preview -->
                             <div class="row mt-2">
-                                <div class="col-4 mb-2" *ngFor="let img of variantss.at(i).value.imagePreviews">
+                                <div class="col-4 mb-2 position-relative"
+                                    *ngFor="let img of variantss.at(i).value.imagePreviews; let imgIndex = index">
+
                                     <img [src]="img" class="img-thumbnail"
                                         style="width:100%; height:100px; object-fit:cover;">
+
+                                    <!-- ❌ REMOVE BUTTON -->
+                                    <button type="button" class="btn btn-danger btn-sm position-absolute top-0 end-0"
+                                        (click)="deleteVariantImage(i, img, variantIds[i])">
+                                        ✕
+                                    </button>
                                 </div>
                             </div>
+
+                            <!-- ✅ UPDATE BUTTON -->
+                            <button type="button" class="btn btn-primary btn-sm mt-2"
+                                (click)="updateVariantImages(i, variantIds[i])">
+                                Update Variant Images
+                            </button>
+
 
 
 
@@ -367,20 +437,32 @@
                                             <tr *ngFor="let row of rowsPerVariant[i]; let r = index">
                                                 <td>
                                                     <select class="form-control form-select"
-                                                        class="form-control form-select"
-                                                        [(ngModel)]="rowsPerVariant[i][r].variantId"
-                                                        [ngModelOptions]="{standalone: true}"
-                                                        (change)="onVariantSelect($event, i, r)">
-                                                        <option value="">Select</option>
-                                                        <option *ngFor="let v of variants" [value]="v._id">{{
-                                                            v.VariantName }}</option>
-                                                    </select>
+                                                    [(ngModel)]="rowsPerVariant[i][r].variantId"
+                                                    [ngModelOptions]="{ standalone: true }"
+                                                    (change)="onVariantSelect($event, i, r)">
+                                                    
+                                                    <option value="">Select Variant</option>
+                                                    <option *ngFor="let v of variants" [value]="v._id">
+                                                      {{ v.VariantName }}
+                                                    </option>
+                                                  </select>
+                                                  
                                                 </td>
 
                                                 <td>
-                                                    <input class="form-control" type="number"
+                                                    <input class="form-control"
+                                                        [type]="getInputType(rowsPerVariant[i][r])"
                                                         [(ngModel)]="rowsPerVariant[i][r].value"
-                                                        [ngModelOptions]="{standalone: true}" />
+                                                        [ngModelOptions]="{ standalone: true }"
+                                                        [attr.list]="'variantValues_' + i + '_' + r"
+                                                        placeholder="Enter or select value" />
+
+                                                    <datalist [id]="'variantValues_' + i + '_' + r">
+                                                        <option *ngFor="let val of rowsPerVariant[i][r].valuesList"
+                                                            [value]="val.Value">
+                                                        </option>
+                                                    </datalist>
+
                                                 </td>
 
                                                 <td>

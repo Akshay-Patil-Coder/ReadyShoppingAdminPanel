@@ -9,6 +9,7 @@ import { PaginatorModule } from 'primeng/paginator';
 import { Globalservice } from 'src/app/core/global_service/globalservice';
 import { BrandManagementservice } from 'src/app/demo/shopping services/brand-managementservice';
 import { ToastrService } from 'ngx-toastr';
+import { error } from 'console';
 
 
 
@@ -81,7 +82,7 @@ export class AddBrandmaster implements OnInit {
       }
 
 
-    } catch (error:any) {
+    } catch (error: any) {
       console.error('Error initializing AddBrandmaster:', error.message);
     }
   };
@@ -99,12 +100,11 @@ export class AddBrandmaster implements OnInit {
               this.headCategoryList = res?.data || res;
               this.alreadyselectsubCategorylist = res?.selectedCategories || [];
               this.subCategorylist = this.headCategoryList[0]?.leafCategories || [];
-              console.log("Head Category List:", this.headCategoryList, this.alreadyselectsubCategorylist);
             } catch (innerErr: any) {
               console.error('Error inside loadfunctionheadcat next handler:', innerErr);
             }
           },
-          error: (error:any) => {
+          error: (error: any) => {
             console.error('Error loading Head Categories:', error.error.message);
           }
         });
@@ -157,7 +157,7 @@ export class AddBrandmaster implements OnInit {
 
   onHeadCategoryChange(event: any) {
     try {
-      this.selectedSubCategoryIds=[]
+      this.selectedSubCategoryIds = []
       this.subCategorylist = []
       const selectedId = event.target.value;
 
@@ -181,6 +181,29 @@ export class AddBrandmaster implements OnInit {
 
 
   onSave() {
+    if (!this.brandForm.value.HeadCategoryId) {
+      this.toastr.error('Please select category', 'Validation Error');
+      return;
+    }
+
+    // Brand Name
+    if (!this.brandForm.value.BrandName || this.brandForm.value.BrandName.trim() === '') {
+      this.toastr.error('Please enter brand name', 'Validation Error');
+      return;
+    }
+
+    // Image
+    if (!this.brandForm.value.BrandImage) {
+      this.toastr.error('Please upload brand image', 'Validation Error');
+      return;
+    }
+
+    // Sub Category
+    if (!this.selectedSubCategoryIds || this.selectedSubCategoryIds.length === 0) {
+      this.toastr.error('Please select at least one sub category', 'Validation Error');
+      return;
+    }
+
     try {
       const fd = new FormData();
       fd.append('companyId', this.global.companyId || '');
@@ -211,8 +234,8 @@ export class AddBrandmaster implements OnInit {
           }, 600);
 
         },
-        error: (err: any) => {
-          this.toastr.error('Failed to save brand. Check console for details.', 'Error');
+        error: (error: any) => {
+          this.toastr.error(error.error.message);
         }
       });
 
@@ -273,6 +296,14 @@ export class AddBrandmaster implements OnInit {
 
 
   onUpdate() {
+    if (!this.brandForm.value.BrandName || this.brandForm.value.BrandName.trim() === '') {
+      this.toastr.error('Please enter brand name', 'Validation Error');
+      return;
+    }
+    if (!this.brandForm.value.BrandImage) {
+      this.toastr.error('Please upload brand image', 'Validation Error');
+      return;
+    }
     try {
       if (!this.editBrandId) {
         this.toastr.warning('No brand selected for update.', 'Warning');
@@ -297,17 +328,17 @@ export class AddBrandmaster implements OnInit {
             this.isEdit = false;
             this.editBrandId = null;
             this.router.navigate(['/ready-shop/brand-management']);
-          } catch (innerErr: any) {
-            this.toastr.error('Unexpected error after update.', 'Error');
+          } catch (error: any) {
+            this.toastr.error('Unexpected error after update.', error.error.message);
           }
         },
-        error: (err: any) => {
-          this.toastr.error('Error updating brand. Check console.', 'Error');
+        error: (error: any) => {
+          this.toastr.error(error.error.message);
         }
       });
 
     } catch (error: any) {
-      this.toastr.error('Unexpected error. Check console.', 'Error');
+      this.toastr.error('Unexpected error. Check console.', error.error.message);
     }
   }
 

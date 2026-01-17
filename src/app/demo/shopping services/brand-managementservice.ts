@@ -54,15 +54,7 @@ export class BrandManagementservice {
     return this.http.get(url);
   }
 
-  // updateBrandDetails(_id: any) {
-  //   return this.http.put(`${this.globalservice.baseUrl}brands/updateBrandDetails?companyId=${this.globalservice.companyId}&BrandId=${_id}`, {});
-  // }
-
-  // brand-managementservice.ts
-  // updateBrandDetails(brandId: string, body: any): Observable<any> {
-  //   const url = `${this.globalservice.baseUrl}/brands/updateBrandDetails?companyId=${this.companyId}&BrandId=${encodeURIComponent(brandId),this.globalservice.gettoken()}`;
-  //   return this.http.put(url, body);
-  // }
+ 
 updateBrandDetails(body: any): Observable<any> {
   const url = `${this.globalservice.baseUrl}/brands/updateBrandDetails?companyId=${this.companyId}`;
   return this.http.put(url, body, this.globalservice.gettoken());

@@ -136,37 +136,30 @@ export class BadgeManagment implements OnInit {
   }
 
   UpdateBatchs() {
-    try {
-      if (this.badgeForm.invalid) {
-        this.toastr.warning('Please enter badge name');
-        return;
-      }
+    if (!this.editingBadgeId) return;
 
-      const formData = new FormData();
-      formData.append('BatchId', this.editingBadgeId!);
-      formData.append('BatchName', this.badgeForm.value.BatchName);
+    const formData = new FormData();
+    formData.append('BatchId', this.editingBadgeId!);
+    formData.append('BatchName', this.badgeForm.value.BatchName);
 
-      if (this.selectedImage) {
-        formData.append('BatchLogo', this.selectedImage);
-      }
-
-      this.badgetService.updateBatch(formData).subscribe({
-        next: (res: any) => {
-          if (res.success) {
-            this.toastr.success(res.message);
-            this.closedialog();
-            this.badgeForm.reset();
-            this.loadallbadge();
-          }
-        },
-        error: (error: any) => {
-          this.toastr.error('Failed to update badge', error.error.message);
-        }
-      });
-
-    } catch (error: any) {
-      console.error('Exception error:', error);
+    if (this.selectedImage) {
+      formData.append('BatchLogo', this.selectedImage);
     }
+
+    this.badgetService.updateBatch(formData).subscribe({
+      next: (res: any) => {
+        if (res.success) {
+          this.toastr.success(res.message);
+          this.closedialog();
+          this.loadallbadge();
+        }
+      },
+      error: (err: any) => {
+        this.toastr.error(err.error?.message || 'Failed to update badge');
+      }
+    });
   }
+
+
 
 }

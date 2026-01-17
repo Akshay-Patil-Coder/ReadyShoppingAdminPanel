@@ -164,30 +164,20 @@ export class BrandManagement implements OnInit {
             try {
               this.displayCards = res?.data || res || [];
 
-              // 🔍 Toaster — Product Found / Not Found
-              if (this.displayCards.length > 0) {
-                this.toastr.success(`${this.displayCards.length} brands found`, 'Success');
-              } else {
-                this.toastr.warning('No brands found for this search', 'Not Found');
-              }
-
             } catch (innerErr) {
-              console.error('Error inside next block:', innerErr);
-              this.toastr.error('Something went wrong while processing search results.', 'Error');
+              console.error('Unexpected error in search:',innerErr)
               this.displayCards = [];
             }
           },
 
           error: (err) => {
-            console.error('Error while searching brands:', err);
-            this.toastr.error('Search failed. Please try again.', 'Error');
             this.displayCards = [];
           },
         });
 
       } catch (error: any) {
         console.error('Unexpected error in search:', error.message);
-        this.toastr.error('Unexpected error occurred.', 'Error');
+        // this.toastr.error('Unexpected error occurred.', 'Error');
         this.displayCards = [];
       }
     }, 300);

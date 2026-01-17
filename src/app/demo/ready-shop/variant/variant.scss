@@ -72,4 +72,18 @@
   line-height: 1;
 }
 
+.card {
+  border-radius: 10px;
+}
+
+.form-control, .form-select {
+  border-radius: 8px;
+  height: 42px;
+}
+
+.btn-primary {
+  height: 42px;
+  border-radius: 8px;
+}
+
 }

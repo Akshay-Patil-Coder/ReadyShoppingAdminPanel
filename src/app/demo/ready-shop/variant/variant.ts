@@ -40,15 +40,24 @@ export class Variant implements OnInit {
   inputType: string = 'text';
   inputPlaceholder: string = 'Enter Value';
   selectedType: string = '';
+
+  searchTimer: any;
+  searchText: string = '';
+  filteredVariantList: any[] = [];
+  selectedHeadId: string = '';
+  selectedSubId: string = '';
+  searchQuery: string = '';
+
+
   @Input() show: boolean = false;
   @Output() onClose = new EventEmitter<any>();
   companyId: any;
 
   constructor(private fb: FormBuilder, private toastr: ToastrService, private variantService: Variantservice, private global: Globalservice) {
     this.variantForm = this.fb.group({
-      HeadCategoryId: [''],
-      SubCategoryId: [''],
-      VariantName: [''],
+      HeadCategoryId: ['',Validators.required],
+      SubCategoryId: ['',Validators.required],
+      VariantName: ['',Validators.required],
       VariantType: [''],
       Extensions: this.fb.array([this.createExtension()])
 
@@ -63,6 +72,9 @@ export class Variant implements OnInit {
     this.loadfunctionheadcat()
     this.loadvariantfunction()
   }
+
+
+
   updatePagedList() {
     const start = this.first ?? 0;
     const end = start + (this.rows ?? 10);
@@ -133,6 +145,7 @@ export class Variant implements OnInit {
       this.variantService.getVariantsById(companyId).subscribe({
         next: (res: any) => {
           this.variantlist = res?.data || res;
+          this.filteredVariantList = [...this.variantlist];
           this.first = 0;
           if (!this.rows) this.rows = 10;
           this.updatePagedList();
@@ -247,56 +260,6 @@ export class Variant implements OnInit {
 
 
 
-
-  // onSubmit() {
-  //   try {
-  //     const fv = this.variantForm.value;
-
-  //     fv.Extensions.forEach((ext: any) => {
-
-  //       const payload = {
-  //         companyId: this.companyId || '',
-  //         HeadCategoryId: fv.HeadCategoryId,
-  //         SubCategoryId: fv.SubCategoryId,
-  //         VariantName: fv.VariantName,
-  //         VariantType: fv.VariantType,
-  //         VariantValues: (ext.VariantValues || []).map((val: any, index: number) => ({
-  //           Value: val,
-  //           Count: index + 1
-  //         }))
-  //       };
-
-  //       this.variantService.addVariant(payload).subscribe({
-  //         next: () => {
-  //           this.toastr.success(
-  //             `Variant ${ext.name} added successfully`,
-  //             'Success'
-  //           );
-  //           this.loadvariantfunction();
-  //         },
-  //         error: (err) => {
-  //           console.error(err);
-  //           this.toastr.error(
-  //             `Error saving variant ${ext.name}`,
-  //             'Error'
-  //           );
-  //         }
-  //       });
-  //     });
-
-  //     this.displayupadte = false;
-  //     this.variantForm.reset();
-  //     this.variantForm.setControl(
-  //       'Extensions',
-  //       this.fb.array([this.createExtension()])
-  //     );
-
-  //   } catch (error: any) {
-  //     console.log('Exception error', error.message);
-  //   }
-  // }
-
-
   onSubmit() {
     try {
       const fv = this.variantForm.value;
@@ -321,8 +284,8 @@ export class Variant implements OnInit {
           companyId: this.companyId || '',
           HeadCategoryId: fv.HeadCategoryId,
           SubCategoryId: fv.SubCategoryId,
-          VariantName: fv.VariantName,   
-          Extension: extensionName,      
+          VariantName: fv.VariantName,
+          Extension: extensionName,
           VariantType: fv.VariantType,
           VariantValues: variantValues
         };
@@ -336,7 +299,7 @@ export class Variant implements OnInit {
             this.loadvariantfunction();
           },
           error: (err) => {
-            console.error(err);
+            console.error('saagar',err);
             this.toastr.error(
               `Error saving variant ${extensionName}`,
               'Error'
@@ -551,6 +514,79 @@ export class Variant implements OnInit {
       console.error('Unexpected error in onUpdateVariant:', error.message);
       this.toastr.error(error.message, 'Unexpected Error');
     }
+  }
+
+
+
+
+  onHeadCategoryFilterChange(event: any) {
+    const headId = event.target.value;
+    this.selectedHeadId = headId;
+    this.selectedSubId = '';
+
+    const selected = this.headCategoryList.find((c: any) => c._id === headId);
+    this.subCategorylist = selected?.leafCategories || [];
+
+    const filters: any = {};
+    if (headId) filters.HeadCategoryId = headId;
+    if (this.searchQuery) filters.VariantName = this.searchQuery;
+
+    this.callVariantFilterApi(filters);
+  }
+
+  onSubCategoryFilterChange(event: any) {
+    const subId = event.target.value;
+    this.selectedSubId = subId;
+
+    const filters: any = {};
+    if (subId) filters.SubCategoryId = subId;
+    if (this.selectedHeadId) filters.HeadCategoryId = this.selectedHeadId;
+    if (this.searchQuery) filters.VariantName = this.searchQuery;
+
+    this.callVariantFilterApi(filters);
+  }
+
+
+
+  onSearchVariant(query: string) {
+    this.searchQuery = query?.trim() || '';
+    clearTimeout(this.searchTimer);
+
+    this.searchTimer = setTimeout(() => {
+      try {
+        const filters: any = {};
+        if (this.searchQuery) filters.VariantName = this.searchQuery;
+        if (this.selectedHeadId) filters.HeadCategoryId = this.selectedHeadId;
+        if (this.selectedSubId) filters.SubCategoryId = this.selectedSubId;
+
+        this.callVariantFilterApi(filters);
+
+      } catch (error: any) {
+        console.error('Unexpected error in search:', error.message);
+        this.variantlist = [];
+        this.pagedVariantList = [];
+      }
+    }, 300);
+  }
+
+  callVariantFilterApi(filters: any) {
+    const params = {
+      companyId: this.companyId,
+      ...filters
+    };
+
+    this.variantService.getVariantsByIdfilters(params).subscribe({
+      next: (res: any) => {
+        this.variantlist = res?.data || res || [];
+        this.first = 0;
+        this.updatePagedList();
+      },
+      error: (err) => {
+        console.error("Variant filter API error", err);
+        this.variantlist = [];
+        this.pagedVariantList = [];
+      }
+    });
   }
 
 

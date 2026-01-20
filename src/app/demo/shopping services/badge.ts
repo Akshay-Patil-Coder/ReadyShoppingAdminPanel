@@ -26,8 +26,21 @@ export class Badge {
 
 
   updateBatch(data: FormData) {
-    return this.http.put(`${this.globalservice.baseUrl}/products/updateBatch`,data,this.globalservice.gettoken());
+    return this.http.put(`${this.globalservice.baseUrl}/products/updateBatch`, data, this.globalservice.gettoken());
   }
+
+  // badge.service.ts
+  searchBadge(filters?: { BatchName?: string }) {
+    let url = `${this.globalservice.baseUrl}/products/getBatch`;
+
+    if (filters?.BatchName) {
+      url += `?search=${filters.BatchName}`;
+    }
+
+    return this.http.get(url, this.globalservice.gettoken());
+  }
+
+
 
 
 

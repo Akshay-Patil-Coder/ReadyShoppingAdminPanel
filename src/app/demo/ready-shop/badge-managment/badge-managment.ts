@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, ViewChild } from '@angular/core';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { NgbDropdownModule } from '@ng-bootstrap/ng-bootstrap';
 import { ToastrService } from 'ngx-toastr';
 import { SharedModule } from 'primeng/api';
@@ -17,7 +17,8 @@ import { Badge } from '../../shopping services/badge';
     ReactiveFormsModule,
     DialogModule,
     NgbDropdownModule,
-    PaginatorModule
+    PaginatorModule,
+    FormsModule,
   ],
   templateUrl: './badge-managment.html',
   styleUrl: './badge-managment.scss'
@@ -29,6 +30,8 @@ export class BadgeManagment implements OnInit {
   AllBadge: any[] = [];
   editingBadgeId: string | null = null;
   badgeForm!: FormGroup;
+  searchText: string = '';
+  searchTimer: any;
 
   @ViewChild('fileInput') fileInput: any;
 
@@ -137,10 +140,7 @@ export class BadgeManagment implements OnInit {
 
   UpdateBatchs() {
     try {
-      if (this.badgeForm.invalid) {
-        this.toastr.warning('Please enter badge name');
-        return;
-      }
+      if (!this.editingBadgeId) return;
 
       const formData = new FormData();
       formData.append('BatchId', this.editingBadgeId!);
@@ -155,18 +155,46 @@ export class BadgeManagment implements OnInit {
           if (res.success) {
             this.toastr.success(res.message);
             this.closedialog();
-            this.badgeForm.reset();
             this.loadallbadge();
           }
         },
-        error: (error: any) => {
-          this.toastr.error('Failed to update badge', error.error.message);
+        error: (err: any) => {
+          this.toastr.error(err.error?.message || 'Failed to update badge');
         }
       });
 
+
     } catch (error: any) {
-      console.error('Exception error:', error);
+      this.toastr.error(error.error?.message || 'Failed to update badge');
+
     }
   }
+
+
+  onSearchBadge(query: string) {
+    const searchText = query?.trim() || '';
+    clearTimeout(this.searchTimer);
+
+    this.searchTimer = setTimeout(() => {
+      if (!searchText) {
+        this.loadallbadge();
+        return;
+      }
+
+      this.badgetService.searchBadge({ BatchName: searchText }).subscribe({
+        next: (res: any) => {
+          this.AllBadge = res?.data?.filter((b: any) =>
+            b.BatchName.toLowerCase().includes(searchText.toLowerCase())
+          ) || [];
+        },
+        error: () => {
+          this.AllBadge = [];
+        }
+      });
+    }, 200);
+  }
+
+
+
 
 }

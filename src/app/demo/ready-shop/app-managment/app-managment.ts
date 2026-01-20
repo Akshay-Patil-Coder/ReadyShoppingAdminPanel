@@ -41,7 +41,7 @@ export class AppManagment implements OnInit {
     public global: Globalservice
   ) {
     this.FunctionallityForm = this.fb.group({
-      FunctionallityName: ['',Validators.required]
+      FunctionallityName: ['', Validators.required]
     });
   }
 
@@ -153,35 +153,34 @@ export class AppManagment implements OnInit {
   Update() {
     try {
       if (this.FunctionallityForm.invalid) {
-        this.toastr.warning('Please enter badge name');
+        this.toastr.warning('Please enter app name');
         return;
       }
 
       const formData = new FormData();
-      formData.append('_id', this.editingFunctionallityId!);
       formData.append('FunctionallityName', this.FunctionallityForm.value.FunctionallityName);
 
       if (this.selectedImage) {
         formData.append('FunctionallityLogo', this.selectedImage);
       }
 
-      this.AppFunctionallityService.updateAppFunctionallity(formData).subscribe({
-        next: (res: any) => {
-          if (res.success) {
-            this.toastr.success(res.message);
-            this.closedialog();
-            this.FunctionallityForm.reset();
-            this.loadallFunctionallity();
+      this.AppFunctionallityService.updateAppFunctionallity(this.editingFunctionallityId!, formData).subscribe({
+          next: (res: any) => {
+            if (res.success) {
+              this.toastr.success(res.message);
+              this.closedialog();
+              this.loadallFunctionallity();
+            }
+          },
+          error: (error: any) => {
+            this.toastr.error(error.error?.message || 'Failed to update');
           }
-        },
-        error: (error: any) => {
-          this.toastr.error('Failed to update badge', error.error.message);
-        }
-      });
+        });
 
     } catch (error: any) {
       console.error('Exception error:', error);
     }
   }
+
 
 }

@@ -21,8 +21,8 @@ export class AppFunctionallityservice {
     return this.http.post(`${this.globalservice.baseUrl}/masterusers/addmasterusers`, data, this.globalservice.gettoken());
   }
 
-  updateAppFunctionallity(data: FormData) {
-    return this.http.put(`${this.globalservice.baseUrl}/masterusers/updatemasterusers`, data, this.globalservice.gettoken());
+  updateAppFunctionallity(id: string, data: FormData) {
+    return this.http.put(`${this.globalservice.baseUrl}/masterusers/updatemasterusers/${id}`,data,this.globalservice.gettoken());
   }
-  
+
 }

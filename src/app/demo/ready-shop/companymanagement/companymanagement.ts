@@ -8,6 +8,7 @@ import { Company } from '../../MasterCompanyServices/company';
 import { PaginatorModule, PaginatorState } from 'primeng/paginator';
 import { ToastrService } from 'ngx-toastr';
 import Swal from 'sweetalert2';
+import { Globalservice } from 'src/app/core/global_service/globalservice';
 
 
 
@@ -30,7 +31,7 @@ export class Companymanagement implements OnInit {
   displayupadte = false;
   companyForm!: FormGroup;
   selectedFile: File | null = null;
-
+  imageBaseUrl: any;
   domaininput = false;
   msgofnodomain = false;
   displayedCompanies: any[] = [];
@@ -49,7 +50,8 @@ export class Companymanagement implements OnInit {
 
   selectedCompany: any = null;
   displayInfo: boolean = false;
-  constructor(private fb: FormBuilder, private toastr: ToastrService, private modalService: NgbModal, private CompanyService: Company) {
+  constructor(private fb: FormBuilder,private global:Globalservice, private toastr: ToastrService, private modalService: NgbModal, private CompanyService: Company) {
+   this.imageBaseUrl = this.global.imageBaseUrl
     this.companyForm = this.fb.group({
       CompanyName: ['', Validators.required],
       CompanyLogo: [''],
@@ -649,8 +651,8 @@ export class Companymanagement implements OnInit {
         }
       });
 
-    } catch (error:any) {
-      console.log("Feiled to Update",error.error.message)
+    } catch (error: any) {
+      console.log("Feiled to Update", error.error.message)
     }
   }
 

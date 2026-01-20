@@ -188,6 +188,9 @@ export class OfferBanner {
           this.imageName2 = 'Upload image';
           this.allProductListInSubCategory = [];
           this.productListToAdd = [];
+          setTimeout(() => {
+            window.location.reload();
+          }, 500);
         } else {
           this.toastr.error(res?.message || 'Failed to add offer banner');
         }

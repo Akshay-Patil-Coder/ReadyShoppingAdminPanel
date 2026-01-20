@@ -124,15 +124,15 @@
               (change)="addProductInOfferList(product._id, $event)"
             />
             <label class="form-check-label fw-semibold">
-              {{ product.ProductName }}
+              {{ product.VariantProductName }}
             </label>
           </div>
 
           <!-- Product Image -->
           <div class="text-center mb-2">
             <img
-              *ngIf="product.CommonImages?.length > 0; else noImage"
-              [src]="product.CommonImages"
+              *ngIf="product.VariantProductImage?.length > 0; else noImage"
+              [src]="product.VariantProductImage[0]"
               class="img-fluid rounded"
               style="height: 120px; width: auto"
             />
@@ -146,40 +146,18 @@
           </div>
 
           <!-- Product Basic Info -->
-          <p class="text-muted small mb-1">{{ product.HeadCategory[0]?.categoryName }} > {{ product.SubCategories[0]?.categoryName }}</p>
-          <p class="fw-semibold mb-1">Brand: {{ product.Brands[0]?.BrandName }}</p>
+          <p class="text-muted small mb-1">{{ product.Price }} </p>
+          <p class="text-muted small mb-1">{{ product.OfferPercentage }} </p>
           <p class="text-warning mb-1">⭐ {{ product.RatingStar || 0 }} ({{ product.TotalReviews }} reviews)</p>
 
           <!-- Variants -->
-          <div *ngIf="product.VariantProducts?.length > 0">
-            <h6 class="mt-2 fw-semibold">Variants:</h6>
-            <ul class="list-unstyled small text-muted">
-              <li *ngFor="let v of product.VariantProducts">
-                <strong>{{ v.VariantProductName }}</strong> -
-                ₹{{ v.Price }} |
-                <span *ngFor="let f of v.VariantFields">
-                  {{ f.VariantName }}: {{ f.VariantValue }}{{ f.Extension }}
-                </span>
-              </li>
-            </ul>
-          </div>
+        
 
           <!-- Services -->
-          <div *ngIf="product.ProductServices?.length > 0" class="mt-2">
-            <h6 class="fw-semibold small">Services:</h6>
-            <ul class="list-unstyled small">
-              <li *ngFor="let s of product.ProductServices">
-                {{ s.ProductServiceData?.ServiceName }} - ₹{{ s.ProductServiceAmount }}
-                <span *ngIf="s.Paid" class="text-success">(Paid)</span>
-                <span *ngIf="!s.Paid" class="text-primary">(Free)</span>
-              </li>
-            </ul>
-          </div>
+       
 
           <!-- Price -->
-          <h6 class="text-success mt-2 fw-bold">
-            ₹{{ product.VariantProducts[0]?.Price || 0 }}
-          </h6>
+          
         </div>
       </div>
     </div>

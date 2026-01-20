@@ -103,9 +103,7 @@ export class ProductserviceComponent implements OnInit {
   loadServices() {
     this.productApi.getProductServiceList().subscribe({
       next: (res: any) => {
-        console.log("loadServices....",res)
         const data = res?.data || [];
-
         this.services = data.map((s: any) => ({
           ...s,
           name: s.ServiceName,

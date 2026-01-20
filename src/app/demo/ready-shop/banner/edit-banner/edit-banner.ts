@@ -46,6 +46,7 @@ export class EditBanner {
   ngOnInit() {
     this.loadMainCategories();
     this.companyId = localStorage.getItem('companyId');
+    console.log("company id in bannnerssss......",this.companyId)
   }
 
   loadMainCategories() {
@@ -167,6 +168,7 @@ export class EditBanner {
   }
 
   DeleteBanner(bannerId: string) {
+    console.log("delete banner....id",bannerId)
     if (!bannerId) return;
   
     Swal.fire({
@@ -183,6 +185,7 @@ export class EditBanner {
   
         this.bannerService.deleteBanner(bannerId, this.companyId).subscribe({
           next: (res: any) => {
+            console.log("delete res......",res)
             if (res.success) {
               Swal.fire('Deleted!', 'Banner has been deleted.', 'success');
               this.getAllBanners();

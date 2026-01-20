@@ -639,14 +639,13 @@ export class AddProduct implements OnInit {
     });
 
     formData.append("CommonImages", JSON.stringify(this.CommonImagesFiles.map(f => f.name)));
-
     this.CommonVideosFiles.forEach(file => {
       formData.append("ProductVideos", file);
     });
 
     this.addproductservice.addProduct(formData).subscribe({
       next: (res: any) => {
-        console.log("add res.....",res)
+        // console.log("add res.....",res)
         this.handleResponseWithDelay(() => {
         if (res.success) {
           this.toastr.success(res.message);
@@ -655,9 +654,9 @@ export class AddProduct implements OnInit {
           this.selectedVideos = [];
           this.CommonImagesFiles = [];
           this.VariantImagesFiles = {};
-          // setTimeout(() => {
-          //   window.location.reload();
-          // }, 500);
+          setTimeout(() => {
+            window.location.reload();
+          }, 500);
         } else {
           this.toastr.error(res.message || "Something went wrong");
         }

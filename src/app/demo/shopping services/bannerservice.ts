@@ -1,4 +1,4 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Globalservice } from 'src/app/core/global_service/globalservice';
@@ -40,12 +40,17 @@ export class Bannerservice {
   // ✅ 4. Update banner details
   updateBannerDetails(data: FormData): Observable<any> {
     const params = { companyId: this.companyId };
+    const token = localStorage.getItem('access_token');
+
+    const headers = new HttpHeaders({
+      Authorization: `Bearer ${token}`
+    });
 
     return this.http.put(
       `${this.baseUrl}/updateBannerDetails`,
       data,
       {
-        headers: this.globalservice.gettoken(),  // assuming this returns HttpHeaders
+        headers,  
         params: params
       }
     );
@@ -55,9 +60,14 @@ export class Bannerservice {
   // ✅ 5. Delete banner
   deleteBanner(bannerId: string, companyId: string): Observable<any> {
     const params = { _id: bannerId, companyId };
+    const token = localStorage.getItem('access_token');
+
+    const headers = new HttpHeaders({
+      Authorization: `Bearer ${token}`
+    });
 
     return this.http.delete(`${this.baseUrl}/deleteBanner`, {
-      headers: this.globalservice.gettoken(),
+      headers,
       params
     });
   }
@@ -83,18 +93,17 @@ export class Bannerservice {
 
     const params = new HttpParams()
       .set('companyId', this.companyId)
-      .set('SubCategoryId', subCategoryId);
+      .set('SubCategoryId', subCategoryId)
+      .set('ListType','ProductList');
 
     return this.http.post(url, body, {
-      headers: this.globalservice.gettoken(),  // token header
-      params                                    // query params
+      params                                    
     });
   }
 
 
   getBannersById(params: any): Observable<any> {
     return this.http.get(`${this.baseUrl}/getBannersById`, {
-      headers: this.globalservice.gettoken(),
       params
     });
   }

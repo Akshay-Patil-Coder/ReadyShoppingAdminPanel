@@ -18,8 +18,8 @@ export class BrandBanner {
   subCategories: any[] = [];
   brandList: any[] = [];
   positions = [
-    { key: 'Head', label: 'Head (Main Category Banner)' },
-    { key: 'Sub', label: 'Sub (Subcategory Banner)' }
+    { key: 'HEAD', label: 'Head (Main Category Banner)' },
+    { key: 'SUB', label: 'Sub (Subcategory Banner)' }
   ];
 
 
@@ -149,7 +149,7 @@ export class BrandBanner {
     data.append('HeadCategoryId', formValue.HeadCategoryId);
     data.append('SubCategoryId', formValue.SubCategoryId);
     data.append('BrandId', formValue.BrandId);
-    data.append('BannerPosition', formValue.BannerPosition);
+    data.append('Position', formValue.BannerPosition);
     data.append('BannerImage', this.file);
     data.append('BannerType', 'Brand');
     data.append('companyId', this.companyId);
@@ -164,6 +164,9 @@ export class BrandBanner {
         this.file = null;
         this.subCategories = [];
         this.brandList = [];
+        setTimeout(() => {
+          window.location.reload();
+        }, 500);
       },
       error: () => this.toastr.error('Failed to create banner'),
     });

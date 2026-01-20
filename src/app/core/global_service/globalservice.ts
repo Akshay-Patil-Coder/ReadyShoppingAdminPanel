@@ -106,7 +106,7 @@ export class Globalservice {
     this.token = localStorage.getItem('access_token')
     this.headers = { Authorization: `Bearer ${this.token}` }
     if (!this.token) {
-      console.log("token not found")
+      console.warn("token not found")
     } else {
       this.headers = { Authorization: `Bearer ${this.token}` }
       this.headers = { headers: this.headers }

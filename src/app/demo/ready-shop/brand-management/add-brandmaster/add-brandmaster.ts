@@ -259,7 +259,9 @@ export class AddBrandmaster implements OnInit {
 
             this.brandForm.patchValue({
               HeadCategoryId: this.editheadcategoryid,
-              BrandName: brand.BrandName
+              BrandName: brand.BrandName,
+
+
             });
             this.brandForm.get('HeadCategoryId')?.disable();
             if (brand.BrandImage) {
@@ -269,6 +271,7 @@ export class AddBrandmaster implements OnInit {
                 img.src = this.imagePreviewSrc;
                 img.style.display = 'block';
               }
+              this.brandForm.patchValue({ BrandImage: null });
             }
 
             await this.loadfunctionheadcat();
@@ -300,10 +303,6 @@ export class AddBrandmaster implements OnInit {
       this.toastr.error('Please enter brand name', 'Validation Error');
       return;
     }
-    if (!this.brandForm.value.BrandImage) {
-      this.toastr.error('Please upload brand image', 'Validation Error');
-      return;
-    }
     try {
       if (!this.editBrandId) {
         this.toastr.warning('No brand selected for update.', 'Warning');
@@ -319,7 +318,9 @@ export class AddBrandmaster implements OnInit {
       fd.append('SubCategoryId', JSON.stringify(this.selectedSubCategoryIds || []));
 
       const imgFile = this.brandForm.value.BrandImage;
-      if (imgFile) fd.append('BrandImage', imgFile);
+      if (imgFile) {
+        fd.append('BrandImage', imgFile);
+      }
 
       this.brandservice.updateBrandDetails(fd).subscribe({
         next: (res: any) => {

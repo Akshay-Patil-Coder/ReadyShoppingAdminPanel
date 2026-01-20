@@ -9,10 +9,10 @@
           <div class="card-body">
             <div class="d-flex justify-content-between align-items-end mb-4">
               <h3 class="mb-0"><b>Login</b></h3>
-              <a [routerLink]="[this.authenticationService.isLoggedIn() ? '/auth/register' : '/register']"
+              <!-- <a [routerLink]="[this.authenticationService.isLoggedIn() ? '/auth/register' : '/register']"
                 class="link-primary">
                 Don't have an account?
-              </a>
+              </a> -->
             </div>
             <form [formGroup]="loginForm" (ngSubmit)="RoleLogin()">
 
@@ -52,10 +52,10 @@
                   <input class="form-check-input input-primary" type="checkbox" id="customCheckc1" checked />
                   <label class="form-check-label text-muted" for="customCheckc1">Keep me sign in</label>
                 </div>
-                <a [routerLink]="[this.authenticationService.isLoggedIn() ? '/auth/forgot-password' : '/forgot-password']"
+                <!-- <a [routerLink]="[this.authenticationService.isLoggedIn() ? '/auth/forgot-password' : '/forgot-password']"
                   class="text-primary">
                   Forgot Password?
-                </a>
+                </a> -->
               </div>
               <div class="d-grid mt-4">
                 <button class="btn btn-primary">Login</button>

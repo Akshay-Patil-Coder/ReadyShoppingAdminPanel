@@ -1,9 +1,12 @@
+/* ===============================
+   EXPIRY CARD
+================================ */
+
 .expiry-card {
     padding: 15px;
     border-radius: 10px;
 }
 
-/* Wrapper */
 .expiry-wrapper {
     display: flex;
     border: 1px solid #bfbfbf;
@@ -11,34 +14,26 @@
     overflow: hidden;
 }
 
-/* Each box */
 .expiry-item {
     flex: 1;
     text-align: center;
-    position: relative;
 }
 
-/* Vertical dividers */
 .expiry-item:not(:last-child) {
     border-right: 1px solid #bfbfbf;
 }
 
-/* Smaller + reduced width input */
 .expiry-item input {
     width: 55%;
-    /* 🔥 reduced width here */
     border: none;
     height: 30px;
-    /* slightly smaller */
-    padding: 2px 5px;
     font-size: 13px;
     outline: none;
     margin: 0 auto;
-    /* center horizontally */
     display: block;
 }
 
-/* Mobile layout */
+/* 🔹 EXPIRY – MOBILE */
 @media (max-width: 576px) {
     .expiry-wrapper {
         flex-wrap: wrap;
@@ -46,7 +41,7 @@
 
     .expiry-item {
         flex: 1 1 45%;
-        border-right: none !important;
+        border-right: none;
         border-bottom: 1px solid #ccc;
     }
 
@@ -57,50 +52,235 @@
     .expiry-item input {
         width: 85%;
     }
-
-    /* ensure thumbnails are consistent */
-    .thumb {
-        height: 100px;
-        object-fit: cover;
-        display: block;
-        width: 100%;
-    }
-
-    /* optional: force card full width inside flex parent */
-    .card.w-100 {
-        width: 100%;
-    }
-
-
-
-
 }
 
-/* Make table cells adjust on mobile */
+
+/* ===============================
+   SPECIFICATION TABLE
+================================ */
+
+.specification-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.specification-table {
+    width: 100%;
+    min-width: 420px;
+    border-collapse: collapse;
+}
+
+.specification-table th,
+.specification-table td {
+    padding: 8px;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+.specification-table input.form-control {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* 🔥 SPECIFICATION – MOBILE FIX */
+@media (max-width: 768px) {
+
+    .specification-table {
+        min-width: 480px;
+    }
+
+    .specification-table th,
+    .specification-table td {
+        padding: 10px;
+        font-size: 14px;
+    }
+
+    .specification-table input.form-control {
+        height: 44px !important;
+        /* iPhone touch size */
+        font-size: 16px !important;
+        /* prevent zoom */
+        padding: 10px 12px;
+        border-radius: 8px;
+    }
+
+    .specification-table button {
+        height: 40px;
+        min-width: 40px;
+        font-size: 16px;
+    }
+}
+
+
+/* ===============================
+   VARIANT DETAILS – FINAL FIX
+================================ */
+
+.variant-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+  }
+  
+  /* Prevent squeezing */
+  .variant-table {
+    width: 100%;
+    min-width: 860px;   /* 🔥 key fix */
+    table-layout: fixed;
+  }
+  
+  /* Cells */
+  .variant-table th,
+  .variant-table td {
+    padding: 10px;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+  
+  /* Variant value input (Samsung + iPhone fix) */
+  .variant-table input.form-control {
+    width: 100% !important;
+    height: 44px !important;
+    font-size: 16px !important;  /* prevents iOS zoom */
+    padding: 10px 12px !important;
+  }
+  
+  /* Dropdown */
+  .variant-table select.form-control,
+  .variant-table select.form-select {
+    height: 44px !important;
+    font-size: 16px !important;
+  }
+  
+  /* Action column */
+  .variant-action-th {
+    min-width: 300px;
+  }
+  
+  /* Action buttons */
+  .variant-action-buttons {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  
+  .variant-action-buttons button {
+    min-width: 120px;
+    height: 40px;
+    font-size: 14px;
+  }
+  
+  /* 📱 Mobile */
+  @media (max-width: 576px) {
+    .variant-table {
+      min-width: 980px; /* force scroll instead of shrink */
+    }
+  }
+  
+
+/* ===============================
+   VARIANT TABLE
+================================ */
+
+.variant-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.variant-table {
+    width: 100%;
+    min-width: 720px;
+    table-layout: fixed;
+    border-collapse: collapse;
+}
+
+.variant-table th,
+.variant-table td {
+    padding: 10px;
+    vertical-align: middle;
+    overflow: hidden;
+}
+
+/* Column widths */
+.variant-table th:nth-child(1),
+.variant-table td:nth-child(1) {
+    width: 180px;
+    white-space: normal;
+}
+
+.variant-table th:nth-child(2),
+.variant-table td:nth-child(2) {
+    width: 220px;
+    white-space: normal;
+}
+
+.variant-table th:nth-child(3),
+.variant-table td:nth-child(3) {
+    width: 160px;
+    white-space: nowrap;
+}
+
+.variant-table th:nth-child(4),
+.variant-table td:nth-child(4) {
+    width: 260px;
+    /* 🔥 IMPORTANT */
+    min-width: 260px;
+    text-align: center;
+    white-space: nowrap;
+}
+
+/* Inputs */
+.variant-table input.form-control,
+.variant-table select.form-control {
+    width: 100% !important;
+    box-sizing: border-box;
+}
+
+.variant-table th button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  
+
+/* 🔹 VARIANT – MOBILE */
 @media (max-width: 576px) {
+
+    .variant-table {
+        min-width: 900px;
+    }
+
     .variant-table th,
     .variant-table td {
-        padding: 6px !important;
-        font-size: 13px;
-        white-space: nowrap; /* prevent text breaking */
+        font-size: 14px;
+        padding: 8px;
     }
 
-    /* Buttons shrink on mobile */
-    .variant-table button {
-        padding: 3px 6px !important;
-        font-size: 12px !important;
+    .variant-table input.form-control,
+    .variant-table select.form-control {
+        font-size: 14px;
+        padding: 6px 8px;
     }
+}
 
-    select.form-control,
-    input.form-control {
-        font-size: 13px !important;
-        padding: 3px 5px !important;
-    }
+/* ===============================
+   LOADER
+================================ */
 
-    .readonly-select {
-        pointer-events: none;     // ❌ cannot click
-        background-color: #e9ecef; // disabled look
-        opacity: 1;               // keep text readable
-      }
-      
+.loader-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.4);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+}
+
+.loader-box {
+    background: #fff;
+    padding: 20px 30px;
+    border-radius: 8px;
+    text-align: center;
 }

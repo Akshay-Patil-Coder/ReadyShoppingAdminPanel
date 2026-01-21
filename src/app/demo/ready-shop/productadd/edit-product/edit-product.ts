@@ -927,9 +927,9 @@ export class EditProduct {
         if (res.success) {
           this.toastr.success(res.message);
           this.updateVariantProducts();
-          // setTimeout(() => {
-          //   window.location.reload();
-          // }, 500);
+          setTimeout(() => {
+            window.location.reload();
+          }, 500);
         } else {
           this.toastr.error(res.message || "Product update failed");
         }

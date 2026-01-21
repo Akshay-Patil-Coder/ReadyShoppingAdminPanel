@@ -363,7 +363,7 @@
 
                                         <!-- Make table responsive -->
                                         <div class="table-responsive">
-                                            <table class="table table-bordered">
+                                            <table class="table specification-table">
                                                 <thead>
                                                     <tr>
                                                         <th>Key</th>
@@ -409,27 +409,28 @@
 
 
                             <!-- inside the *ngFor="let variant of variantss.controls; let i = index" -->
-                            <div class="card p-3 mt-3">
+                            <div class="card">
                                 <h5 class="mb-3">Variant Details</h5>
 
-                                <div class="table-responsive">
+                                <div class="variant-table-wrapper p-2">
                                     <table class="table table-bordered text-center align-middle variant-table">
                                         <thead class="table-light">
                                             <tr>
                                                 <th>Variant</th>
                                                 <th>Value</th>
                                                 <th>Extension</th>
-                                                <th class="text-center">
-                                                    <button class="btn btn-success btn-sm me-2" type="button"
-                                                        (click)="addRow(i)">
+                                                <th class="text-center variant-action-th">
+                                                    <div class="variant-action-buttons">
+                                                      <button class="btn btn-success btn-sm" type="button" (click)="addRow(i)">
                                                         <i class="bi bi-plus-circle"></i> Use Existing
-                                                    </button>
-
-                                                    <button class="btn btn-primary btn-sm" type="button"
-                                                        (click)="openCreateVariant()">
+                                                      </button>
+                                                  
+                                                      <button class="btn btn-primary btn-sm" type="button" (click)="openCreateVariant()">
                                                         <i class="bi bi-file-earmark-plus"></i> New Variant
-                                                    </button>
-                                                </th>
+                                                      </button>
+                                                    </div>
+                                                  </th>
+                                                  
                                             </tr>
                                         </thead>
 

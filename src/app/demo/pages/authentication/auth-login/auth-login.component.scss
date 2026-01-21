@@ -2,35 +2,14 @@
 @import '../auth.scss';
 
 .auth-main {
-  .auth-wrapper {
-    .saprator {
-      position: relative;
-      display: flex;
-      align-self: center;
-      justify-content: center;
-
-      &:after {
-        content: '';
-        position: absolute;
-        top: 50%;
-        left: 0;
-        width: 100%;
-        height: 1px;
-        background: var(--bs-border-color);
-        z-index: 1;
-      }
-
-      span {
-        font-size: 0.875rem;
-        padding: 8px 24px;
-        background: $white;
-        z-index: 5;
-        text-transform: capitalize;
-        color: $gray-800;
-        font-weight: 500;
-      }
+  @media (max-width: 1024px) {
+    .auth-wrapper {
+      min-height: auto !important;
+      align-items: flex-start !important;
+      justify-content: flex-start !important;
     }
   }
+  
 
   .auth-form {
     .admin-role {
@@ -76,3 +55,172 @@ form i {
   top: 203px;
   right: 45px;
 }
+
+// .form-group.position-relative i {
+//   position: absolute;
+//   top: 50%;
+//   right: 16px;
+//   transform: translateY(-50%);
+// }
+
+
+/* ===============================
+   LOGIN PAGE MOBILE SPACING FIX
+================================ */
+
+/* Default (desktop stays same) */
+.auth-content {
+  margin-top: 3rem;
+  margin-bottom: 3rem;
+}
+
+/* 📱 Samsung / tall Android devices */
+@media (max-width: 768px) {
+  .auth-content {
+    margin-top: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .auth-header {
+    margin-bottom: 0.75rem;
+  }
+
+  .auth-header img {
+    max-height: 42px; /* logo smaller */
+  }
+
+  .card.mt-4 {
+    margin-top: 0.75rem !important;
+  }
+}
+
+/* 📱 Extra tall screens (Galaxy S20 Ultra fix) */
+@media (max-height: 800px) {
+  .auth-content {
+    margin-top: 1rem;
+    margin-bottom: 1rem;
+  }
+}
+
+/* ===============================
+   FIX EXTRA SPACE (SAMSUNG S20)
+================================ */
+.auth-wrapper.v3 {
+  justify-content: center;
+}
+
+/* 📱 Mobile fix */
+@media (max-width: 768px) {
+  .auth-wrapper.v3 {
+    justify-content: flex-start !important;
+    padding-top: 16px;
+  }
+}
+
+
+@media (max-width: 768px) {
+  .auth-header {
+    margin-bottom: 8px !important;
+  }
+
+  .auth-header img {
+    max-height: 36px;
+  }
+
+  .card {
+    margin-top: 8px !important;
+  }
+}
+
+@media (max-width: 768px) and (min-height: 850px) {
+  .auth-wrapper.v3 {
+    padding-top: 8px !important;
+  }
+
+  .auth-header {
+    margin-top: 0 !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .auth-wrapper.v3 {
+    min-height: auto !important;
+  }
+}
+
+/* =====================================
+   SAMSUNG / TALL MOBILE FIX (FINAL)
+===================================== */
+
+@media (max-width: 768px) {
+
+  /* Stop vertical centering */
+  .auth-main {
+    min-height: auto !important;
+  }
+
+  .auth-wrapper.v3 {
+    min-height: auto !important;
+    height: auto !important;
+    align-items: flex-start !important;
+    justify-content: flex-start !important;
+    padding-top: 12px !important;
+  }
+
+  /* Reduce logo space */
+  .auth-header {
+    margin-top: 0 !important;
+    margin-bottom: 6px !important;
+  }
+
+  .auth-header img {
+    max-height: 34px !important;
+  }
+
+  /* Pull card up */
+  .auth-form .card {
+    margin-top: 6px !important;
+  }
+}
+
+@media (max-width: 768px) and (min-height: 850px) {
+  .auth-wrapper.v3 {
+    padding-top: 6px !important;
+  }
+}
+
+/* =====================================
+   AUTH PAGE – UNIVERSAL SPACING FIX
+===================================== */
+
+@media (max-width: 1024px) {
+
+  .auth-main {
+    min-height: auto !important;
+  }
+
+  .auth-wrapper.v3 {
+    min-height: auto !important;
+    height: auto !important;
+    align-items: flex-start !important;
+    justify-content: flex-start !important;
+    padding-top: 12px !important;
+  }
+
+  .auth-header {
+    margin-top: 0 !important;
+    margin-bottom: 8px !important;
+  }
+
+  .auth-header img {
+    max-height: 36px !important;
+  }
+
+  .auth-form .card {
+    margin-top: 8px !important;
+  }
+}
+
+
+
+

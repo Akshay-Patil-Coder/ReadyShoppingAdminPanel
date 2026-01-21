@@ -235,7 +235,7 @@ export class AddProduct implements OnInit {
 
   createPoint(): FormGroup {
     return this.fb.group({
-      point: ['', Validators.required]
+      point: ['']
     });
   }
 
@@ -243,9 +243,15 @@ export class AddProduct implements OnInit {
   addPoint() {
     const lastPoint = this.points.at(this.points.length - 1);
 
-    if (lastPoint.invalid) {
-      this.toastr.warning('Please fill the previous point before adding a new one!', 'Warning');
-      lastPoint.markAllAsTouched();
+    const value = lastPoint.get('point')?.value?.trim();
+  
+    if (!value) {
+      this.toastr.warning(
+        'Please fill the previous point before adding a new one!',
+        'Warning'
+      );
+  
+      lastPoint.get('point')?.markAsTouched();
       return;
     }
     this.points.push(this.createPoint());

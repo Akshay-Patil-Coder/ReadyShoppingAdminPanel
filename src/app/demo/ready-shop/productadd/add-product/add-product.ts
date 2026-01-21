@@ -77,15 +77,15 @@ export class AddProduct implements OnInit {
       points: this.fb.array([
         this.createPoint()
       ]),
-      points1: this.fb.array([
-        this.createPoint()
-      ]),
-      specifications: this.fb.array([
-        this.fb.group({
-          key: [''],
-          value: ['']
-        })
-      ]),
+      // points1: this.fb.array([
+      //   this.createPoint()
+      // ]),
+      // specifications: this.fb.array([
+      //   this.fb.group({
+      //     key: [''],
+      //     value: ['']
+      //   })
+      // ]),
       extraCards: this.fb.array([]),
       variants: this.fb.array([]),
     });
@@ -299,7 +299,7 @@ export class AddProduct implements OnInit {
   createExtraCard(): FormGroup {
     return this.fb.group({
       isPaid: [true, Validators.required],
-      ProductServiceId: ['',],
+      ProductServiceId: ['',Validators.required],
       selectedService: [''],
       amount: ['', Validators.required],
       expiry: this.fb.group({
@@ -562,6 +562,24 @@ export class AddProduct implements OnInit {
 
   
   submit() {
+
+    console.log('FORM STATUS:', this.productForm.status);
+    console.log('FORM ERRORS:', this.productForm.errors);
+    console.log('FORM VALUE:', this.productForm.value);
+     if (this.productForm.invalid) {
+
+    // mark everything red
+    this.productForm.markAllAsTouched();
+
+    // show toaster
+    this.toastr.error(
+      'Please fill all required fields before saving the product',
+      'Validation Error'
+    );
+
+    return; // ⛔ STOP API CALL
+  }
+
     this.isLoading = true;
     const startTime = Date.now();
     const formValue = this.productForm.value;

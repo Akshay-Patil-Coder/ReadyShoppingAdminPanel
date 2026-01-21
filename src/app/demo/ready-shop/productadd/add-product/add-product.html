@@ -157,12 +157,19 @@
                         <!-- Product Service Dropdown -->
                         <div class="col-md-6 mb-3">
                             <label class="form-label">Product Service</label>
-                            <select class="form-select" formControlName="ProductServiceId">
+                            <select class="form-select" formControlName="ProductServiceId" [ngClass]="{
+                                'is-invalid':
+                                card.get('ProductServiceId')?.invalid &&
+                                card.get('ProductServiceId')?.touched
+                              }">
                                 <option value="">Select Service</option>
                                 <option *ngFor="let s of productServices" [value]="s._id">
                                     {{ s.ServiceName }}
                                 </option>
                             </select>
+                            <div class="invalid-feedback">
+                                Product Service is required
+                              </div>
                         </div>
 
                         <!-- Amount -->
@@ -337,7 +344,7 @@
 
                                         <!-- Make table responsive -->
                                         <div class="table-responsive">
-                                            <table class="table table-bordered">
+                                            <table class="table specification-table">
                                                 <thead>
                                                     <tr>
                                                         <th>Key</th>
@@ -383,7 +390,7 @@
                             <div class="card">
                                 <h5 class="mb-3">Variant Details</h5>
 
-                                <div class="table-responsive">
+                                <div class="variant-table-wrapper p-2">
                                     <table class="table table-bordered text-center align-middle variant-table">
                                         <thead class="table-light">
                                             <tr>

@@ -1,7 +1,7 @@
 <ul class="list-unstyled">
  
   
-  <li class="dropdown pc-h-item" (click)="toggleFullscreen()">
+  <li class="dropdown pc-h-item me-2" (click)="toggleFullscreen()">
     <a href="javascript:" class="pc-head-link me-0">
       @if (screenFull === true) {
         <i antIcon type="fullscreen" theme="outline"></i>
@@ -11,7 +11,7 @@
     </a>
   </li>
 
-  <li class="dropdown pc-h-item header-user-profile" ngbDropdown>
+  <!-- <li class="dropdown pc-h-item header-user-profile" ngbDropdown>
     <a href="javascript:" class="pc-head-link user-login-info dropdown-toggle arrow-none me-0" ngbDropdownToggle>
       <img src="assets/images/user/avatar-2.jpg" alt="user-image" class="user-avatar me-2" />
       <span class="f-w-600">{{ this.authenticationService.currentUserName }}</span>
@@ -22,10 +22,10 @@
           <div class="flex-shrink-0">
             <img src="assets/images/user/avatar-2.jpg" alt="user-image" class="user-avatar wid-35" />
           </div>
-          <div class="flex-grow-1 ms-3 text-start">
+          <div class="flex-grow-1 ms-3 text-start"> 
             <h6 class="mb-0">{{ this.authenticationService.currentUserName }}</h6>
             <span>UI/UX Designer</span>
-          </div>
+       </div>
           <a href="javascript:" class="bg-transparent" (click)="logout()">
             <i class="d-flex f-20" antIcon theme="outline" type="logout"></i>
           </a>
@@ -34,6 +34,26 @@
    
 
     </div>
-  </li>
+  </li> -->
+
+<!-- <li class="dropdown pc-h-item header-user-profile" ngbDropdown>
+    <a href="javascript:" class="pc-head-link dropdown-toggle arrow-none me-0" ngbDropdownToggle>
+      <img src="assets/images/user/avatar-2.jpg" alt="user-image" class="user-avatar" />
+    </a>
+
+    <div class="dropdown-menu dropdown-user-profile dropdown-menu-end pc-h-dropdown" ngbDropdownMenu>
+      <div class="dropdown-header text-center">
+        <a href="javascript:" class="bg-transparent d-flex align-items-center justify-content-center" (click)="logout()">
+          <i class="f-20 me-2" antIcon theme="outline" type="logout"></i>
+          <span>Logout</span>
+        </a>
+      </div>
+    </div>
+  </li> -->
+
+ <a href="javascript:" class="bg-transparent d-flex align-items-center justify-content-center" (click)="logout()">
+          <i class="f-20 me-2" antIcon theme="outline" type="logout"></i>
+          <!-- <span>Logout</span> -->
+        </a>
 </ul>
 <!-- [Mobile Media Block end] -->

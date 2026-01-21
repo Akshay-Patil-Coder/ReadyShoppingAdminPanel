@@ -45,3 +45,7 @@ input[readonly] {
     background-color: #f8f9fa;
     opacity: 1 !important;
 }
+
+.no-caret::after {
+  display: none !important;
+}

@@ -150,5 +150,8 @@
   cursor: not-allowed;
 }
 
+.no-caret::after {
+  display: none !important;
+}
 
 }

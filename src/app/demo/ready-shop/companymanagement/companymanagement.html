@@ -125,8 +125,8 @@
               <p><strong>MICR Code:</strong> {{ selectedCompany.BankDetails?.MICR || selectedCompany.MICR || '—' }}</p>
               <p><strong>Bank State:</strong> {{ selectedCompany.BankDetails?.BankState || selectedCompany.BankState ||
                 '—' }}</p>
-              <p><strong>Bank Address:</strong> {{ selectedCompany.BankDetails?.BankAddress ||
-                selectedCompany.BankAddress || '—' }}</p>
+              <p><strong>Bank Address:</strong> {{ selectedCompany.BankDetails?.Address ||
+                selectedCompany.Address || '—' }}</p>
             </div>
           </div>
         </div>
@@ -177,14 +177,8 @@
           </div>
 
           <!-- Company Image -->
+
           <!-- <div class="col-md-6">
-            <label class="form-label fw-semibold">Company Image<span class="text-danger">*</span></label>
-            <div class="d-flex align-items-center">
-              <input type="file" class="form-control" #fileInput (change)="onFileSelect($event)" />
-              <i class="pi pi-upload text-primary fs-4 ms-2"></i>
-            </div>
-          </div> -->
-          <div class="col-md-6">
             <label class="form-label fw-semibold">Company Image<span class="text-danger">*</span></label>
 
             <div class="d-flex align-items-center">
@@ -192,9 +186,40 @@
 
               <i class="pi pi-upload text-primary fs-4 ms-2" style="cursor:pointer" (click)="fileInput.click()"></i>
 
-              <!-- Image Preview -->
+              Image Preview
               <img *ngIf="selectedFilePreview" [src]="selectedFilePreview" alt="Preview" width="50" height="50"
                 class="ms-3 border rounded" style="object-fit: contain;" />
+            </div>
+          </div> -->
+
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">
+              Company Image <span class="text-danger">*</span>
+            </label>
+
+            <div class="d-flex align-items-center gap-2">
+
+              <!-- file input -->
+              <input type="file" accept="image/*" class="form-control" #fileInput (change)="onFileSelect($event)" />
+
+              <!-- Preview container -->
+              <ng-container>
+
+                <!-- New selected image preview -->
+                <img *ngIf="selectedFilePreview" [src]="selectedFilePreview" alt="logo preview" width="44" height="44"
+                  class="preview-img ms-2" (click)="fileInput.click()" style="cursor:pointer;" />
+
+                <!-- Existing server image preview -->
+                <img *ngIf="!selectedFilePreview && existingLogoUrl" [src]="existingLogoUrl + '?v=' + imageVersion"
+                  alt="server logo" width="44" height="44" class="preview-img ms-2" (click)="fileInput.click()"
+                  style="cursor:pointer;" />
+
+                <!-- Upload icon fallback -->
+                <i *ngIf="!selectedFilePreview && !existingLogoUrl" class="pi pi-upload text-primary fs-4 ms-2"
+                  (click)="fileInput.click()" style="cursor:pointer;"></i>
+
+              </ng-container>
+
             </div>
           </div>
 

@@ -50,8 +50,8 @@ export class Companymanagement implements OnInit {
 
   selectedCompany: any = null;
   displayInfo: boolean = false;
-  constructor(private fb: FormBuilder,private global:Globalservice, private toastr: ToastrService, private modalService: NgbModal, private CompanyService: Company) {
-   this.imageBaseUrl = this.global.imageBaseUrl
+  constructor(private fb: FormBuilder, private global: Globalservice, private toastr: ToastrService, private modalService: NgbModal, private CompanyService: Company) {
+    this.imageBaseUrl = this.global.imageBaseUrl
     this.companyForm = this.fb.group({
       CompanyName: ['', Validators.required],
       CompanyLogo: [''],
@@ -498,6 +498,10 @@ export class Companymanagement implements OnInit {
     this.currentEditingCompanyId = c._id;
     this.domaininput = !!c.PredifinedDomain;
     this.msgofnodomain = !this.domaininput;
+    if (c.CompanyLogo) {
+      this.existingLogoUrl = this.imageBaseUrl + c.CompanyLogo;
+      this.selectedFilePreview = null;
+    }
     this.companyForm.patchValue({
       _id: c._id ?? '',
       CompanyName: c.CompanyName ?? '',
@@ -646,8 +650,8 @@ export class Companymanagement implements OnInit {
           this.loadfunctinaty();
           this.loadCompanies();
         },
-        error: (err: any) => {
-          this.toastr.error('Failed to update company.', 'Error');
+        error: (error: any) => {
+          this.toastr.error('Failed to update company.', 'Error', error.error.message);
         }
       });
 

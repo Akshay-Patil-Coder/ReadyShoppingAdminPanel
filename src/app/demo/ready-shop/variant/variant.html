@@ -29,7 +29,7 @@
             <!-- Search Brand -->
             <div class="col-md-4">
                 <label class="form-label fw-semibold">Search Variant</label>
-                <input type="text" class="form-control" placeholder="Search Variant..."
+                <input type="text" class="form-control  rounded-pill" placeholder="Search Variant..."
                     (input)="onSearchVariant($event.target.value)">
             </div>
 
@@ -193,7 +193,8 @@
                         <td data-label="#" class="cell-index">{{ first + i + 1 }}</td>
 
                         <!-- Add data-label attributes for mobile stacked view -->
-                        <td data-label="Variant Name" class="cell-name">{{ v.VariantName }} -  </td>
+                        <td data-label="Variant Name" class="cell-name">{{ v.VariantName }} -<small
+                                class="extension-red">( {{ v.Extension }} )</small></td>
                         <td data-label="Variant Type" class="cell-type">{{ v.VariantType }}</td>
 
                         <!-- Use truncate class to avoid overflow on large text -->
@@ -225,10 +226,11 @@
 
     <!-- PrimeNG Paginator -->
     <div class="card-footer bg-white border-top-0">
-        <div class="d-flex justify-content-end">
+        <div class="d-flex justify-content-center">
             <p-paginator (onPageChange)="onPageChange($event)" [first]="first" [rows]="rows"
-                [rowsPerPageOptions]="[5,10,20]" [totalRecords]="variantlist?.length || 0" styleClass="p-paginator-sm">
+                [totalRecords]="variantlist?.length || 0" [pageLinkSize]="3" styleClass="custom-paginator">
             </p-paginator>
         </div>
     </div>
+
 </div>

@@ -45,7 +45,7 @@ export class BrandManagement implements OnInit {
 
   ngOnInit(): void {
     this.loadfunctionheadcat();
-    this.loadallbrand();
+    // this.loadallbrand();
   }
 
   addBrand() {
@@ -105,7 +105,7 @@ export class BrandManagement implements OnInit {
         }
       });
 
-    } catch (error:any) {
+    } catch (error: any) {
       console.error('API error loading brands:', error.message);
 
     }
@@ -127,11 +127,17 @@ export class BrandManagement implements OnInit {
     this.brandservice.getBrandsById(filters).subscribe((res: any) => {
       this.displayCards = res.data || res || [];
     });
+    this.displayCards = [];
   }
 
   onSubCategoryChange(event: any) {
     const subId = event.target.value;
     this.selectedSubId = subId;
+
+    if (!subId) {
+      this.displayCards = [];
+      return;
+    }
 
     const filters: any = {};
     if (subId) filters.SubCategoryId = subId;
@@ -141,6 +147,7 @@ export class BrandManagement implements OnInit {
     this.brandservice.getBrandsById(filters).subscribe((res: any) => {
       this.displayCards = res.data || res || [];
     });
+    this.displayCards = [];
   }
 
   onImgError(event: any) {
@@ -154,6 +161,12 @@ export class BrandManagement implements OnInit {
 
     this.searchTimer = setTimeout(() => {
       try {
+
+        if (!this.selectedSubId) {
+          this.displayCards = [];
+          return;
+        }
+
         const filters: any = {};
         if (this.searchQuery) filters.BrandName = this.searchQuery;
         if (this.selectedHeadId) filters.HeadCategoryId = this.selectedHeadId;
@@ -165,7 +178,7 @@ export class BrandManagement implements OnInit {
               this.displayCards = res?.data || res || [];
 
             } catch (innerErr) {
-              console.error('Unexpected error in search:',innerErr)
+              console.error('Unexpected error in search:', innerErr)
               this.displayCards = [];
             }
           },

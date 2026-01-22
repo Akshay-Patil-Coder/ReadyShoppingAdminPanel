@@ -112,18 +112,26 @@ export class NavigationService implements OnInit {
           children: [
 
             {
-              id: 'banner',
-              title: 'Banner',
+              id: 'product-category',
+              title: 'Product Category',
               type: 'item',
-              url: '/ready-shop/banner',
+              url: '/ready-shop/product-category',
               breadcrumbs: false,
-              role: [Role.Admin, Role.User]
+              role: [Role.Admin]
             },
             {
               id: 'Brand',
               title: 'Brand Management',
               type: 'item',
               url: '/ready-shop/brand-management',
+              breadcrumbs: false,
+              role: [Role.Admin]
+            },
+            {
+              id: 'Products Service',
+              title: 'Products Service ',
+              type: 'item',
+              url: '/ready-shop/product-service',
               breadcrumbs: false,
               role: [Role.Admin]
             },
@@ -135,6 +143,14 @@ export class NavigationService implements OnInit {
               breadcrumbs: false,
               role: [Role.Admin]
             },
+            {
+              id: 'banner',
+              title: 'Banner',
+              type: 'item',
+              url: '/ready-shop/banner',
+              breadcrumbs: false,
+              role: [Role.Admin, Role.User]
+            },
             // {
             //   id: 'Trending Products',
             //   title: 'Trending Products ',
@@ -144,26 +160,18 @@ export class NavigationService implements OnInit {
             //   role: [Role.Admin]
             // },
             {
-              id: 'Products Service',
-              title: 'Products Service ',
-              type: 'item',
-              url: '/ready-shop/product-service',
-              breadcrumbs: false,
-              role: [Role.Admin]
-            },
-            {
-              id: 'product-category',
-              title: 'Product Category',
-              type: 'item',
-              url: '/ready-shop/product-category',
-              breadcrumbs: false,
-              role: [Role.Admin]
-            },
-            {
               id: 'product-add',
               title: 'Add Product',
               type: 'item',
               url: '/ready-shop/product-add',
+              breadcrumbs: false,
+              role: [Role.Admin]
+            },
+            {
+              id: 'csv-add-product',
+              title: 'Add CSV Product',
+              type: 'item',
+              url: '/ready-shop/csv-add-product',
               breadcrumbs: false,
               role: [Role.Admin]
             },

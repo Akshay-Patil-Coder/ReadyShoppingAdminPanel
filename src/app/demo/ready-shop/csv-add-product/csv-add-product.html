@@ -1,0 +1,103 @@
+<div class="container-fluid mt-4">
+
+    <div class="card shadow-sm">
+      <div class="card-header fw-semibold">
+        Product CSV Upload
+      </div>
+  
+      <div class="card-body">
+  
+        <!-- CATEGORY SELECTION -->
+        <div class="row g-3 mb-4">
+          <div class="col-md-4">
+            <label class="form-label">Head Category</label>
+            <select class="form-select" [(ngModel)]="headCategoryId" (change)="onHeadChange()">
+              <option value="">Select Head Category</option>
+              <option *ngFor="let h of headCategories" [value]="h._id">
+                {{ h.categoryName }}
+              </option>
+            </select>
+          </div>
+  
+          <div class="col-md-4">
+            <label class="form-label">Sub Category</label>
+            <select class="form-select" [(ngModel)]="subCategoryId" (change)="onSubChange()">
+              <option value="">Select Sub Category</option>
+              <option *ngFor="let s of subCategories" [value]="s._id">
+                {{ s.categoryName }}
+              </option>
+            </select>
+          </div>
+  
+          <div class="col-md-4">
+            <label class="form-label">Brand</label>
+            <select class="form-select" [(ngModel)]="brandId">
+              <option value="">Select Brand</option>
+              <option *ngFor="let b of brands" [value]="b._id">
+                {{ b.BrandName }}
+              </option>
+            </select>
+          </div>
+        </div>
+  
+        <!-- CSV TEMPLATE -->
+        <div class="d-flex gap-2 mb-4">
+          <button class="btn btn-outline-primary" (click)="downloadCsvTemplate()">
+            <i class="bi bi-download"></i> Download CSV Format
+          </button>
+  
+          <label class="btn btn-outline-secondary mb-0">
+            <i class="bi bi-upload"></i> Upload CSV
+            <input type="file" hidden accept=".csv" (change)="onCsvUpload($event)" />
+          </label>
+  
+          <label class="btn btn-outline-info mb-0">
+            <i class="bi bi-image"></i> Upload Images
+            <input type="file" hidden multiple accept="image/*" (change)="onImageUpload($event)" />
+          </label>
+  
+          <label class="btn btn-outline-warning mb-0">
+            <i class="bi bi-camera-video"></i> Upload Videos
+            <input type="file" hidden multiple accept="video/*" (change)="onVideoUpload($event)" />
+          </label>
+        </div>
+  
+        <!-- SUBMIT -->
+        <div class="text-end">
+          <button class="btn btn-success" (click)="submitCsvData()" [disabled]="!csvProducts.length">
+            Submit
+          </button>
+        </div>
+      </div>
+    </div>
+  
+    <!-- PREVIEW LIKE ADD PRODUCT FORM -->
+    <div *ngIf="previewProducts.length" class="mt-4">
+      <h5 class="fw-semibold mb-3">Preview Products</h5>
+  
+      <div *ngFor="let product of previewProducts; let i = index" class="card mb-3">
+        <div class="card-body">
+          <h6 class="fw-semibold">Product {{ i + 1 }}</h6>
+  
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Product Name</label>
+              <input class="form-control" [(ngModel)]="product.ProductName">
+            </div>
+  
+            <div class="col-md-3">
+              <label class="form-label">Price</label>
+              <input class="form-control" type="number" [(ngModel)]="product.Price">
+            </div>
+  
+            <div class="col-md-3">
+              <label class="form-label">Offer %</label>
+              <input class="form-control" type="number" [(ngModel)]="product.OfferPercentage">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  
+  </div>
+  

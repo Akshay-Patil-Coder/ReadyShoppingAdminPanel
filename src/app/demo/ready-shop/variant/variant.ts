@@ -55,9 +55,9 @@ export class Variant implements OnInit {
 
   constructor(private fb: FormBuilder, private toastr: ToastrService, private variantService: Variantservice, private global: Globalservice) {
     this.variantForm = this.fb.group({
-      HeadCategoryId: ['',Validators.required],
-      SubCategoryId: ['',Validators.required],
-      VariantName: ['',Validators.required],
+      HeadCategoryId: ['', Validators.required],
+      SubCategoryId: ['', Validators.required],
+      VariantName: ['', Validators.required],
       VariantType: [''],
       Extensions: this.fb.array([this.createExtension()])
 
@@ -299,7 +299,7 @@ export class Variant implements OnInit {
             this.loadvariantfunction();
           },
           error: (err) => {
-            console.error('saagar',err);
+            console.error('saagar', err);
             this.toastr.error(
               `Error saving variant ${extensionName}`,
               'Error'
@@ -441,7 +441,7 @@ export class Variant implements OnInit {
       });
 
       this.subCategorylist = v.SubCategories;
-      this.variantForm.get('VariantType')?.disable();
+      // this.variantForm.get('VariantType')?.disable();
       this.variantForm.get('HeadCategoryId')?.disable();
       this.variantForm.get('SubCategoryId')?.disable();
 
@@ -452,69 +452,115 @@ export class Variant implements OnInit {
   }
 
 
-
   onUpdateVariant() {
     try {
-      if (!this.selectedVariantId) {
-        console.error('No Variant selected for update');
-        return;
-      }
+      if (!this.selectedVariantId) return;
 
       if (this.variantForm.invalid) {
         this.variantForm.markAllAsTouched();
-        this.toastr.warning('Please fill all required fields', 'Validation');
         return;
       }
 
       const fv = this.variantForm.value;
-      const type = fv.VariantType;
-      const ext = fv.Extensions[0] || { name: '', VariantValues: [] };
+      const ext = fv.Extensions[0];
 
       const convertedValues = (ext.VariantValues || [])
-        .map((v: any) => (v == null ? '' : v.toString().trim()))
+        .map((v: any) => (v ?? '').toString().trim())
         .filter((v: string) => v !== '')
-        .map((v: string) => {
-          if (type === 'Date') {
-            return { Value: new Date(v).toISOString() };
-          } else if (type === 'Number') {
-            return { Value: Number(v) };
-          } else {
-            return { Value: v };
-          }
-        });
+        .map((v: string, index: number) => ({
+          Value: v,
+          Count: index + 1
+        }));
 
       const payload = {
+        VariantId: this.selectedVariantId,
         VariantName: fv.VariantName,
         Extension: ext.name,
-        VariantValues: convertedValues,
-        VariantId: this.selectedVariantId
+        VariantType: fv.VariantType,
+        VariantValues: convertedValues
       };
 
-      console.log('Final Update Payload:', payload);
 
       this.variantService.UpdateVariantDetails(payload).subscribe({
-        next: (res: any) => {
-          this.toastr.success('Variant updated successfully!', 'Success');
-
+        next: () => {
+          this.toastr.success('Variant updated successfully');
           this.loadvariantfunction();
-          this.displayupadte = false;
-          this.resetVariantForm();
-          this.isEdit = false;
-          this.variantForm.reset();
-          this.variantForm.get('VariantType')?.enable();
-          this.variantForm.get('HeadCategoryId')?.enable();
-          this.variantForm.get('SubCategoryId')?.enable();
+          this.closedialog();
         },
         error: (err) => {
-          console.error('Update failed:', err);
-          this.toastr.error('Error updating variant', 'Error');
+          console.error(err);
+          this.toastr.error(err.error?.message || 'Update failed');
         }
       });
+
     } catch (error: any) {
-      console.error('Unexpected error in onUpdateVariant:', error.message);
-      this.toastr.error(error.message, 'Unexpected Error');
+      console.error(error.message);
+
     }
   }
+
+  // onUpdateVariant() {
+  //   try {
+  //     if (!this.selectedVariantId) {
+  //       console.error('No Variant selected for update');
+  //       return;
+  //     }
+
+  //     if (this.variantForm.invalid) {
+  //       this.variantForm.markAllAsTouched();
+  //       this.toastr.warning('Please fill all required fields', 'Validation');
+  //       return;
+  //     }
+
+  //     const fv = this.variantForm.value;
+  //     const type = fv.VariantType;
+  //     const ext = fv.Extensions[0] || { name: '', VariantValues: [] };
+
+  //     const convertedValues = (ext.VariantValues || [])
+  //       .map((v: any) => (v == null ? '' : v.toString().trim()))
+  //       .filter((v: string) => v !== '')
+  //       .map((v: string) => {
+  //         if (type === 'Date') {
+  //           return { Value: new Date(v).toISOString() };
+  //         } else if (type === 'Number') {
+  //           return { Value: Number(v) };
+  //         } else {
+  //           return { Value: v };
+  //         }
+  //       });
+
+  //     const payload = {
+  //       VariantName: fv.VariantName,
+  //       Extension: ext.name,
+  //       VariantValues: convertedValues,
+  //       VariantId: this.selectedVariantId
+  //     };
+
+  //     console.log('Final Update Payload:', payload);
+
+  //     this.variantService.UpdateVariantDetails(payload).subscribe({
+  //       next: (res: any) => {
+  //         this.toastr.success('Variant updated successfully!', 'Success');
+
+  //         this.loadvariantfunction();
+  //         this.displayupadte = false;
+  //         this.resetVariantForm();
+  //         this.isEdit = false;
+  //         this.variantForm.reset();
+  //         this.variantForm.get('VariantType')?.enable();
+  //         this.variantForm.get('HeadCategoryId')?.enable();
+  //         this.variantForm.get('SubCategoryId')?.enable();
+  //       },
+  //       error: (err) => {
+  //         console.error('Update failed:', err);
+  //         this.toastr.error('Error updating variant', 'Error');
+  //       }
+  //     });
+  //   } catch (error: any) {
+  //     console.error('Unexpected error in onUpdateVariant:', error.message);
+  //     this.toastr.error(error.message, 'Unexpected Error');
+  //   }
+  // }
 
 
 

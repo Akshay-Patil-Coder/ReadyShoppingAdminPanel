@@ -25,7 +25,9 @@ import { Router } from '@angular/router';
   styleUrl: './order.scss'
 })
 export class Order implements OnInit {
-  orders1: any;
+
+  orders1: any[] = [];
+  loading: boolean = false;
 
   ngOnInit(): void {
     this.getproductId();
@@ -65,14 +67,17 @@ export class Order implements OnInit {
 
   getproductId() {
     try {
+      this.loading = true;
       this.orderservice.getOrders().subscribe({
         next: (result: any) => {
           console.log("This is the getAll order:", result);
-          this.orders1 = result?.data;
+          this.orders1 = result?.data || [];
+          this.loading = false;
         }
       });
     } catch (error: any) {
       console.log('Exception error', error)
+       this.loading = false;
     }
   }
 

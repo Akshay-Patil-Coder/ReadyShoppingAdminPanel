@@ -64,7 +64,7 @@ export class AuthLoginComponent implements OnInit {
       return Swal.fire({
         icon: 'error',
         title: 'Required!',
-        text: 'Please provide all fields or select a role OR Wrong Password',
+        text: 'Please provide all fields or select a role',
         confirmButtonColor: 'hsl(218, 71%, 53%)'
       });
     }

@@ -14,17 +14,18 @@
                 </select>
             </div>
 
-            <!-- Sub Category -->
             <div class="col-md-4">
-                <label class="form-label fw-semibold">Select Sub Category</label>
+                <label class="form-label fw-semibold">Select Sub Category test</label>
                 <select class="form-select" formControlName="SubCategoryId"
                     (change)="onSubCategoryFilterChange($event)">
                     <option value="">-- Choose Sub Category --</option>
-                    <option *ngFor="let sub of subCategorylist" [value]="sub._id">
-                        {{ sub.categoryName }}
+                    <option *ngFor="let option of categoryOptions" [value]="option._id">
+                        {{ option.label }}
                     </option>
+
                 </select>
             </div>
+
 
             <!-- Search Brand -->
             <div class="col-md-4">
@@ -91,8 +92,7 @@
                     <!-- Variant Value Type -->
                     <div class="col-md-6">
                         <label class="form-label fw-semibold">Variant Value Type</label>
-                        <select class="form-select" formControlName="VariantType" (change)="onTypeChange($event)"
-                           >
+                        <select class="form-select" formControlName="VariantType" (change)="onTypeChange($event)">
                             <option value="">-- Select Type --</option>
                             <option value="Number">Number</option>
                             <option value="String">String</option>

@@ -28,6 +28,11 @@ export class Variantservice {
     return this.http.get(`${this.globalservice.baseUrl}/dynamicCategories/getCategoryWithLeafNodes?companyId=${this.companyId}`, this.globalservice.gettoken())
   }
 
+   getdropodownlisttree(categoryId:any) {
+    const companyId = this.getCompanyId();
+    return this.http.get(`${this.globalservice.baseUrl}/dynamicCategories/getCategoryTree?companyId=${this.companyId}&parentCategoryId=${categoryId}`, this.globalservice.gettoken())
+  }
+
   getVariantsById(companyId: any) {
     return this.http.get(
       `${this.globalservice.baseUrl}/variants/getVariantsById`,

@@ -1,15 +1,24 @@
-<div class="container py-4">
+<!-- Full Screen Loader -->
+<div class="d-flex justify-content-center align-items-center" style="height: 60vh;" *ngIf="loading">
+    <div class="spinner-border text-success"></div>
+</div>
+
+
+
+
+
+
+<div class="container py-4" *ngIf="!loading">
     <div class="row g-3">
 
         <div class="col-12 col-sm-6 col-md-4" *ngFor="let order of orders1">
-            <div class="card custom-order-card">
+            <div class="card custom-order-card" (click)="gotoProduct(order)">
 
                 <!-- Header -->
                 <div class="d-flex justify-content-between align-items-start mb-3">
 
                     <!-- LEFT SIDE : Name + Order ID -->
                     <div>
-                        <small class="text-primary fw-semibold">User Name</small>
                         <div class="fw-bold">{{ order.UserDetails.UserName }}</div>
                         <div class="fw-bold small text-muted">
                             {{ order.PaymentSession.orderId }}
@@ -31,7 +40,7 @@
                         ₹{{ order.PaymentSession.amount }}
                     </h6>
 
-                    <small class="text-danger fw-bold d-block">
+                    <small class="text-warning fw-bold d-block">
                         Package delivered on
                         <strong>{{ order.createdAt | date:'dd MMM yyyy' }}</strong>
                     </small>
@@ -42,13 +51,31 @@
                 </div>
 
                 <!-- Thumbnails -->
-                <div class="d-flex gap-2">
-                    <img *ngFor="let img of order.Products" class="order-thumb"
-                        [src]="getImageUrl(img?.ProductData?.VariantProductInfo?.VariantProductImage?.[0])"
-                        alt="Product">
+                <div class="member-group">
+                    <div class="avatar-group">
+                        <ng-container *ngFor="let img of order.Products | slice:0:4">
+                            <img class="avatar"
+                                [src]="getImageUrl(img?.ProductData?.VariantProductInfo?.VariantProductImage?.[0])"
+                                alt="Product" />
+                        </ng-container>
+
+                        <!-- +More -->
+                        <div class="avatar more" *ngIf="order.Products.length > 4">
+                            +{{ order.Products.length - 4 }}
+                        </div>
+                    </div>
+
+                    <span class="member-text text-info">
+                        {{ order.Products.length }} Orders
+                    </span>
                 </div>
 
+
             </div>
+        </div>
+
+        <div class="text-center text-muted mt-5" *ngIf="!loading && orders1.length === 0">
+            No orders found 📦
         </div>
 
     </div>

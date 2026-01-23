@@ -48,6 +48,7 @@ export class Variant implements OnInit {
   selectedSubId: string = '';
   searchQuery: string = '';
 
+  categoryOptions: Array<{ _id: string; label: string }> = [];
 
   @Input() show: boolean = false;
   @Output() onClose = new EventEmitter<any>();
@@ -58,7 +59,7 @@ export class Variant implements OnInit {
       HeadCategoryId: ['', Validators.required],
       SubCategoryId: ['', Validators.required],
       VariantName: ['', Validators.required],
-      VariantType: [''],
+      VariantType: ['', Validators.required],
       Extensions: this.fb.array([this.createExtension()])
 
       // Extension: this.fb.array([this.fb.control('')]),
@@ -91,7 +92,7 @@ export class Variant implements OnInit {
     const type = this.variantForm?.get('VariantType')?.value ?? 'String';
 
     return this.fb.group({
-      name: ['', Validators.required],
+      name: [''],
       VariantValues: this.fb.array([
         this.fb.control('', this.getValidatorsForType(type))
       ])
@@ -104,6 +105,7 @@ export class Variant implements OnInit {
       this.variantService.getdropodownlist().subscribe({
         next: (res: any) => {
           this.headCategoryList = res?.data || res;
+
         },
         error: (error) => {
           console.log('loadfFunctionSubCatError:', error)
@@ -120,6 +122,7 @@ export class Variant implements OnInit {
   onHeadCategoryChange(event: any) {
     try {
       const selectedId = event.target.value;
+      console.log(selectedId, 'selected id add or edit')
 
       if (!selectedId) {
         this.subCategorylist = [];
@@ -149,6 +152,7 @@ export class Variant implements OnInit {
           this.first = 0;
           if (!this.rows) this.rows = 10;
           this.updatePagedList();
+
         },
         error: (err) => {
           console.error("loadfunctinVariant error:", err);
@@ -211,15 +215,15 @@ export class Variant implements OnInit {
 
 
   getValidatorsForType(type: string) {
-    const required = Validators.required;
+  
     if (type === 'Number') {
-      return [required, Validators.pattern(/^[0-9]+$/)];
+      return [Validators.pattern(/^[0-9]+$/)];
     } else if (type === 'String') {
-      return [required, Validators.pattern(/^[A-Za-z\s]+$/)];
+      return [ Validators.pattern(/^[A-Za-z\s]+$/)];
     } else if (type === 'Date') {
-      return [required];
+      return [];
     } else {
-      return [required];
+      return [];
     }
   }
 
@@ -261,6 +265,36 @@ export class Variant implements OnInit {
 
 
   onSubmit() {
+    if (this.variantForm.invalid) {
+
+      const headCat = this.variantForm.get('HeadCategoryId');
+      const subCat = this.variantForm.get('SubCategoryId');
+      const variantName = this.variantForm.get('VariantName');
+      const variantType = this.variantForm.get('VariantType');
+
+      if (headCat?.errors?.['required']) {
+        this.toastr.warning('Please select Head Category');
+        return;
+      }
+
+      if (subCat?.errors?.['required']) {
+        this.toastr.warning('Please select Sub Category');
+        return;
+      }
+
+      if (variantName?.errors?.['required']) {
+        this.toastr.warning('Please enter Variant Name');
+        return;
+      }
+
+      if (variantType?.errors?.['required']) {
+        this.toastr.warning('Please select Variant Type');
+        return;
+      }
+
+      return;
+    }
+
     try {
       const fv = this.variantForm.value;
 
@@ -268,9 +302,9 @@ export class Variant implements OnInit {
 
         const extensionName = (ext.name ?? '').toString().trim();
 
-        if (!extensionName) {
-          return;
-        }
+        // if (!extensionName) {
+        //   return;
+        // }
 
         const variantValues = (ext.VariantValues || [])
           .map((v: any) => (v == null ? '' : v.toString().trim()))
@@ -285,11 +319,10 @@ export class Variant implements OnInit {
           HeadCategoryId: fv.HeadCategoryId,
           SubCategoryId: fv.SubCategoryId,
           VariantName: fv.VariantName,
-          Extension: extensionName,
-          VariantType: fv.VariantType,
-          VariantValues: variantValues
+          Extension: extensionName || '',
+          VariantType: fv.VariantType || '',
+          VariantValues: variantValues.length ? variantValues : []
         };
-
         this.variantService.addVariant(payload).subscribe({
           next: () => {
             this.toastr.success(
@@ -456,13 +489,13 @@ export class Variant implements OnInit {
     try {
       if (!this.selectedVariantId) return;
 
-      if (this.variantForm.invalid) {
-        this.variantForm.markAllAsTouched();
-        return;
-      }
+      // if (this.variantForm.invalid) {
+      //   this.variantForm.markAllAsTouched();
+      //   return;
+      // }
 
       const fv = this.variantForm.value;
-      const ext = fv.Extensions[0];
+      const ext = fv.Extensions[0] || {};
 
       const convertedValues = (ext.VariantValues || [])
         .map((v: any) => (v ?? '').toString().trim())
@@ -476,8 +509,8 @@ export class Variant implements OnInit {
         VariantId: this.selectedVariantId,
         VariantName: fv.VariantName,
         Extension: ext.name,
-        VariantType: fv.VariantType,
-        VariantValues: convertedValues
+        VariantType: fv.VariantType || ' ',
+        VariantValues: convertedValues.length ? convertedValues : []
       };
 
 
@@ -567,6 +600,14 @@ export class Variant implements OnInit {
 
   onHeadCategoryFilterChange(event: any) {
     const headId = event.target.value;
+    console.log(headId, 'selected id')
+
+    this.categoryOptions = [];
+    this.selectedSubId = '';
+
+    this.variantService.getdropodownlisttree(headId).subscribe((res: any) => {
+      this.buildCategoryPaths(res.data)
+    })
     this.selectedHeadId = headId;
     this.selectedSubId = '';
 
@@ -580,14 +621,25 @@ export class Variant implements OnInit {
     this.callVariantFilterApi(filters);
   }
 
+
   onSubCategoryFilterChange(event: any) {
-    const subId = event.target.value;
+    const subId = event.target.value || '';
+
     this.selectedSubId = subId;
 
     const filters: any = {};
-    if (subId) filters.SubCategoryId = subId;
-    if (this.selectedHeadId) filters.HeadCategoryId = this.selectedHeadId;
-    if (this.searchQuery) filters.VariantName = this.searchQuery;
+
+    if (this.selectedHeadId) {
+      filters.HeadCategoryId = this.selectedHeadId;
+    }
+
+    if (subId) {
+      filters.SubCategoryId = subId;
+    }
+
+    if (this.searchQuery) {
+      filters.VariantName = this.searchQuery;
+    }
 
     this.callVariantFilterApi(filters);
   }
@@ -631,6 +683,27 @@ export class Variant implements OnInit {
         console.error("Variant filter API error", err);
         this.variantlist = [];
         this.pagedVariantList = [];
+      }
+    });
+  }
+
+
+
+  buildCategoryPaths(categories: any[], parentPath: string = '') {
+    categories.forEach(cat => {
+      const currentPath = parentPath
+        ? `${parentPath} / ${cat.categoryName}`
+        : cat.categoryName;
+
+      if (!cat.subcategories || cat.subcategories.length === 0) {
+        this.categoryOptions.push({
+          _id: cat._id,
+          label: currentPath
+        });
+      }
+
+      if (cat.subcategories?.length) {
+        this.buildCategoryPaths(cat.subcategories, currentPath);
       }
     });
   }

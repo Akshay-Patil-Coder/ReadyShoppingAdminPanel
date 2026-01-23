@@ -167,3 +167,97 @@
     height: 54px;
   }
 }
+.member-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.avatar-group {
+  display: flex;
+}
+
+.avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  object-fit: contain;
+  border: 2px solid #fff;
+  margin-left: -8px;
+  background: #eee;
+}
+
+.avatar:first-child {
+  margin-left: 0;
+}
+
+.avatar.more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #6c757d;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.member-text {
+  font-size: 14px;
+  color: #555;
+  font-weight: 500;
+}
+
+/* ===== COMMON STATUS COLORS ===== */
+
+.status-success,
+.ls-success {
+  color: #198754;        /* green */
+  background: #e6f4ea;
+}
+
+.status-failed,
+.ls-failed,
+.ls-canceled {
+  color: #dc3545;        /* red */
+  background: #fdecea;
+}
+
+.status-pending,
+.ls-processing {
+  color: #fd7e14;        /* orange */
+  background: #fff4e5;
+}
+
+.status-shipped,
+.ls-shipped {
+  color: #0d6efd;        /* blue */
+  background: #e7f1ff;
+}
+
+.status-delivered,
+.ls-delivered {
+  color: #20c997;        /* teal */
+  background: #e6fffa;
+}
+
+.status-returned,
+.ls-returned {
+  color: #6f42c1;        /* purple */
+  background: #f3e8ff;
+}
+
+.status-default,
+.ls-default {
+  color: #6c757d;
+  background: #f1f3f5;
+}
+
+/* pill look */
+.status,
+.latest-status {
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-block;
+}

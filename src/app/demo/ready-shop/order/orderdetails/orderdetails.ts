@@ -32,14 +32,7 @@ export class Orderdetails implements OnInit {
   freeServiceOpen = true;
   paidServiceOpen = false;
 
-  // orderFlow = [
-  //   'INITIATED',
-  //   'PENDING',
-  //   'ASSIGNED',
-  //   'OUTFORDELIVERY',
-  //   'SHIPPED'
-  // ];
-
+ 
 showFullJourney: { [key: number]: boolean } = {};
 
   ngOnInit(): void {
@@ -91,7 +84,7 @@ showFullJourney: { [key: number]: boolean } = {};
 
 
 
- orderFlow: string[] = ['PLACED', 'PROCESSING', 'SHIPPED', 'DELIVERED', 'RETURNED', 'CANCELED'];
+ orderFlow: string[] = ['PLACED', 'PROCESSING', 'SHIPPED', 'DELIVERED', 'RETURN', 'CANCELED'];
 
 getCurrentStatus(product: any): string {
   return product?.OrderStatus?.[product.OrderStatus.length - 1]?.Status;
@@ -119,7 +112,7 @@ isActive(status: string, product: any): boolean {
 
   const currentStatus = this.getCurrentStatus(product);
 
-  if (currentStatus === 'SHIPPED' || currentStatus === 'DELIVERED' || currentStatus === 'RETURNED') {
+  if (currentStatus === 'SHIPPED' || currentStatus === 'DELIVERED' || currentStatus === 'RETURN') {
     return false;
   }
 
@@ -130,16 +123,13 @@ isCompleted(status: string, product: any): boolean {
   const canceledIndex = this.getCanceledIndex(product);
   const currentStatus = this.getCurrentStatus(product);
 
-  // Canceled → no green
   if (canceledIndex !== -1) return false;
 
-  // If order is RETURNED → green up to SHIPPED
-  if (currentStatus === 'RETURNED') {
+  if (currentStatus === 'RETURN') {
     console.log('green',currentStatus)
     return this.getStatusIndex(status) <= this.getStatusIndex('SHIPPED'); 
   }
 
-  // Normal flow → green up to and including current status
   return this.getStatusIndex(status) <= this.getStatusIndex(currentStatus);
 }
 
@@ -153,14 +143,12 @@ getTimelineStatuses(orderStatus: any[]) {
   orderStatus.forEach(s => {
     temp.push(s);
 
-    // Whenever we hit CANCELED or RETURNED, close this sub-timeline
-    if (s.Status === 'CANCELED' || s.Status === 'RETURNED') {
-      timelines.push([...temp]); // store copy
-      temp = []; // start new sub-timeline
+    if (s.Status === 'CANCELED' || s.Status === 'RETURN') {
+      timelines.push([...temp]);
+      temp = []; 
     }
   });
 
-  // Push remaining steps (if any)
   if (temp.length > 0) {
     timelines.push([...temp]);
   }
@@ -169,7 +157,7 @@ getTimelineStatuses(orderStatus: any[]) {
 }
 
 isReturned(status: string): boolean {
-  return status === 'RETURNED' || status === 'RETURN';
+  return status === 'RETURN' || status === 'RETURN';
 }
 
 toggleJourney(idx: number) {
@@ -192,7 +180,7 @@ getLatestStatusClass(product: any): string {
     case 'OUTFORDELIVERY':
       return 'ls-delivered';
 
-    case 'RETURNED':
+    case 'RETURN':
       return 'ls-returned';
 
     case 'CANCELED':

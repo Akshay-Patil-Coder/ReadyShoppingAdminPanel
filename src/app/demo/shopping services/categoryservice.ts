@@ -66,4 +66,7 @@ getCategoryWithLeafNodes(HeadCategoryId?: any): Observable<any> {
   deleteCategory(id: string): Observable<any> {
     return this.http.delete(`${this.baseUrl}/deleteCategories?_id=${id}&companyId=${this.companyId}` , this.globalservice.gettoken());
   }
+
+
+
 }

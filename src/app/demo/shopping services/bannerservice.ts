@@ -50,7 +50,7 @@ export class Bannerservice {
       `${this.baseUrl}/updateBannerDetails`,
       data,
       {
-        headers,  
+        headers,
         params: params
       }
     );
@@ -94,10 +94,10 @@ export class Bannerservice {
     const params = new HttpParams()
       .set('companyId', this.companyId)
       .set('SubCategoryId', subCategoryId)
-      .set('ListType','ProductList');
+      .set('ListType', 'ProductList');
 
     return this.http.post(url, body, {
-      params                                    
+      params
     });
   }
 
@@ -106,6 +106,23 @@ export class Bannerservice {
     return this.http.get(`${this.baseUrl}/getBannersById`, {
       params
     });
+  }
+
+
+
+  getdropodownlisttree(parentCategoryId: string): Observable<any> {
+    const companyId = this.getCompanyId();
+
+    return this.http.get(
+      `${this.globalservice.baseUrl}/dynamicCategories/getCategoryTree`,
+      {
+        params: {
+          companyId: companyId || '',
+          parentCategoryId: parentCategoryId
+        },
+        headers: this.globalservice.gettoken().headers
+      }
+    );
   }
 
 

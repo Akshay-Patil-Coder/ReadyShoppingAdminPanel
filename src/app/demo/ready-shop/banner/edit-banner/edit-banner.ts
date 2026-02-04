@@ -17,7 +17,7 @@ declare var bootstrap: any;
   styleUrl: './edit-banner.scss'
 })
 export class EditBanner {
-  companyId :any;
+  companyId: any;
   BannerImagePath = `${environment.apiUrl}/BannerImage/`;
   ProductImagePath = `${environment.apiUrl}/ProductImage/`;
 
@@ -34,8 +34,12 @@ export class EditBanner {
   fileToUpload: File | null = null;
   isLoading = false;
 
+
   selectedProducts: string[] = [];
   @Input() selectedBanner: any;
+
+
+  categoryOptions: Array<{ _id: string; label: string }> = [];
 
   constructor(
     private bannerService: Bannerservice,
@@ -46,7 +50,7 @@ export class EditBanner {
   ngOnInit() {
     this.loadMainCategories();
     this.companyId = localStorage.getItem('companyId');
-    console.log("company id in bannnerssss......",this.companyId)
+    console.log("company id in bannnerssss......", this.companyId)
   }
 
   loadMainCategories() {
@@ -65,18 +69,31 @@ export class EditBanner {
   }
 
   getAllBanners() {
-    if (!this.SubIdForUpdateDetail) return;
+    this.allBannersListForUpdate = [];
     this.isLoading = true;
-    const params = { companyId: this.companyId, SubCategoryId: this.SubIdForUpdateDetail };
+
+    const params: any = {
+      companyId: this.companyId
+    };
+
+    if (this.SubIdForUpdateDetail) {
+      params.SubCategoryId = this.SubIdForUpdateDetail;
+    }
+    else if (this.HeadIdForUpdateDetail) {
+      params.HeadCategoryId = this.HeadIdForUpdateDetail;
+    } else {
+      this.isLoading = false;
+      return;
+    }
 
     this.bannerService.getBannersById(params).subscribe({
       next: (res: any) => {
-        console.log("res..getall banners...", res)
         this.allBannersListForUpdate = res?.data || [];
         this.isLoading = false;
       },
       error: () => {
-        this.toastr.error('Failed to fetch banners');
+        this.allBannersListForUpdate = [];
+        // this.toastr.error('Failed to fetch banners');
         this.isLoading = false;
       }
     });
@@ -168,9 +185,9 @@ export class EditBanner {
   }
 
   DeleteBanner(bannerId: string) {
-    console.log("delete banner....id",bannerId)
+    console.log("delete banner....id", bannerId)
     if (!bannerId) return;
-  
+
     Swal.fire({
       title: 'Are you sure?',
       text: 'Do you really want to delete this banner?',
@@ -182,10 +199,10 @@ export class EditBanner {
       cancelButtonColor: '#3085d6'
     }).then((result) => {
       if (result.isConfirmed) {
-  
+
         this.bannerService.deleteBanner(bannerId, this.companyId).subscribe({
           next: (res: any) => {
-            console.log("delete res......",res)
+            console.log("delete res......", res)
             if (res.success) {
               Swal.fire('Deleted!', 'Banner has been deleted.', 'success');
               this.getAllBanners();
@@ -198,10 +215,55 @@ export class EditBanner {
             Swal.fire('Error', 'Something went wrong while deleting', 'error');
           }
         });
-  
+
       }
     });
   }
-  
+
+  onHeadCategoryChange(event: any) {
+    const headId = event.target.value;
+
+    this.HeadIdForUpdateDetail = headId;
+    this.SubIdForUpdateDetail = '';
+    this.categoryOptions = [];
+    this.allBannersListForUpdate = [];
+
+    if (!headId) return;
+
+    // 🔹 load sub categories
+    this.bannerService.getdropodownlisttree(headId).subscribe({
+      next: (res: any) => {
+        this.buildCategoryPaths(res.data || []);
+      }
+    });
+
+    // 🔹 load ALL banners of head category
+    this.getAllBanners();
+  }
+
+
+
+
+  buildCategoryPaths(categories: any[], parentPath: string = '') {
+    categories.forEach(cat => {
+      const currentPath = parentPath
+        ? `${parentPath} / ${cat.categoryName}`
+        : cat.categoryName;
+
+      // ✅ leaf node only
+      if (!cat.subcategories || cat.subcategories.length === 0) {
+        this.categoryOptions.push({
+          _id: cat._id,
+          label: currentPath
+        });
+      }
+
+      // 🔁 recursive
+      if (cat.subcategories?.length) {
+        this.buildCategoryPaths(cat.subcategories, currentPath);
+      }
+    });
+  }
+
 
 }

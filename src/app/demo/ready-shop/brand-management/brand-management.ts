@@ -47,7 +47,7 @@ export class BrandManagement implements OnInit {
 
   ngOnInit(): void {
     this.loadfunctionheadcat();
-    // this.loadallbrand();
+    this.loadallbrand();
   }
 
   addBrand() {
@@ -152,6 +152,8 @@ export class BrandManagement implements OnInit {
     this.brandservice.getBrandsById(filters).subscribe((res: any) => {
       this.displayCards = res.data || [];
     });
+
+    this.displayCards = [];
   }
 
 
@@ -167,10 +169,10 @@ export class BrandManagement implements OnInit {
     this.searchTimer = setTimeout(() => {
       try {
 
-        if (!this.selectedSubId) {
-          this.displayCards = [];
-          return;
-        }
+        // if (!this.selectedSubId) {
+        //   this.displayCards = [];
+        //   return;
+        // }
 
         const filters: any = {};
         if (this.searchQuery) filters.BrandName = this.searchQuery;

@@ -18,8 +18,10 @@
                     <label for="subCategory" class="form-label fw-semibold">Select Sub Category</label>
                     <select id="subCategory" class="form-control" (change)="onSubCategoryChange($event)">
                         <option value="" selected>-- Choose Sub Category --</option>
-                        <option *ngFor="let leaf of subCategorylist" [value]="leaf._id">
-                            {{ leaf.categoryName }}
+                        <option *ngFor="let option of categoryOptions" [value]="option._id">
+                            {{ option.label }}
+                        </option>
+
                     </select>
                 </div>
             </div>
@@ -54,7 +56,7 @@
                 <!-- Image -->
                 <div class="card-img-top position-relative">
                     <img [src]="leaf.BrandImage ? (global.BrandImageImagePath+ leaf.BrandImage) : 'assets/images/Defult/image_not_found.png'"
-                        [alt]="leaf.BrandName"(error)="onImgError($event)" class="img-fluid"  />
+                        [alt]="leaf.BrandName" (error)="onImgError($event)" class="img-fluid" />
 
 
                     <!-- 3-dot dropdown (top-right) -->
@@ -85,5 +87,5 @@
         <div *ngIf="displayCards.length === 0" class="col-12">
             <p class="text-muted">No Brands to display.</p>
         </div>
-       
+
     </div>

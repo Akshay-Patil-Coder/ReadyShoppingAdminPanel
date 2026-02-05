@@ -39,7 +39,7 @@ export class Companymanagement implements OnInit {
   rows: number = 10;
   isEditing = false;
   currentEditingCompanyId: any = '';
-  existingLogoUrl: string | null = null;        // URL to show existing logo on edit
+  existingLogoUrl: string | null = null;       
   selectedFilePreview: string | null = null;
   functionallityDetailList: any[] = [];
   companies: any[] = [];
@@ -201,7 +201,7 @@ export class Companymanagement implements OnInit {
     }
   }
   useCurrentLocation() {
-    // If already filled, clear location fields
+   
     if (this.locationEnabled) {
       this.companyForm.patchValue({
         Latitude: '',
@@ -214,10 +214,10 @@ export class Companymanagement implements OnInit {
         ManualAddress: ''
       });
       this.locationEnabled = false;
-      return; // stop here (don’t fetch again)
+      return; 
     }
 
-    // Otherwise, get location
+  
     if (!navigator.geolocation) return alert('Geolocation not supported');
 
     navigator.geolocation.getCurrentPosition(
@@ -243,7 +243,7 @@ export class Companymanagement implements OnInit {
               ManualAddress: res.data.formattedAddress
             });
           }
-          this.locationEnabled = true; // mark as filled
+          this.locationEnabled = true; 
         });
       },
       (err) => console.error(err)

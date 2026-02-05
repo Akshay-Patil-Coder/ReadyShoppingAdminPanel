@@ -10,20 +10,20 @@
       <div class="row g-3">
         <div class="col-md-6">
           <label class="form-label">Select Head Category</label>
-          <select class="form-select" [(ngModel)]="HeadIdForUpdateDetail" (change)="SubCategoryListForDetailUpdate()">
-            <option value="" disabled selected>Select Head Category</option>
+          <select class="form-select" [(ngModel)]="HeadIdForUpdateDetail" (change)="onHeadCategoryChange($event)">
+            <option value="">Select Head Category</option>
             <option *ngFor="let cat of MainCategories" [value]="cat._id">
               {{ cat.categoryName }}
             </option>
           </select>
         </div>
 
-        <div class="col-md-6" *ngIf="allSubCatForDetailUpdate.length > 0">
+        <div class="col-md-6">
           <label class="form-label">Select Sub Category</label>
           <select class="form-select" [(ngModel)]="SubIdForUpdateDetail" (change)="getAllBanners()">
-            <option value="" disabled selected>Select Sub Category</option>
-            <option *ngFor="let sub of allSubCatForDetailUpdate" [value]="sub._id">
-              {{ sub.categoryName }}
+            <option value="">Select Sub Category</option>
+            <option *ngFor="let sub of categoryOptions" [value]="sub._id">
+              {{ sub.label }}
             </option>
           </select>
         </div>
@@ -41,8 +41,9 @@
         <div class="row g-3">
           <div class="col-md-4" *ngFor="let banner of allBannersListForUpdate">
             <div class="card h-100 shadow-sm border">
-              <img  [src]="banner?.BannerImage ? (BannerImagePath + banner.BannerImage) : 'assets/Images/default/image-not-found'"
-              alt="Banner" class="img-fluid rounded" />
+              <img
+                [src]="banner?.BannerImage ? (BannerImagePath + banner.BannerImage) : 'assets/Images/default/image-not-found'"
+                alt="Banner" class="img-fluid rounded" />
 
               <div class="card-body">
                 <h6 class="fw-semibold">{{ banner.BannerName }}</h6>
@@ -93,8 +94,8 @@
           <div class="col-md-6">
             <label class="form-label">Banner Image</label>
             <div class="d-flex align-items-center gap-3">
-              <img *ngIf="UpdateImagePreviewUrl" [src]="UpdateImagePreviewUrl"  (error)="onImageError($event)" alt="Preview" class="rounded border"
-                style="height: 80px; width: 80px; object-fit: cover;" />
+              <img *ngIf="UpdateImagePreviewUrl" [src]="UpdateImagePreviewUrl" (error)="onImageError($event)"
+                alt="Preview" class="rounded border" style="height: 80px; width: 80px; object-fit: cover;" />
 
               <label class="btn btn-outline-secondary m-0">
                 <i class="bi bi-upload"></i> {{ imageName3 }}

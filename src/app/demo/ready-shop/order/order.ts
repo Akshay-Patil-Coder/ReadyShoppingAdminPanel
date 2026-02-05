@@ -65,21 +65,46 @@ export class Order implements OnInit {
     }
   }
 
+  // getproductId() {
+  //   try {
+  //     this.loading = true;
+  //     this.orderservice.getOrders().subscribe({
+  //       next: (result: any) => {
+  //         console.log("This is the getAll order:", result);
+  //         this.orders1 = result?.data || [];
+  //         this.loading = false;
+  //       }
+  //     });
+  //   } catch (error: any) {
+  //     console.log('Exception error', error)
+  //      this.loading = false;
+  //   }
+  // }
+
   getproductId() {
     try {
       this.loading = true;
+
       this.orderservice.getOrders().subscribe({
         next: (result: any) => {
-          console.log("This is the getAll order:", result);
           this.orders1 = result?.data || [];
+          this.loading = false;
+        },
+        error: (err) => {
+          if (err?.error?.message === 'Orders Not Found') {
+            this.orders1 = [];
+          } else {
+           console.error('Failed to load orders');
+          }
+
           this.loading = false;
         }
       });
-    } catch (error: any) {
-      console.log('Exception error', error)
-       this.loading = false;
+    } catch (error:any) {
+        console.error(error.error.message);
     }
   }
+
 
   gotoProduct(product: any) {
     this.router.navigate(['ready-shop/orderdetails', product._id])

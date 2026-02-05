@@ -54,13 +54,20 @@ export class BrandManagementservice {
     return this.http.get(url);
   }
 
- 
-updateBrandDetails(body: any): Observable<any> {
-  const url = `${this.globalservice.baseUrl}/brands/updateBrandDetails?companyId=${this.companyId}`;
-  return this.http.put(url, body, this.globalservice.gettoken());
-}
+
+  updateBrandDetails(body: any): Observable<any> {
+    const url = `${this.globalservice.baseUrl}/brands/updateBrandDetails?companyId=${this.companyId}`;
+    return this.http.put(url, body, this.globalservice.gettoken());
+  }
 
 
+  getdropodownlisttree(categoryId: any) {
+    const companyId = this.getCompanyId();
+    return this.http.get(
+      `${this.globalservice.baseUrl}/dynamicCategories/getCategoryTree?companyId=${companyId}&parentCategoryId=${categoryId}`,
+      this.globalservice.gettoken()
+    );
+  }
 
 
 

@@ -21,21 +21,61 @@
   <!-- Shipping Address -->
   <div class="card" *ngIf="data?.UserDetails">
     <p class="label text-primary">Shipping address</p>
-    <p class="address-name " >{{data?.UserDetails?.UserName}}</p>
-    <p class="address-type ">Address Type: {{data?.UserDetails?.AddressType}}</p>
-    <p class="address-name ">Addresser: {{data?.UserDetails?.AddresserName}}</p>
-    <p class="address-lines ">ManualAddress: {{data?.UserDetails?.ManualAddress}}</p>
-    <p class="address-number ">Addresser Number: {{data?.UserDetails?.AddresserNumber}}</p>
-    <p class="address-street " *ngIf="data?.UserDetails?.Street?.trim()">Street: {{data?.UserDetails?.Street}}</p>
-    <p class="address-city ">City: {{data?.UserDetails?.City}}</p>
-    <p class="address-postal ">Postal Code: {{data?.UserDetails?.PostalCode || 'N/A'}}</p>
-    <p class="address-state ">State: {{data?.UserDetails?.State}}</p>
-    <p class="address-country ">Country: {{data?.UserDetails?.Country}}</p>
-    <p class="address-phone "> Phone: {{data?.UserDetails?.Phone}}</p>
-    <p class="address-email ">Email: {{data?.UserDetails?.Email}}</p>
-    <p class="address-coordinates ">Coordinates: {{data?.UserDetails?.Latitude}}, {{data?.UserDetails?.Longitude}}</p>
 
+    <p class="address-name" *ngIf="data?.UserDetails?.UserName">
+      {{ data.UserDetails.UserName }}
+    </p>
+
+    <p class="address-type" *ngIf="data?.UserDetails?.AddressType">
+      Address Type: {{ data.UserDetails.AddressType }}
+    </p>
+
+    <p class="address-name" *ngIf="data?.UserDetails?.AddresserName">
+      Addresser: {{ data.UserDetails.AddresserName }}
+    </p>
+
+    <p class="address-lines" *ngIf="data?.UserDetails?.ManualAddress">
+      Manual Address: {{ data.UserDetails.ManualAddress }}
+    </p>
+
+    <p class="address-number" *ngIf="data?.UserDetails?.AddresserNumber">
+      Addresser Number: {{ data.UserDetails.AddresserNumber }}
+    </p>
+
+    <p class="address-street" *ngIf="data?.UserDetails?.Street?.trim()">
+      Street: {{ data.UserDetails.Street }}
+    </p>
+
+    <p class="address-city" *ngIf="data?.UserDetails?.City">
+      City: {{ data.UserDetails.City }}
+    </p>
+
+    <p class="address-postal" *ngIf="data?.UserDetails?.PostalCode">
+      Postal Code: {{ data.UserDetails.PostalCode }}
+    </p>
+
+    <p class="address-state" *ngIf="data?.UserDetails?.State">
+      State: {{ data.UserDetails.State }}
+    </p>
+
+    <p class="address-country" *ngIf="data?.UserDetails?.Country">
+      Country: {{ data.UserDetails.Country }}
+    </p>
+
+    <p class="address-phone" *ngIf="data?.UserDetails?.Phone">
+      Phone: {{ data.UserDetails.Phone }}
+    </p>
+
+    <p class="address-email" *ngIf="data?.UserDetails?.Email">
+      Email: {{ data.UserDetails.Email }}
+    </p>
+
+    <p class="address-coordinates" *ngIf="data?.UserDetails?.Latitude && data?.UserDetails?.Longitude">
+      Coordinates: {{ data.UserDetails.Latitude }},
+      {{ data.UserDetails.Longitude }}
+    </p>
   </div>
+
 
 </div>
 
@@ -249,12 +289,6 @@
           </span>
         </p>
       </div>
-
-      <!-- Actions -->
-      <!-- <div class="item-actions">
-        <button class="btn-help" (click)="needHelp()">Need Help</button>
-        <button class="rate-button" (click)="openModal()">Rate your Experience</button>
-      </div> -->
 
     </div>
 

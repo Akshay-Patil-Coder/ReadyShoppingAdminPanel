@@ -37,6 +37,8 @@ export class BrandManagement implements OnInit {
 
 
 
+  categoryOptions: any[] = [];
+
 
 
   constructor(private router: Router, private brandservice: BrandManagementservice, private toastr: ToastrService, private global: Globalservice, private fb: FormBuilder) {
@@ -45,7 +47,7 @@ export class BrandManagement implements OnInit {
 
   ngOnInit(): void {
     this.loadfunctionheadcat();
-    // this.loadallbrand();
+    this.loadallbrand();
   }
 
   addBrand() {
@@ -114,41 +116,46 @@ export class BrandManagement implements OnInit {
 
   onHeadCategoryChange(event: any) {
     const headId = event.target.value;
+
     this.selectedHeadId = headId;
     this.selectedSubId = '';
+    this.categoryOptions = [];
+    this.displayCards = [];
 
-    const selected = this.headCategoryList.find((c: any) => c._id === headId);
-    this.subCategorylist = selected?.leafCategories || [];
+    if (!headId) return;
 
+   
+    this.brandservice.getdropodownlisttree(headId).subscribe((res: any) => {
+      this.buildCategoryPaths(res.data || []);
+    });
+
+   
     const filters: any = {};
-    if (headId) filters.HeadCategoryId = headId;
+    filters.HeadCategoryId = headId;
     if (this.searchQuery) filters.BrandName = this.searchQuery;
 
     this.brandservice.getBrandsById(filters).subscribe((res: any) => {
-      this.displayCards = res.data || res || [];
+      this.displayCards = res.data || [];
     });
-    this.displayCards = [];
   }
 
   onSubCategoryChange(event: any) {
-    const subId = event.target.value;
+    const subId = event.target.value || '';
     this.selectedSubId = subId;
 
-    if (!subId) {
-      this.displayCards = [];
-      return;
-    }
-
     const filters: any = {};
-    if (subId) filters.SubCategoryId = subId;
+
     if (this.selectedHeadId) filters.HeadCategoryId = this.selectedHeadId;
+    if (subId) filters.SubCategoryId = subId;
     if (this.searchQuery) filters.BrandName = this.searchQuery;
 
     this.brandservice.getBrandsById(filters).subscribe((res: any) => {
-      this.displayCards = res.data || res || [];
+      this.displayCards = res.data || [];
     });
+
     this.displayCards = [];
   }
+
 
   onImgError(event: any) {
     (event.target as HTMLImageElement).src = 'assets/images/Defult/image_not_found.png';
@@ -162,10 +169,10 @@ export class BrandManagement implements OnInit {
     this.searchTimer = setTimeout(() => {
       try {
 
-        if (!this.selectedSubId) {
-          this.displayCards = [];
-          return;
-        }
+        // if (!this.selectedSubId) {
+        //   this.displayCards = [];
+        //   return;
+        // }
 
         const filters: any = {};
         if (this.searchQuery) filters.BrandName = this.searchQuery;
@@ -194,6 +201,26 @@ export class BrandManagement implements OnInit {
         this.displayCards = [];
       }
     }, 300);
+  }
+
+
+  buildCategoryPaths(categories: any[], parentPath: string = '') {
+    categories.forEach(cat => {
+      const currentPath = parentPath
+        ? `${parentPath} / ${cat.categoryName}`
+        : cat.categoryName;
+
+      if (!cat.subcategories || cat.subcategories.length === 0) {
+        this.categoryOptions.push({
+          _id: cat._id,
+          label: currentPath
+        });
+      }
+
+      if (cat.subcategories?.length) {
+        this.buildCategoryPaths(cat.subcategories, currentPath);
+      }
+    });
   }
 
 

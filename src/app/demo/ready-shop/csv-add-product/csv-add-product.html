@@ -1,334 +1,360 @@
+<div *ngIf="isSubmitting" class="loader-overlay">
+    <div class="spinner-border text-light"></div>
+  </div>
+
+  <div *ngIf="isSubmittingProduct" class="loader-overlay">
+    <div class="text-center text-white">
+      <div class="spinner-border"></div>
+      <div class="mt-2">Products are saving, please wait...</div>
+    </div>
+  </div>
+
+
 <div class="container-fluid mt-4">
-    <div class="container-fluid mt-4">
-        <div class="card shadow-sm">
-            <div class="card-header fw-semibold">
-                Product CSV Upload
+
+    <div class="card shadow-sm">
+        <div class="card-header fw-semibold">
+            Product CSV Upload
+        </div>
+
+        <div class="card-body">
+
+            <!-- CATEGORY SELECTION -->
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <label class="form-label">Head Category</label>
+                    <select class="form-select" [(ngModel)]="headCategoryId" (change)="onHeadCategoryChange($event)">
+                        <option value="">Select Head Category</option>
+                        <option *ngFor="let cat of MainCategories" [value]="cat._id">
+                            {{ cat.categoryName }}
+                        </option>
+                    </select>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Sub Category</label>
+                    <select class="form-select" [(ngModel)]="subCategoryId" (change)="onSubCategoryChange($event)">
+                        <option value="">Select Sub Category</option>
+                        <option *ngFor="let sub of subCategories" [value]="sub._id">
+                            {{ sub.categoryName }}
+                        </option>
+                    </select>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Brand</label>
+                    <select class="form-select" [(ngModel)]="brandId">
+                        <option value="">Select Brand</option>
+                        <option *ngFor="let brand of brandList" [value]="brand._id">
+                            {{ brand.BrandName }}
+                        </option>
+                    </select>
+                </div>
             </div>
 
-            <div class="card-body">
-
-                <!-- CATEGORY SELECTION -->
-                <div class="row g-3 mb-4">
-                    <div class="col-md-4">
-                        <label class="form-label">Head Category</label>
-                        <select class="form-select" [(ngModel)]="headCategoryId"
-                            (change)="onHeadCategoryChange($event)">
-                            <option value="">Select Head Category</option>
-                            <option *ngFor="let cat of MainCategories" [value]="cat._id">
-                                {{ cat.categoryName }}
-                            </option>
-                        </select>
-                    </div>
-
-                    <div class="col-md-4">
-                        <label class="form-label">Sub Category</label>
-                        <select class="form-select" [(ngModel)]="subCategoryId" (change)="onSubCategoryChange($event)">
-                            <option value="">Select Sub Category</option>
-                            <option *ngFor="let sub of subCategories" [value]="sub._id">
-                                {{ sub.categoryName }}
-                            </option>
-                        </select>
-                    </div>
-
-                    <div class="col-md-4">
-                        <label class="form-label">Brand</label>
-                        <select class="form-select" [(ngModel)]="brandId">
-                            <option value="">Select Brand</option>
-                            <option *ngFor="let brand of brandList" [value]="brand._id">
-                                {{ brand.BrandName }}
-                            </option>
-                        </select>
-                    </div>
-                </div>
-
-                <!-- UPLOAD BUTTONS -->
-                <div class="row g-3 mb-3">
-                    <div class="col-md-3">
-                        <button class="btn btn-outline-primary w-100" (click)="downloadCsvTemplate()">
-                            <i class="bi bi-download"></i> CSV Format
-                        </button>
-                    </div>
-
-                    <div class="col-md-3">
-                        <label class="btn btn-outline-secondary w-100">
-                            <i class="bi bi-upload"></i> Upload CSV
-                            <input type="file" hidden accept=".csv" (change)="onCsvUpload($event)" />
-                        </label>
-                    </div>
-
-                    <div class="col-md-3">
-                        <label class="btn btn-outline-success w-100">
-                            <i class="bi bi-image"></i> Add Images
-                            <input type="file" hidden multiple accept="image/*" (change)="onImageUpload($event)" />
-                        </label>
-                    </div>
-
-                    <div class="col-md-3">
-                        <label class="btn btn-outline-warning w-100">
-                            <i class="bi bi-camera-video"></i> Add Videos
-                            <input type="file" hidden multiple accept="video/*" (change)="onVideoUpload($event)" />
-                        </label>
-                    </div>
-                </div>
-
-                <!-- CSV FILE NAME -->
-                <div *ngIf="csvFileName" class="alert alert-light border py-2 px-3 mb-3">
-                    <i class="bi bi-file-earmark-text text-primary"></i>
-                    <strong class="ms-2">{{ csvFileName }}</strong>
-                </div>
-
-                <!-- IMAGE PREVIEW -->
-                <div *ngIf="imagePreviews.length" class="mb-4">
-                    <label class="form-label fw-semibold">Image Preview</label>
-                    <div class="d-flex flex-wrap gap-2">
-                        <div *ngFor="let img of imagePreviews; let i = index"
-                            class="position-relative border rounded p-1">
-                            <img [src]="img" style="width:70px;height:70px;object-fit:cover" class="rounded" />
-                            <button class="btn btn-sm btn-danger position-absolute top-0 end-0"
-                                (click)="removeImage(i)">
-                                ×
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- VIDEO LIST -->
-                <div *ngIf="videoNames.length" class="mb-4">
-                    <label class="form-label fw-semibold">Uploaded Videos</label>
-                    <ul class="list-group list-group-sm">
-                        <li *ngFor="let v of videoNames; let i = index"
-                            class="list-group-item d-flex justify-content-between align-items-center">
-                            {{ v }}
-                            <button class="btn btn-sm btn-outline-danger" (click)="removeVideo(i)">
-                                Remove
-                            </button>
-                        </li>
-                    </ul>
-                </div>
-
-                <!-- SUBMIT -->
-                <div class="text-end">
-                    <button class="btn btn-success" [disabled]="isSubmitting" (click)="PreviewCsvData()">
-                        <span *ngIf="!isSubmitting">Submit</span>
-                        <span *ngIf="isSubmitting">
-                            <span class="spinner-border spinner-border-sm"></span>
-                            Uploading...
-                        </span>
+            <!-- UPLOAD BUTTONS -->
+            <div class="row g-3 mb-3">
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <button class="btn btn-outline-primary w-100" (click)="downloadCsvTemplate()">
+                        <i class="bi bi-download"></i> CSV Format
                     </button>
                 </div>
 
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <label class="btn btn-outline-secondary w-100">
+                        <i class="bi bi-upload"></i> Upload CSV
+                        <input type="file" hidden accept=".csv" (change)="onCsvUpload($event)" />
+                    </label>
+                </div>
+
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <label class="btn btn-outline-success w-100">
+                        <i class="bi bi-image"></i> Add Images
+                        <input type="file" hidden multiple accept="image/*" (change)="onImageUpload($event)" />
+                    </label>
+                </div>
+
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <label class="btn btn-outline-warning w-100">
+                        <i class="bi bi-camera-video"></i> Add Videos
+                        <input type="file" hidden multiple accept="video/*" (change)="onVideoUpload($event)" />
+                    </label>
+                </div>
             </div>
+
+            <!-- CSV FILE NAME -->
+            <div *ngIf="csvFileName" class="alert alert-light border py-2 px-3 mb-3">
+                <i class="bi bi-file-earmark-text text-primary"></i>
+                <strong class="ms-2">{{ csvFileName }}</strong>
+            </div>
+
+            <!-- IMAGE PREVIEW -->
+            <div *ngIf="imagePreviews.length" class="mb-4">
+                <label class="form-label fw-semibold">Image Preview</label>
+                <div class="d-flex flex-wrap gap-2">
+                    <div *ngFor="let img of imagePreviews; let i = index" class="position-relative border rounded p-1">
+                        <img [src]="img" style="width:70px;height:70px;object-fit:cover" class="rounded" />
+                        <button class="btn btn-sm btn-danger position-absolute top-0 end-0" (click)="removeImage(i)">
+                            ×
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIDEO LIST -->
+            <div *ngIf="videoNames.length" class="mb-4">
+                <label class="form-label fw-semibold">Uploaded Videos</label>
+                <ul class="list-group list-group-sm">
+                    <li *ngFor="let v of videoNames; let i = index"
+                        class="list-group-item d-flex justify-content-between align-items-center">
+                        {{ v }}
+                        <button class="btn btn-sm btn-outline-danger" (click)="removeVideo(i)">
+                            Remove
+                        </button>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- SUBMIT -->
+            <div class="text-end text-md-center text-center">
+                <button class="btn btn-success w-50 w-md-auto" [disabled]="isSubmitting" (click)="PreviewCsvData()">
+                    <span >Submit</span>
+                    <span *ngIf="isSubmitting">
+                        <span class="spinner-border spinner-border-sm"></span>
+                        Uploading...
+                    </span>
+                </button>
+            </div>
+
         </div>
     </div>
+
+
+    
 
 
 
     <!-- ================= CSV PREVIEW ================= -->
-    <div *ngIf="previewProducts.length" class="mt-4">
+    <div *ngIf="previewProductForms.length" class="mt-4">
         <h5 class="fw-semibold mb-3">Preview Products</h5>
 
-        <div *ngFor="let product of previewProducts; let i = index" class="card shadow-sm mb-4">
+        <div class="text-end mb-3">
+            <button class="btn btn-success" (click)="submitFinalProducts()">
+                <span *ngIf="!isSubmittingProduct">Submit All Products</span>
+                    <span *ngIf="isSubmittingProduct">
+                        <span class="spinner-border spinner-border-sm"></span>
+                        Saving All The Products...
+                    </span>
+            </button>
+        </div>
+
+        <form *ngFor="let form of previewProductForms; let fi = index" [formGroup]="form" class="card shadow-sm mb-4">
+
             <div class="card-body">
 
-                <!-- PRODUCT HEADER -->
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h6 class="fw-bold mb-0">
-                        {{ i + 1 }}.
-                        <input class="form-control d-inline-block w-75" [(ngModel)]="product.ProductName">
-                    </h6>
+                <!-- PRODUCT NAME -->
+                <div class="mb-3">
+                    <label class="form-label">Product Name</label>
+                    <input class="form-control" formControlName="ProductName">
                 </div>
 
                 <!-- COMMON DESCRIPTION -->
-                <div class="col-md-12">
-                    <label class="form-label fw-semibold">Common Description</label>
+                <div formGroupName="CommonDescription" class="mb-4">
+                    <input class="form-control mb-2" placeholder="Head" formControlName="Head">
+                    <textarea class="form-control mb-2" placeholder="Text" formControlName="TextDescription"></textarea>
 
-                    <!-- Head -->
-                    <div class="mb-2">
-                        <!-- use formControlName because parent [formGroup] is set -->
-                        <input type="text" class="form-control" placeholder="Head" formControlName="descriptionHead" />
-                    </div>
-
-                    <!-- Text -->
-                    <div class="mb-2">
-                        <textarea class="form-control" rows="2" placeholder="Text"
-                            formControlName="descriptionText"></textarea>
-                    </div>
-
-                    <!-- Points -->
-                    <div formArrayName="points">
-                        <div *ngFor="let pointCtrl of points.controls; let i = index" [formGroupName]="i"
-                            class="d-flex mb-2 gap-2">
-                            <input type="text" class="form-control" placeholder="Point {{i + 1}}"
-                                formControlName="point"
-                                [ngClass]="{ 'is-invalid': pointCtrl.get('point')?.invalid && pointCtrl.get('point')?.touched }" />
-                            <button type="button" class="btn btn-danger btn-sm rounded"
-                                (click)="removePoint(i)">x</button>
+                    <div formArrayName="Points">
+                        <div *ngFor="let p of getCommonPoints(form).controls; let pi = index"
+                            class="d-flex flex-column flex-sm-row gap-2 mb-2">
+                            <input class="form-control" [formControlName]="pi">
+                            <button type="button" class="btn btn-danger btn-sm"
+                                (click)="removeCommonPoint(form, pi)">X</button>
                         </div>
                     </div>
 
-                    <!-- Add More Point Button -->
-                    <button type="button" class="btn btn-outline-primary btn-sm mt-2" (click)="addPoint()">
-                        + Add More Point
+                    <button type="button" class="btn btn-outline-primary btn-sm" (click)="addCommonPoint(form)">
+                        + Add Point
                     </button>
                 </div>
 
-                <!-- COMMON IMAGES -->
-                <div *ngIf="product.CommonImages.length" class="mb-3">
-                    <label class="fw-semibold">Common Images</label>
-                    <div class="d-flex flex-wrap gap-2">
-                        <img *ngFor="let img of product.CommonImages" [src]="imageBaseUrl + img" class="img-thumbnail"
-                            style="width:80px;height:80px;object-fit:cover">
+                <div *ngIf="previewProducts[fi]?.CommonImages">
+
+                    <div class="d-flex flex-wrap gap-3 mt-2">
+                        <div *ngFor="let img of previewProducts[fi].CommonImages">
+
+                            <img [src]="getFileUrl(img)" width="100" height="100" class="border rounded"
+                                (error)="onImageError($event)" />
+
+                            <div class="small mt-1">{{ img }}</div>
+
+                        </div>
                     </div>
+
                 </div>
 
-                <!-- COMMON VIDEOS -->
-                <div *ngIf="product.CommonVideos?.length" class="mb-3">
-                    <label class="fw-semibold">Common Videos</label>
+                <div *ngFor="let vid of previewProducts[fi]?.CommonVideos; let vi = index">
 
-                    <div class="d-flex flex-wrap gap-3">
-                        <video *ngFor="let vid of product.CommonVideos" [src]="imageBaseUrl + vid" width="160"
-                            height="120" controls class="border rounded">
-                        </video>
+                    <video width="160" height="120" controls *ngIf="!videoError[vi]">
+
+                        <source [src]="getFileUrl(vid)" type="video/mp4">
+
+                    </video>
+
+                    <div *ngIf="videoError[vi]">
+                        {{ vid }}
                     </div>
-                </div>
 
-
-                <!-- PRODUCT SERVICES -->
-                <div *ngIf="product.ProductServices.length" class="mb-3">
-                    <label class="fw-semibold">Product Services</label>
-
-                    <table class="table table-sm table-bordered">
-                        <thead>
-                            <tr>
-                                <th>Paid</th>
-                                <th>Amount</th>
-                                <th>Expiry (Days)</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr *ngFor="let s of product.ProductServices">
-                                <td>
-                                    <select class="form-select form-select-sm" [(ngModel)]="s.Paid">
-                                        <option [ngValue]="true">Yes</option>
-                                        <option [ngValue]="false">No</option>
-                                    </select>
-                                </td>
-                                <td>
-                                    <input type="number" class="form-control form-control-sm"
-                                        [(ngModel)]="s.ProductServiceAmount">
-                                </td>
-                                <td>
-                                    <input type="number" class="form-control form-control-sm"
-                                        [(ngModel)]="s.ExpiryDate.Day">
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
                 </div>
 
                 <!-- VARIANTS -->
-                <div *ngIf="product.VariantProductDatas.length">
-                    <label class="fw-semibold mb-2">Variants</label>
-
-                    <div *ngFor="let v of product.VariantProductDatas; let vi = index" class="card border p-3 mb-3">
-
-                        <input class="form-control fw-bold mb-2" [(ngModel)]="v.VariantProductName">
+                <div formArrayName="VariantProductDatas">
+                    <div *ngFor="let variant of getVariants(form).controls; let i = index" [formGroupName]="i"
+                        class="card p-3 mb-3 border">
 
                         <div class="row g-2">
-                            <div class="col-md-4">
-                                <label>Price</label>
-                                <input type="number" class="form-control" [(ngModel)]="v.Price">
+                            <h6>Variant #{{ i + 1 }}</h6>
+                            <div class="col-12 col-md-6">
+                                <input class="form-control mb-2" placeholder="Variant Name"
+                                    formControlName="varientProductName">
                             </div>
-
-                            <div class="col-md-4">
-                                <label>Offer %</label>
-                                <input type="number" class="form-control" [(ngModel)]="v.OfferPercentage">
+                            <div class="col-6 col-md-3">
+                                <input type="number" class="form-control mb-2" placeholder="Price"
+                                    formControlName="Price">
                             </div>
+                            <div class="col-6 col-md-3">
+                                <input type="number" class="form-control mb-2" placeholder="Offer %"
+                                    formControlName="OfferPercentage">
+                            </div>
+                        </div>
 
-                            <div class="col-md-3">
+                        <!-- INVENTORY -->
+                        <div class="row mb-2">
+                            <div class="col-4">
                                 <label>Inventory Based</label>
-                                <select class="form-select" [(ngModel)]="v.InventoryBaseStock.InventoryBase">
-                                    <option [ngValue]="true">Yes</option>
-                                    <option [ngValue]="false">No</option>
+                                <select class="form-select" formControlName="inventoryBase">
+                                    <option [value]="true">Yes</option>
+                                    <option [value]="false">No</option>
                                 </select>
                             </div>
 
-                            <div class="col-md-3">
-                                <label>Stock</label>
-                                <input type="number" class="form-control" [(ngModel)]="v.InventoryBaseStock.Stock"
-                                    [disabled]="!v.InventoryBaseStock.InventoryBase">
+                            <div class="col-4">
+                                <label>&nbsp;</label>
+                                <input class="form-control" placeholder="Stock" type="number" formControlName="stock">
                             </div>
 
-                            <div class="col-md-3 mt-2">
-                                <label>Available Stock</label>
-                                <input type="number" class="form-control"
-                                    [(ngModel)]="v.InventoryBaseStock.AvailableStock"
-                                    [disabled]="!v.InventoryBaseStock.InventoryBase">
+                            <div class="col-4">
+                                <label>&nbsp;</label>
+                                <input class="form-control" placeholder="Available" type="number"
+                                    formControlName="AvailableStock">
                             </div>
                         </div>
 
+                        <!-- DESCRIPTION -->
+                        <input class="form-control mb-2" placeholder="Description Head"
+                            formControlName="descriptionHead1">
 
-                        <div class="mt-2" *ngIf="v.BatchIds?.length">
-                            <label class="fw-semibold">Batch IDs</label>
+                        <textarea class="form-control mb-2" placeholder="Description Text"
+                            formControlName="descriptionText1"></textarea>
 
-                            <div *ngFor="let b of v.BatchIds; let bi = index" class="input-group mb-1">
-                                <input class="form-control" [(ngModel)]="v.BatchIds[bi]" placeholder="Batch ID">
+                        <!-- POINTS -->
+                        <h6>Points</h6>
+                        <div formArrayName="points1" class="mb-4">
+                            <div *ngFor="let p of getVariantPoints(form, i).controls; let pi = index"
+                                [formGroupName]="pi" class="d-flex flex-column flex-sm-row gap-2 mb-2">
+                                <input class="form-control" formControlName="point">
+                                <button class="btn btn-danger btn-sm" type="button"
+                                    (click)="removeVariantPoint(form, i, pi)">X</button>
                             </div>
+                            <button class="btn btn-outline-primary btn-sm add-point-btn" type="button"
+                                (click)="addVariantPoint(form, i)">
+                                + Add Point
+                            </button>
                         </div>
 
-                        <!-- ABOUT PRODUCT -->
-                        <div class="mt-2">
-                            <input class="form-control mb-1" placeholder="About Head" [(ngModel)]="v.AboutProduct.Head">
+                        <div *ngIf="previewProducts[fi]?.VariantProductDatas?.[i] as v">
 
-                            <textarea class="form-control" rows="2" placeholder="About Description"
-                                [(ngModel)]="v.AboutProduct.TextDescription">
-              </textarea>
-                        </div>
+                            <h6>{{ v.VariantProductName }}</h6>
+                          
+                            <div class="d-flex gap-3 flex-wrap">
+                          
+                              <div *ngFor="let img of v.VariantProductImage">
+                          
+                                <img
+                                  [src]="getFileUrl(img)"
+                                  width="90"
+                                  height="90"
+                                  class="border rounded"
+                                  (error)="onImageError($event)"
+                                />
+                          
+                                <div class="small">{{ img }}</div>
+                          
+                              </div>
+                          
+                            </div>
+                          
+                          </div>
+
 
                         <!-- SPECIFICATIONS -->
-                        <div class="mt-2">
-                            <label class="fw-semibold">Specifications</label>
+                        <h6>Specifications</h6>
+                        <div formArrayName="specifications">
+                            <div *ngFor="let s of getVariantSpecifications(form, i).controls; let si = index"
+                                [formGroupName]="si" class="d-flex gap-2 mb-2">
+                                <input class="form-control" placeholder="Key" formControlName="key">
+                                <input class="form-control" placeholder="Value" formControlName="value">
+                                <button class="btn btn-success btn-sm" type="button"
+                                    (click)="addVariantSpecification(form, i)"> +
+                                </button>
+                                <button class="btn btn-danger btn-sm" type="button"
+                                    (click)="removeVariantSpecification(form, i, si)">X</button>
 
-                            <div *ngFor="let sp of v.Specification; let si = index" class="row g-2 mb-1">
-                                <div class="col">
-                                    <input class="form-control" [(ngModel)]="sp.SpecificationKey">
-                                </div>
-                                <div class="col">
-                                    <input class="form-control" [(ngModel)]="sp.SpecificationValue">
-                                </div>
                             </div>
                         </div>
 
-                        <!-- VARIANT FIELDS -->
-                        <div class="mt-2">
-                            <label class="fw-semibold">Variant Fields</label>
-                            <input *ngFor="let f of v.VariantFields" class="form-control mb-1"
-                                [(ngModel)]="f.VariantValue">
+
+                        <hr />
+                        <h6 class="mt-3">Variant Details</h6>
+                        <div formArrayName="variantFields">
+
+                            <div *ngFor="let vf of getVariantFields(form, i).controls; let vi = index"
+                                [formGroupName]="vi" class="d-flex gap-2 mb-2 align-items-center flex-nowrap">
+
+                                <!-- Variant Name -->
+                                <select class="form-select" style="width:40%" formControlName="variantId"
+                                    (change)="onVariantNameChange(form, i, vi)">
+                                    <option value="">Select Variant</option>
+                                    <option *ngFor="let v of variants" [value]="v._id">
+                                        {{ v.VariantName }}
+                                    </option>
+                                </select>
+
+                                <!-- Variant Value -->
+                                <input class="form-control" style="width:40%" formControlName="variantValue"
+                                    placeholder="Variant Value" />
+
+                                <!-- Add -->
+                                <button type="button" class="btn btn-primary btn-sm" (click)="addVariantField(form, i)">
+                                    +
+                                </button>
+
+                                <!-- Remove -->
+                                <button type="button" class="btn btn-danger btn-sm"
+                                    (click)="removeVariantField(form, i, vi)">
+                                    X
+                                </button>
+
+                            </div>
+
                         </div>
 
-                        <!-- VARIANT IMAGES -->
-                        <div *ngIf="v.VariantProductImage.length" class="mt-2">
-                            <label class="fw-semibold">Variant Images</label>
-                            <div class="d-flex flex-wrap gap-2">
-                                <img *ngFor="let img of v.VariantProductImage" [src]="imageBaseUrl + img"
-                                    class="img-thumbnail" style="width:70px;height:70px;object-fit:cover">
-                            </div>
-                        </div>
 
                     </div>
                 </div>
 
             </div>
-        </div>
-
-        <!-- FINAL SUBMIT -->
-        <div class="text-end">
-            <button class="btn btn-success px-4" (click)="submitFinalProducts()">
-                Submit All Products
-            </button>
-        </div>
+        </form>
     </div>
-
 
 
 

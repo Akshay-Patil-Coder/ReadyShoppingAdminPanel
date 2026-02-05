@@ -1,14 +1,16 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
-import { FormArray, FormBuilder, FormGroup, FormsModule, Validators } from '@angular/forms';
+import { ChangeDetectorRef, Component } from '@angular/core';
+import { FormArray, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Categoryservice } from '../../shopping services/categoryservice';
 import { ToastrService } from 'ngx-toastr';
 import { Bannerservice } from '../../shopping services/bannerservice';
 import { CsvService } from '../../shopping services/csv-service';
+import { Variantservice } from '../../shopping services/variantservice';
+import { Addproductservice } from '../../shopping services/addproductservice';
 
 @Component({
   selector: 'app-csv-add-product',
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule],
   templateUrl: './csv-add-product.html',
   styleUrl: './csv-add-product.scss'
 })
@@ -24,7 +26,7 @@ export class CSVAddProduct {
   brandId = '';
 
   csvProducts: any[] = [];
-  previewProducts: any[] = [];
+  previewProducts: any;
 
   images: File[] = [];
   videos: File[] = [];
@@ -33,38 +35,29 @@ export class CSVAddProduct {
   productImages: any;
   productVideos: any;
   isSubmitting: any;
+  isSubmittingProduct: any;
   csvFileName: string = '';
   imagePreviews: string[] = [];
   videoNames: string[] = [];
+  previewProductForms: FormGroup[] = [];
+  showExtraCard = false;
+  showCreateCard: boolean = false;
+  variants: any[] = [];
+  rows: any[] = [];
+  productServices: any[] = [];
+  baseUrl = 'http://localhost:5000';
+  videoError: boolean[] = [];
 
   constructor(private categoryService: Categoryservice, private toastr: ToastrService, private fb: FormBuilder,
-    private bannerService: Bannerservice, private CsvService: CsvService) {
+    private bannerService: Bannerservice, private CsvService: CsvService, private cdr: ChangeDetectorRef,
+    private VarintsService: Variantservice, private addproductservice: Addproductservice) {
 
   }
   ngOnInit(): void {
-    this.createProductForm();
     this.loadMainCategories();
     this.companyId = localStorage.getItem('companyId');
   }
   /* -------------------- CATEGORY -------------------- */
-
-
-  createProductForm() {
-    this.productForm = this.fb.group({
-      ProductName: [''],
-      HeadCategoryId: [''],
-      SubCategoryId: [''],
-      BrandId: [''],
-  
-      descriptionHead: [''],
-      descriptionText: [''],
-  
-      points: this.fb.array([]),
-      extraCards: this.fb.array([]),
-      variants: this.fb.array([])
-    });
-  }
-  
   loadMainCategories() {
     this.categoryService.getCategoryWithLeafNodes(this.companyId).subscribe({
       next: (res: any) => {
@@ -146,41 +139,71 @@ export class CSVAddProduct {
         this.toastr.error(errorMsg);
       },
     });
+    this.loadVariants();
   }
 
+  loadServices() {
+    const headId = this.productForm.get('HeadCategoryId')?.value;
+    const subId = this.productForm.get('SubCategoryId')?.value;
+    if (!headId || !subId) {
+      console.warn('Skipping service load due to missing category');
+      return;
+    }
+    this.addproductservice.getProductServiceLists(headId, subId).subscribe({
+      next: (res: any) => {
+        this.productServices = res?.data || [];
+      },
+      error: () => this.toastr.error("Failed to load services")
+    });
+  }
 
-  get points(): FormArray {
-    return this.productForm.get('points') as FormArray;
+  loadVariants() {
+    const companyId = this.companyId;
+    const headId = this.headCategoryId;
+    const subId = this.subCategoryId;
+    if (!companyId || !headId || !subId) {
+      console.warn('Skipping loadVariants due to missing params', {
+        companyId, headId, subId
+      });
+      return;
+    }
+
+    this.VarintsService.getVariantsByIdCategory(companyId, headId, subId).subscribe({
+      next: (res: any) => {
+        console.log("res load varient....", res)
+        if (res?.success && Array.isArray(res.data)) {
+          this.variants = res.data;
+        } else {
+          this.variants = [];
+        }
+        this.cdr.detectChanges();
+      },
+      error: (err: any) => {
+        console.error(err);
+        this.toastr.error("Failed to load variants");
+      }
+    });
   }
-  
-  get extraCards(): FormArray {
-    return this.productForm.get('extraCards') as FormArray;
-  }
-  
-  get variantss(): FormArray {
-    return this.productForm.get('variants') as FormArray;
-  }
-  
   /* -------------------- CSV -------------------- */
 
   downloadCsvTemplate() {
     this.CsvService.downloadVariantProductCsv()
-    .subscribe({
-      next: (blob: Blob) => {
-        const url = window.URL.createObjectURL(blob);
+      .subscribe({
+        next: (blob: Blob) => {
+          const url = window.URL.createObjectURL(blob);
 
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'products_template.csv';
-        a.click();
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'products_template.csv';
+          a.click();
 
-        window.URL.revokeObjectURL(url);
-      },
-      error: (err) => {
-        console.error(err);
-        this.toastr.error('Failed to download CSV template');
-      }
-    });
+          window.URL.revokeObjectURL(url);
+        },
+        error: (err) => {
+          console.error(err);
+          this.toastr.error('Failed to download CSV template');
+        }
+      });
   }
 
   onCsvUpload(event: any) {
@@ -196,17 +219,6 @@ export class CSVAddProduct {
     this.csvFileName = file.name;
   }
 
-  parseCsv(csvText: string) {
-    const lines = csvText.split('\n').filter(l => l.trim());
-    const headers = lines.shift()!.split(',');
-
-    this.csvProducts = lines.map(line => {
-      const values = line.split(',');
-      const obj: any = {};
-      headers.forEach((h, i) => obj[h.trim()] = values[i]?.trim());
-      return obj;
-    });
-  }
 
   /* -------------------- MEDIA -------------------- */
   onImageUpload(event: any) {
@@ -214,7 +226,7 @@ export class CSVAddProduct {
 
     files.forEach(file => {
       this.images.push(file);
-  
+
       const reader = new FileReader();
       reader.onload = () => {
         this.imagePreviews.push(reader.result as string);
@@ -226,124 +238,298 @@ export class CSVAddProduct {
   onVideoUpload(event: any) {
     const files = Array.from(event.target.files) as File[];
 
-  files.forEach(file => {
-    this.videos.push(file);
-    this.videoNames.push(file.name);
-  });
+    files.forEach(file => {
+      this.videos.push(file);
+      this.videoNames.push(file.name);
+    });
   }
 
   removeImage(index: number) {
     this.images.splice(index, 1);
     this.imagePreviews.splice(index, 1);
   }
-  
+
   removeVideo(index: number) {
     this.videos.splice(index, 1);
     this.videoNames.splice(index, 1);
   }
 
-  createPoint(): FormGroup {
-    return this.fb.group({
-      point: ['', Validators.required]
+
+  createVariantForm(): FormGroup {
+    const form = this.fb.group({
+      VariantProductId: [null],
+      varientProductName: ['', Validators.required],
+      Price: ['', Validators.required],
+      OfferPercentage: [0],
+      inventoryBase: [true],
+      stock: [0],
+      AvailableStock: [0],
+      descriptionHead1: [''],
+      descriptionText1: [''],
+      points1: this.fb.array([
+        this.fb.group({ point: ['', Validators.required] })
+      ]),
+      specifications: this.fb.array([
+        this.fb.group({
+          key: ['', Validators.required],
+          value: ['', Validators.required]
+        })
+      ]),
+      variantFields: this.fb.array([])
     });
+
+    form.get('inventoryBase')?.valueChanges.subscribe(v =>
+      this.applyInventoryLogic(form, v)
+    );
+
+    return form;
   }
 
+  buildVariantFromCsv(v: any): FormGroup {
+    const form = this.createVariantForm();
 
-  addPoint() {
-    const lastPoint = this.points.at(this.points.length - 1);
-    if (lastPoint.invalid) {
-      this.toastr.warning('Please fill the previous point before adding a new one!', 'Warning');
-      lastPoint.markAllAsTouched();
+    form.patchValue({
+      VariantProductId: v._id || null,
+      varientProductName: v.VariantProductName,
+      Price: v.Price,
+      OfferPercentage: v.OfferPercentage || 0,
+      inventoryBase: v.InventoryBaseStock?.InventoryBase === true,
+      stock: v.InventoryBaseStock?.Stock ?? 0,
+      AvailableStock: v.InventoryBaseStock?.AvailableStock ?? 0,
+      descriptionHead1: v.AboutProduct?.Head || '',
+      descriptionText1: v.AboutProduct?.TextDescription || ''
+    });
+
+    const points = form.get('points1') as FormArray;
+    points.clear();
+    (v.AboutProduct?.Points || []).forEach((p: string) =>
+      points.push(this.fb.group({ point: [p, Validators.required] }))
+    );
+
+    const specs = form.get('specifications') as FormArray;
+    specs.clear();
+    (v.Specification || []).forEach((s: any) =>
+      specs.push(
+        this.fb.group({
+          key: [s.SpecificationKey, Validators.required],
+          value: [s.SpecificationValue, Validators.required]
+        })
+      )
+    );
+
+    const variantFields = form.get('variantFields') as FormArray;
+    variantFields.clear();
+
+    (v.VariantFields || []).forEach((vf: any) => {
+
+      const selectedVariant = this.variants.find(v => v._id === vf.VariantId);
+
+      const autoValue =
+        selectedVariant?.VariantValues?.[0]?.Value || vf.VariantValue;
+
+      const fg = this.createVariantField({
+        variantId: vf.VariantId,
+        variantValue: autoValue
+      });
+
+      if (!selectedVariant) {
+        console.warn('Variant not found:', vf.VariantId);
+
+        // ✅ disable dropdown also
+        fg.get('variantId')?.disable();
+        // fg.get('variantValue')?.disable();
+      }
+
+      variantFields.push(fg);
+
+    });
+
+    this.applyInventoryLogic(form,
+      v.InventoryBaseStock?.InventoryBase === true);
+    return form;
+  }
+
+  applyInventoryLogic(form: FormGroup, inventoryBase: any) {
+    const stock = form.get('stock');
+    const available = form.get('AvailableStock');
+
+    if (!inventoryBase) {
+      stock?.disable({ emitEvent: false });
+      available?.disable({ emitEvent: false });
+      form.patchValue({ stock: 0, AvailableStock: 0 }, { emitEvent: false });
+    } else {
+      stock?.enable({ emitEvent: false });
+      available?.enable({ emitEvent: false });
+    }
+  }
+
+  createVariantField(data?: any): FormGroup {
+    const fg = this.fb.group({
+      variantId: [data?.variantId || ''],
+      variantValue: [data?.variantValue || ''],
+    });
+
+    if (!data?.variantId) {
+      fg.get('variantValue')?.enable();
+    }
+
+    return fg;
+  }
+
+  addVariantField(form: FormGroup, variantIndex: number) {
+    const arr = this.getVariantFields(form, variantIndex);
+    arr.push(this.createVariantField());
+  }
+
+  removeVariantField(form: FormGroup, variantIndex: number, fieldIndex: number) {
+    this.getVariantFields(form, variantIndex).removeAt(fieldIndex);
+  }
+
+  onVariantNameChange(form: FormGroup, vIndex: number, fieldIndex: number) {
+    const fg = this.getVariantFields(form, vIndex).at(fieldIndex) as FormGroup;
+
+    const variantId = fg.get('variantId')?.value;
+
+    if (!variantId) {
+      fg.get('variantValue')?.setValue('');
+      fg.get('variantValue')?.enable();
       return;
     }
-    this.points.push(this.createPoint());
+
+    const selectedVariant = this.variants.find(v => v._id === variantId);
+
+    if (!selectedVariant) return;
+
+    // ✅ take first value (your API has single value)
+    const valueFromApi =
+      selectedVariant.VariantValues?.[0]?.Value || '';
+
+    // ✅ set into input field
+    fg.get('variantValue')?.setValue(valueFromApi);
+
+    // ✅ keep enabled if you want user to edit
+    fg.get('variantValue')?.enable();
   }
 
-  removePoint(index: number) {
-    this.points.removeAt(index);
-    this.toastr.info('Point removed');
+  rowsPerVariant: Array<Array<{ variantId: string; value: any; ext: string; valuesList?: any[]; }>> = [];
+
+  addRow(variantIndex: number) {
+    if (!this.rowsPerVariant[variantIndex]) {
+      this.rowsPerVariant[variantIndex] = [];
+    }
+
+    this.rowsPerVariant[variantIndex].push({
+      variantId: '',
+      value: '',
+      ext: '',
+      valuesList: []
+    });
   }
 
-  
-  setPreviewProduct(product: any) {
-    this.productForm.reset();
-    this.points.clear();
-    this.extraCards.clear();
-    this.variantss.clear();
-  
-    // BASIC
-    this.productForm.patchValue({
-      ProductName: product.ProductName,
-      HeadCategoryId: this.headCategoryId,
-      SubCategoryId: this.subCategoryId,
-      BrandId: this.brandId,
-      descriptionHead: product.CommonDescription?.Head,
-      descriptionText: product.CommonDescription?.TextDescription
-    });
-  
-    // COMMON POINTS
-    product.CommonDescription?.Points?.forEach((p: string) => {
-      this.points.push(
-        this.fb.group({ point: [p] })
-      );
-    });
-  
-    // PRODUCT SERVICES
-    product.ProductServices?.forEach((s: any) => {
-      this.extraCards.push(
-        this.fb.group({
-          isPaid: [s.Paid],
-          ProductServiceId: [s.ProductServiceId],
-          amount: [s.ProductServiceAmount],
-          expiry: this.fb.group({
-            hour: [s.ExpiryDate?.Hour],
-            minute: [s.ExpiryDate?.Minute],
-            second: [s.ExpiryDate?.Second],
-            day: [s.ExpiryDate?.Day],
-            week: [s.ExpiryDate?.Week],
-            month: [s.ExpiryDate?.Month],
-            year: [s.ExpiryDate?.Year]
-          })
-        })
-      );
-    });
-  
-    // VARIANTS
-    product.VariantProductDatas?.forEach((v: any) => {
-      this.variantss.push(
-        this.fb.group({
-          varientProductName: [v.VariantProductName],
-          price: [v.Price],
-          offerPercentage: [v.OfferPercentage],
-  
-          inventoryBase: [v.InventoryBaseStock?.InventoryBase],
-          stock: [v.InventoryBaseStock?.Stock],
-          AvailableStock: [v.InventoryBaseStock?.AvailableStock],
-  
-          descriptionHead1: [v.AboutProduct?.Head],
-          descriptionText1: [v.AboutProduct?.TextDescription],
-  
-          points1: this.fb.array(
-            v.AboutProduct?.Points?.map((p: string) =>
-              this.fb.group({ point: [p] })
-            ) || []
-          ),
-  
-          specifications: this.fb.array(
-            v.Specification?.map((s: any) =>
-              this.fb.group({
-                key: [s.SpecificationKey],
-                value: [s.SpecificationValue]
-              })
-            ) || []
-          ),
-  
-          imagePreviews: [v.VariantProductImage || []]
-        })
-      );
-    });
+  onVariantSelect(event: any, variantIndex: number, rowIndex: number) {
+    const selectedVariantId = event.target.value;
+    if (!selectedVariantId) return;
+
+    const selectedVariant = this.variants.find(
+      (v: any) => v._id === selectedVariantId
+    );
+    if (!selectedVariant) return;
+
+    const row = this.rowsPerVariant[variantIndex][rowIndex];
+
+    row.variantId = selectedVariant._id;
+    row.ext = selectedVariant.Extension || '';
+    row.valuesList = selectedVariant.VariantValues || [];
+    row.value = ''; // reset value when variant changes
   }
-  
+
+  getInputType(row: any): string {
+    const variant = this.variants.find(v => v._id === row.variantId);
+    if (!variant) return 'text';
+
+    switch (variant.VariantType) {
+      case 'Number':
+        return 'number';
+      case 'Date':
+        return 'date';
+      default:
+        return 'text';
+    }
+  }
+
+  /* ================= HELPERS (USED IN HTML) ================= */
+
+  getCommonPoints(form: FormGroup): FormArray {
+    return form.get('CommonDescription.Points') as FormArray;
+  }
+
+  addCommonPoint(form: FormGroup) {
+    const arr = this.getCommonPoints(form);
+    const last = arr.at(arr.length - 1);
+    if (last && last.invalid) {
+      last.markAsTouched();
+      this.toastr.warning('Fill previous point first');
+      return;
+    }
+    arr.push(this.fb.control('', Validators.required));
+  }
+
+  removeCommonPoint(form: FormGroup, index: number) {
+    this.getCommonPoints(form).removeAt(index);
+  }
+
+  getVariants(form: FormGroup): FormArray {
+    return form.get('VariantProductDatas') as FormArray;
+  }
+
+  getVariantPoints(form: FormGroup, vIndex: number): FormArray {
+    return this.getVariants(form).at(vIndex).get('points1') as FormArray;
+  }
+
+  getVariantSpecifications(form: FormGroup, vIndex: number): FormArray {
+    return this.getVariants(form).at(vIndex).get('specifications') as FormArray;
+  }
+
+  getVariantFields(form: FormGroup, vIndex: number): FormArray {
+    return (form.get('VariantProductDatas') as FormArray)
+      .at(vIndex)
+      .get('variantFields') as FormArray;
+  }
+
+  addVariantPoint(form: FormGroup, vIndex: number) {
+    const arr = this.getVariantPoints(form, vIndex);
+    const last = arr.at(arr.length - 1);
+    if (last && last.invalid) {
+      this.toastr.warning('Fill previous point first');
+      return;
+    }
+    arr.push(this.fb.group({ point: ['', Validators.required] }));
+  }
+
+  removeVariantPoint(form: FormGroup, vIndex: number, pIndex: number) {
+    this.getVariantPoints(form, vIndex).removeAt(pIndex);
+  }
+
+  addVariantSpecification(form: FormGroup, vIndex: number) {
+    const arr = this.getVariantSpecifications(form, vIndex);
+    const last = arr.at(arr.length - 1) as FormGroup;
+    if (last && last.invalid) {
+      this.toastr.warning('Fill previous specification first');
+      return;
+    }
+    arr.push(
+      this.fb.group({
+        key: ['', Validators.required],
+        value: ['', Validators.required]
+      })
+    );
+  }
+
+  removeVariantSpecification(form: FormGroup, vIndex: number, sIndex: number) {
+    this.getVariantSpecifications(form, vIndex).removeAt(sIndex);
+  }
+
+
 
   PreviewCsvData() {
     if (!this.headCategoryId || !this.subCategoryId || !this.brandId) {
@@ -366,7 +552,6 @@ export class CSVAddProduct {
 
     // CSV
     formData.append('CSVFile', this.csvFile);
-
     // IMAGES (SAFE CHECK)
     // if (this.images && this.images.length) {
     //   this.images.forEach((file: File) => {
@@ -390,23 +575,46 @@ export class CSVAddProduct {
 
         if (res.success) {
           this.previewProducts = res.data;
-          this.previewProducts.forEach(p => {
-            p.ProductServices = p.ProductServices || [];
-            p.VariantProductDatas = p.VariantProductDatas || [];
-            p.CommonImages = p.CommonImages || [];
-            p.CommonVideos = p.CommonVideos || [];
-        
-            p.VariantProductDatas.forEach((v:any) => {
-              v.Specification = v.Specification || [];
-              v.VariantFields = v.VariantFields || [];
-              v.VariantProductImage = v.VariantProductImage || [];
-              if (!v.InventoryBaseStock?.InventoryBase) {
-                v.BatchIds = [];
-              }
-              v.AboutProduct = v.AboutProduct || { Head: '', Points: [], TextDescription: '' };
-              v.InventoryBaseStock = v.InventoryBaseStock || {};
-            });
-          });
+          this.previewProductForms = res.data.map((p: any) =>
+            this.fb.group({
+              ProductName: [p.ProductName, Validators.required],
+
+              CommonDescription: this.fb.group({
+                Head: [p.CommonDescription?.Head || ''],
+                TextDescription: [p.CommonDescription?.TextDescription || ''],
+                Points: this.fb.array(
+                  (p.CommonDescription?.Points || []).map((pt: string) =>
+                    this.fb.control(pt, Validators.required)
+                  )
+                )
+              }),
+
+              extraCards: this.fb.array(
+                (p.ProductServices || []).map((s: any) =>
+                  this.fb.group({
+                    isPaid: [s.Paid ?? true],
+                    ProductServiceId: [s.ProductServiceId || ''],
+                    amount: [s.ProductServiceAmount || 0],
+                    expiry: this.fb.group({
+                      hour: [s.ExpiryDate?.Hour || 0],
+                      minute: [s.ExpiryDate?.Minute || 0],
+                      second: [s.ExpiryDate?.Second || 0],
+                      day: [s.ExpiryDate?.Day || 0],
+                      week: [s.ExpiryDate?.Week || 0],
+                      month: [s.ExpiryDate?.Month || 0],
+                      year: [s.ExpiryDate?.Year || 0]
+                    })
+                  })
+                )
+              ),
+
+              VariantProductDatas: this.fb.array(
+                (p.VariantProductDatas || []).map((v: any) =>
+                  this.buildVariantFromCsv(v)
+                )
+              )
+            })
+          );
           this.toastr.success(res.message || 'CSV products uploaded successfully');
         } else {
           this.toastr.error(res.message || 'Upload failed');
@@ -421,29 +629,111 @@ export class CSVAddProduct {
   }
 
 
+  getFileUrl(name: string) {
+    return `${this.baseUrl}/uploads/products/${name}`;
+  }
+
+  onImageError(event: any) {
+    const img = event.target;
+    img.src = 'assets/images/Defult/image_not_found.png';
+    img.onerror = null;
+  }
+
 
   submitFinalProducts() {
+    const imageNames = this.images.map(f => f.name);
+    const videoNames = this.videos.map(f => f.name);
+    const ProductsData = this.previewProductForms.map(form => {
+      const raw = form.getRawValue();
+
+      return {
+        ProductName: raw.ProductName,
+        CommonDescription: raw.CommonDescription,
+        CommonImages: imageNames,
+        CommonVideos: videoNames,
+        VariantProductDatas: raw.VariantProductDatas
+      };
+    });
+
     const payload = {
       companyId: this.companyId,
       HeadCategoryId: this.headCategoryId,
       SubCategoryId: this.subCategoryId,
       BrandId: this.brandId,
-      ProductsData: this.previewProducts,
-      productImages: this.images,
-      productVideos: this.videos
+      ProductsData
     };
-  
-    this.CsvService.addMultipleVariantProduct(payload)
+
+    const formData = new FormData();
+
+    // ✅ IMPORTANT — backend expects normal fields (not "data")
+    formData.append("companyId", this.companyId);
+    formData.append("HeadCategoryId", this.headCategoryId);
+    formData.append("SubCategoryId", this.subCategoryId);
+    formData.append("BrandId", this.brandId);
+
+    // send ProductsData as JSON string
+    formData.append("ProductsData", JSON.stringify(ProductsData));
+
+    // ✅ append files
+    this.images.forEach(file => {
+      formData.append("ProductImages", file);
+    });
+
+    this.videos.forEach(file => {
+      formData.append("ProductVideos", file);
+    });
+    console.log("payload   submitFinalProducts .....", payload)
+    this.isSubmittingProduct = true;
+
+    this.CsvService.addMultipleVariantProduct(formData)
       .subscribe({
         next: (res: any) => {
-          console.log("csv save res....",res)
-          this.toastr.success('Products uploaded successfully');
+          console.log("csv save res....", res)
+          this.isSubmittingProduct = false;
+          if (
+            res.success &&
+            res.failedProducts?.length === 0 &&
+            res.failedVariants?.length === 0
+          ) {
+            this.toastr.success('Products uploaded successfully');
+            setTimeout(() => {
+              window.location.reload();
+            }, 800);
+  
+            return;
+          }
+
+          if (res.addedProducts?.length) {
+            this.toastr.success(
+              `${res.addedProducts.length} products added successfully`
+            );
+          }
+
+
+          if (res.failedProducts?.length) {
+            res.failedProducts.forEach((p: any) => {
+              this.toastr.error(
+                `${p.productName}: ${p.reason}`
+              );
+            });
+          }
+          if (res.failedVariants?.length) {
+            res.failedVariants.forEach((fv: any) => {
+              this.toastr.error(
+                `${fv.productName} = ${fv.variant?.varientProductName}: ${fv.reason}`
+              );
+            });
+          }
+          setTimeout(() => window.location.reload(), 800);
         },
         error: err => {
-          this.toastr.error(err.error?.message || 'Upload failed');
+          this.isSubmittingProduct = false
+          this.toastr.error(
+            err?.error?.message || 'Server error occurred'
+          );
         }
       });
   }
-  
+
 
 }

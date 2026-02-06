@@ -351,6 +351,7 @@ export class Companymanagement implements OnInit {
       data.append('State', formValue.State ?? '');
       data.append('Country', formValue.Country ?? '');
       data.append('PostalCode', formValue.PostalCode ?? '');
+      data.append('ManualAddress', formValue.ManualAddress ?? '');
       data.append('Phone', formValue.Phone ?? '');
       data.append('Email', formValue.Email ?? '');
       data.append('PanCardNo', formValue.PanCardNo ?? '');
@@ -511,6 +512,7 @@ export class Companymanagement implements OnInit {
       State: c.State ?? '',
       Country: c.Country ?? '',
       PostalCode: c.PostalCode ?? '',
+      ManualAddress: c.ManualAddress ?? c.formattedAddress ?? '',
       Phone: c.Phone ?? '',
       Email: c.Email ?? '',
       PanCardNo: c.PanCardNo ?? '',
@@ -554,6 +556,7 @@ export class Companymanagement implements OnInit {
       data.append('State', formValue.State ?? '');
       data.append('Country', formValue.Country ?? '');
       data.append('PostalCode', formValue.PostalCode ?? '');
+      data.append('ManualAddress', formValue.ManualAddress ?? '');
       data.append('Phone', formValue.Phone ?? '');
       data.append('Email', formValue.Email ?? '');
       data.append('PanCardNo', formValue.PanCardNo ?? '');

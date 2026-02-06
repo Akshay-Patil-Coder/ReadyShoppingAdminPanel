@@ -100,6 +100,7 @@
             <p><strong>State:</strong> {{ selectedCompany.State || '—' }}</p>
             <p><strong>Country:</strong> {{ selectedCompany.Country || '—' }}</p>
             <p><strong>Postal Code:</strong> {{ selectedCompany.PostalCode || '—' }}</p>
+             <p><strong>ManualAddress:</strong> {{ selectedCompany.ManualAddress || '—' }}</p>
           </div>
           <div class="col-6">
             <p><strong>Phone:</strong> {{ selectedCompany.Phone || '—' }}</p>
@@ -312,6 +313,14 @@
           </div>
 
 
+          <div class="col-md-6">
+            <label class="form-label">Manual Address 
+            </label>
+            <textarea class="form-control" formControlName="ManualAddress" placeholder="Enter Manual Address" rows="3"></textarea>
+          </div>
+
+
+
           <!-- Access checkboxes -->
           <div class="col-md-12">
             <label>Which Access You Want </label>
@@ -326,7 +335,7 @@
 
             </div>
 
-            <div class="note-msg mt-2" >Please select at least one Access.</div>
+            <div class="note-msg mt-2">Please select at least one Access.</div>
           </div>
 
           <!-- Bank Details header -->

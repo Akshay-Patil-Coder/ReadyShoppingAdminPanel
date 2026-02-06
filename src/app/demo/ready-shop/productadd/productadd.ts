@@ -7,6 +7,7 @@ import { SharedModule } from 'primeng/api';
 import { DialogModule } from 'primeng/dialog';
 import { Addproductservice } from '../../shopping services/addproductservice';
 import { ToastrService } from 'ngx-toastr';
+import Swal from 'sweetalert2';
 
 @Component({
   selector: 'app-productadd',
@@ -105,28 +106,46 @@ export class Productadd implements OnInit {
     this.router.navigate(['ready-shop/product-add/edit-product'], { queryParams: { id: user._id } });
   }
 
+
   deleteUser(id: string) {
-    console.log("delete main product...",id)
-    if (!confirm('Are you sure you want to delete this product?')) {
-      return;
-    }
+
+    Swal.fire({
+      title: 'Are you sure?',
+      text: 'This product will be permanently deleted',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Yes, delete it',
+      cancelButtonColor: '#6c757d',
+      confirmButtonColor: '#d33'
+    }).then((result) => {
   
-    const payload = {
-      ProductId: id,          // 👈 main product id
-      deleteType: 'PRODUCT' as const
-    };
+      if (!result.isConfirmed) return;
   
-    this.productService.deleteProductOrVariants(payload)
-      .subscribe({
-        next: (res) => {
-          // ✅ Remove from UI only after API success
-          this.userList = this.userList.filter(u => u._id !== id);
-          this.toastr.success(res.message || 'Product deleted successfully');
-        },
-        error: (err) => {
-          console.error(err);
-          this.toastr.error( err.res.message||'Failed to delete product');
-        }
-      });
+      const payload = {
+        ProductId: id,
+        deleteType: 'PRODUCT' as const
+      };
+      this.productService.deleteProductOrVariants(payload)
+        .subscribe({
+          next: (res) => {
+            console.log("res delete ....0",res)
+            this.toastr.success(
+              res.message || 'Product deleted successfully'
+            );
+            this.loadUsers();
+          },
+  
+          error: (err) => {
+            console.error(err);
+            this.toastr.error(
+              err?.error?.message || 'Failed to delete product'
+            );
+          }
+        });
+  
+    });
+  
   }
+
+
 }

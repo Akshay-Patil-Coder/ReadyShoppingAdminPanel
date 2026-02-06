@@ -1,13 +1,13 @@
 <div *ngIf="isSubmitting" class="loader-overlay">
     <div class="spinner-border text-light"></div>
-  </div>
+</div>
 
-  <div *ngIf="isSubmittingProduct" class="loader-overlay">
+<div *ngIf="isSubmittingProduct" class="loader-overlay">
     <div class="text-center text-white">
-      <div class="spinner-border"></div>
-      <div class="mt-2">Products are saving, please wait...</div>
+        <div class="spinner-border"></div>
+        <div class="mt-2">Products are saving, please wait...</div>
     </div>
-  </div>
+</div>
 
 
 <div class="container-fluid mt-4">
@@ -118,7 +118,7 @@
             <!-- SUBMIT -->
             <div class="text-end text-md-center text-center">
                 <button class="btn btn-success w-50 w-md-auto" [disabled]="isSubmitting" (click)="PreviewCsvData()">
-                    <span >Submit</span>
+                    <span>Submit</span>
                     <span *ngIf="isSubmitting">
                         <span class="spinner-border spinner-border-sm"></span>
                         Uploading...
@@ -130,7 +130,7 @@
     </div>
 
 
-    
+
 
 
 
@@ -141,10 +141,10 @@
         <div class="text-end mb-3">
             <button class="btn btn-success" (click)="submitFinalProducts()">
                 <span *ngIf="!isSubmittingProduct">Submit All Products</span>
-                    <span *ngIf="isSubmittingProduct">
-                        <span class="spinner-border spinner-border-sm"></span>
-                        Saving All The Products...
-                    </span>
+                <span *ngIf="isSubmittingProduct">
+                    <span class="spinner-border spinner-border-sm"></span>
+                    Saving All The Products...
+                </span>
             </button>
         </div>
 
@@ -180,29 +180,53 @@
                 <div *ngIf="previewProducts[fi]?.CommonImages">
 
                     <div class="d-flex flex-wrap gap-3 mt-2">
-                        <div *ngFor="let img of previewProducts[fi].CommonImages">
 
-                            <img [src]="getFileUrl(img)" width="100" height="100" class="border rounded"
-                                (error)="onImageError($event)" />
+                        <ng-container *ngFor="let img of previewProducts[fi].CommonImages">
 
-                            <div class="small mt-1">{{ img }}</div>
+                            <div *ngIf="isImageMatched(img)">
 
-                        </div>
+                                <img [src]="getFileUrl(img)" width="100" height="100" class="border rounded"
+                                    (error)="onImageError($event)" />
+
+                                <div class="small mt-1">{{ img }}</div>
+
+                            </div>
+
+                        </ng-container>
+
                     </div>
 
                 </div>
 
+                <!-- ADD EXTRA IMAGE BUTTON — MAIN PRODUCT -->
+                <div class="mt-2">
+                    <label class="btn btn-outline-primary btn-sm">
+                        + Add Image
+                        <input type="file" hidden multiple accept="image/*"
+                            (change)="onExtraCommonImageUpload($event, fi)">
+                    </label>
+                </div>
+
+                <!-- Extra Preview -->
+                <div *ngIf="extraCommonImagePreviews[fi]?.length" class="d-flex gap-2 flex-wrap mt-2">
+
+                    <img *ngFor="let img of extraCommonImagePreviews[fi]" [src]="img" width="90" height="90"
+                        class="border rounded">
+                </div>
+
                 <div *ngFor="let vid of previewProducts[fi]?.CommonVideos; let vi = index">
 
-                    <video width="160" height="120" controls *ngIf="!videoError[vi]">
+                    <ng-container *ngIf="isVideoMatched(vid)">
 
-                        <source [src]="getFileUrl(vid)" type="video/mp4">
+                        <video width="160" height="120" controls *ngIf="!videoError[vi]">
+                            <source [src]="getFileUrl(vid)" type="video/mp4">
+                        </video>
 
-                    </video>
+                        <div *ngIf="videoError[vi]">
+                            {{ vid }}
+                        </div>
 
-                    <div *ngIf="videoError[vi]">
-                        {{ vid }}
-                    </div>
+                    </ng-container>
 
                 </div>
 
@@ -274,26 +298,40 @@
                         <div *ngIf="previewProducts[fi]?.VariantProductDatas?.[i] as v">
 
                             <h6>{{ v.VariantProductName }}</h6>
-                          
+
                             <div class="d-flex gap-3 flex-wrap">
-                          
-                              <div *ngFor="let img of v.VariantProductImage">
-                          
-                                <img
-                                  [src]="getFileUrl(img)"
-                                  width="90"
-                                  height="90"
-                                  class="border rounded"
-                                  (error)="onImageError($event)"
-                                />
-                          
-                                <div class="small">{{ img }}</div>
-                          
-                              </div>
-                          
+
+                                <ng-container *ngFor="let img of v.VariantProductImage">
+
+                                    <div *ngIf="isImageMatched(img)">
+
+                                        <img [src]="getFileUrl(img)" width="90" height="90" class="border rounded"
+                                            (error)="onImageError($event)" />
+
+                                        <div class="small">{{ img }}</div>
+
+                                    </div>
+
+                                </ng-container>
+
                             </div>
-                          
-                          </div>
+
+                        </div>
+                        <!-- ADD EXTRA IMAGE — VARIANT -->
+                        <div class="mt-2">
+                            <label class="btn btn-outline-success btn-sm">
+                                + Add Variant Image
+                                <input type="file" hidden multiple accept="image/*"
+                                    (change)="onExtraVariantImageUpload($event, fi, i)">
+                            </label>
+                        </div>
+
+                        <div *ngIf="extraVariantImagePreviews[fi + '_' + i]?.length"
+                            class="d-flex gap-2 flex-wrap mt-2">
+
+                            <img *ngFor="let img of extraVariantImagePreviews[fi + '_' + i]" [src]="img" width="80"
+                                height="80" class="border rounded">
+                        </div>
 
 
                         <!-- SPECIFICATIONS -->

@@ -47,6 +47,11 @@ export class CSVAddProduct {
   productServices: any[] = [];
   baseUrl = 'http://localhost:5000';
   videoError: boolean[] = [];
+  extraCommonImages: { [productIndex: number]: File[] } = {};
+  extraCommonImagePreviews: { [productIndex: number]: string[] } = {};
+
+  extraVariantImages: { [key: string]: File[] } = {};
+  extraVariantImagePreviews: { [key: string]: string[] } = {};
 
   constructor(private categoryService: Categoryservice, private toastr: ToastrService, private fb: FormBuilder,
     private bannerService: Bannerservice, private CsvService: CsvService, private cdr: ChangeDetectorRef,
@@ -252,6 +257,45 @@ export class CSVAddProduct {
   removeVideo(index: number) {
     this.videos.splice(index, 1);
     this.videoNames.splice(index, 1);
+  }
+
+  onExtraCommonImageUpload(event: any, pIndex: number) {
+    const files = Array.from(event.target.files) as File[];
+
+    if (!this.extraCommonImages[pIndex]) {
+      this.extraCommonImages[pIndex] = [];
+      this.extraCommonImagePreviews[pIndex] = [];
+    }
+
+    files.forEach(file => {
+      this.extraCommonImages[pIndex].push(file);
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        this.extraCommonImagePreviews[pIndex].push(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  onExtraVariantImageUpload(event: any, pIndex: number, vIndex: number) {
+    const key = `${pIndex}_${vIndex}`;
+    const files = Array.from(event.target.files) as File[];
+
+    if (!this.extraVariantImages[key]) {
+      this.extraVariantImages[key] = [];
+      this.extraVariantImagePreviews[key] = [];
+    }
+
+    files.forEach(file => {
+      this.extraVariantImages[key].push(file);
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        this.extraVariantImagePreviews[key].push(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    });
   }
 
 
@@ -575,6 +619,22 @@ export class CSVAddProduct {
 
         if (res.success) {
           this.previewProducts = res.data;
+          const csvNames = this.getCsvImageNames()
+            .map(x => x.toLowerCase());
+
+          const before = this.images.length;
+
+          this.images = this.images.filter(file =>
+            csvNames.includes(file.name.toLowerCase())
+          );
+
+          const removed = before - this.images.length;
+
+          console.log("Remaining matched images:", this.images);
+
+          if (removed > 0) {
+            this.toastr.info(`${removed} unmatched images removed`);
+          }
           this.previewProductForms = res.data.map((p: any) =>
             this.fb.group({
               ProductName: [p.ProductName, Validators.required],
@@ -639,19 +699,133 @@ export class CSVAddProduct {
     img.onerror = null;
   }
 
+  getCsvImageNames(): string[] {
+    const names: string[] = [];
+
+    (this.previewProducts || []).forEach((p: any) => {
+
+      // ✅ handle string OR array
+      if (p.CommonImages) {
+        if (Array.isArray(p.CommonImages)) {
+          names.push(...p.CommonImages);
+        } else if (typeof p.CommonImages === 'string') {
+          names.push(
+            ...p.CommonImages.split(',').map((x: string) => x.trim())
+          );
+        }
+      }
+
+      (p.VariantProductDatas || []).forEach((v: any) => {
+        if (v.VariantProductImage) {
+          if (Array.isArray(v.VariantProductImage)) {
+            names.push(...v.VariantProductImage);
+          } else if (typeof v.VariantProductImage === 'string') {
+            names.push(
+              ...v.VariantProductImage.split(',').map((x: string) => x.trim())
+            );
+          }
+        }
+      });
+
+    });
+
+    console.log("CSV IMAGE NAMES:", names);
+    return names;
+  }
+
+  isImageMatched(name: string): boolean {
+    if (!this.images || this.images.length === 0) return false;
+
+    return this.images.some(f => f.name === name);
+  }
+
+  isVideoMatched(name: string): boolean {
+    if (!this.videos || this.videos.length === 0) return false;
+
+    return this.videos.some(f => f.name === name);
+  }
+
+  getVariantImagesFromPreview(productIndex: number, variantIndex: number): string[] {
+    const v = this.previewProducts?.[productIndex]?.VariantProductDatas?.[variantIndex];
+
+    if (!v) return [];
+
+    if (Array.isArray(v.VariantProductImage)) {
+      return v.VariantProductImage;
+    }
+
+    if (typeof v.VariantProductImage === 'string') {
+      return v.VariantProductImage.split(',').map((x: string) => x.trim());
+    }
+
+    return [];
+  }
 
   submitFinalProducts() {
     const imageNames = this.images.map(f => f.name);
     const videoNames = this.videos.map(f => f.name);
-    const ProductsData = this.previewProductForms.map(form => {
+    const ProductsData = this.previewProductForms.map((form, pIndex) => {
       const raw = form.getRawValue();
 
       return {
         ProductName: raw.ProductName,
         CommonDescription: raw.CommonDescription,
-        CommonImages: imageNames,
+        CommonImages: [
+          ...imageNames,
+          ...(this.extraCommonImages[pIndex]?.map(f => f.name) || [])
+        ],
         CommonVideos: videoNames,
-        VariantProductDatas: raw.VariantProductDatas
+
+        VariantProductDatas: raw.VariantProductDatas.map((v: any, vIndex: number) => {
+          const csvVariantImgs = this.getVariantImagesFromPreview(pIndex, vIndex);
+          const extraVariantImgs =
+            this.extraVariantImages[`${pIndex}_${vIndex}`]?.map(f => f.name) || [];
+
+          let finalVariantImages = [
+            ...csvVariantImgs,
+            ...extraVariantImgs
+          ];
+
+          // ✅ FALLBACK TO MAIN IMAGES
+          if (finalVariantImages.length === 0) {
+            finalVariantImages = [
+              ...imageNames,
+              ...(this.extraCommonImages[pIndex]?.map(f => f.name) || [])
+            ];
+          }
+
+          return {
+            VariantProductId: v.VariantProductId || null,
+            VariantProductName: v.varientProductName,
+            Price: v.Price,
+            OfferPercentage: v.OfferPercentage,
+
+            InventoryBaseStock: {
+              InventoryBase: v.inventoryBase,
+              Stock: v.stock,
+              AvailableStock: v.AvailableStock
+            },
+
+            AboutProduct: {
+              Head: v.descriptionHead1,
+              TextDescription: v.descriptionText1,
+              Points: (v.points1 || []).map((p: any) => p.point)
+            },
+
+            Specification: (v.specifications || []).map((s: any) => ({
+              SpecificationKey: s.key,
+              SpecificationValue: s.value
+            })),
+
+            VariantFields: (v.variantFields || []).map((f: any) => ({
+              VariantId: f.variantId,
+              VariantValue: f.variantValue
+            })),
+
+            VariantProductImage: finalVariantImages
+          };
+
+        })
       };
     });
 
@@ -674,11 +848,24 @@ export class CSVAddProduct {
     // send ProductsData as JSON string
     formData.append("ProductsData", JSON.stringify(ProductsData));
 
-    // ✅ append files
+
+    // extra common images
+    // MAIN uploaded images
     this.images.forEach(file => {
       formData.append("ProductImages", file);
     });
 
+    // extra common images
+    Object.values(this.extraCommonImages).forEach(arr => {
+      arr.forEach(file => formData.append("ProductImages", file));
+    });
+
+    // extra variant images
+    Object.values(this.extraVariantImages).forEach(arr => {
+      arr.forEach(file => formData.append("ProductImages", file));
+    });
+
+    // videos
     this.videos.forEach(file => {
       formData.append("ProductVideos", file);
     });
@@ -696,10 +883,10 @@ export class CSVAddProduct {
             res.failedVariants?.length === 0
           ) {
             this.toastr.success('Products uploaded successfully');
-            setTimeout(() => {
-              window.location.reload();
-            }, 800);
-  
+            // setTimeout(() => {
+            //   window.location.reload();
+            // }, 800);
+
             return;
           }
 
@@ -724,7 +911,7 @@ export class CSVAddProduct {
               );
             });
           }
-          setTimeout(() => window.location.reload(), 800);
+          // setTimeout(() => window.location.reload(), 800);
         },
         error: err => {
           this.isSubmittingProduct = false

@@ -138,15 +138,20 @@
     <div *ngIf="previewProductForms.length" class="mt-4">
         <h5 class="fw-semibold mb-3">Preview Products</h5>
 
-        <div class="text-end mb-3">
-            <button class="btn btn-success" (click)="submitFinalProducts()">
-                <span *ngIf="!isSubmittingProduct">Submit All Products</span>
-                <span *ngIf="isSubmittingProduct">
-                    <span class="spinner-border spinner-border-sm"></span>
-                    Saving All The Products...
-                </span>
+        <div class="final-submit-bar">
+            <button class="btn btn-success"
+                    [disabled]="isSubmittingProduct"
+                    (click)="submitFinalProducts()">
+          
+              <span *ngIf="!isSubmittingProduct">Submit All Products</span>
+          
+              <span *ngIf="isSubmittingProduct">
+                <span class="spinner-border spinner-border-sm"></span>
+                Saving All The Products...
+              </span>
+          
             </button>
-        </div>
+          </div>
 
         <form *ngFor="let form of previewProductForms; let fi = index" [formGroup]="form" class="card shadow-sm mb-4">
 
@@ -352,39 +357,51 @@
 
 
                         <hr />
-                        <h6 class="mt-3">Variant Details</h6>
-                        <div formArrayName="variantFields">
-
-                            <div *ngFor="let vf of getVariantFields(form, i).controls; let vi = index"
-                                [formGroupName]="vi" class="d-flex gap-2 mb-2 align-items-center flex-nowrap">
-
-                                <!-- Variant Name -->
-                                <select class="form-select" style="width:40%" formControlName="variantId"
-                                    (change)="onVariantNameChange(form, i, vi)">
-                                    <option value="">Select Variant</option>
-                                    <option *ngFor="let v of variants" [value]="v._id">
-                                        {{ v.VariantName }}
-                                    </option>
+                        <h6 class="mt-3 d-flex justify-content-between align-items-center">
+                            Variant Details
+                          
+                            <button type="button"
+                                    class="btn btn-primary btn-sm"
+                                    (click)="addVariantField(form, i)">
+                              +
+                            </button>
+                          </h6>
+                          
+                          <div formArrayName="variantFields">
+                          
+                            <ng-container *ngFor="let vf of getVariantFields(form, i).controls; let vi = index">
+                          
+                              <div *ngIf="isVariantRowFilled(vf)"
+                                   [formGroupName]="vi"
+                                   class="d-flex gap-2 mb-2 align-items-center">
+                          
+                                <select class="form-select"
+                                        style="width:40%"
+                                        formControlName="variantId"
+                                        (change)="onVariantNameChange(form, i, vi)">
+                                  <option value="">Select Variant</option>
+                                  <option *ngFor="let v of variants" [value]="v._id">
+                                    {{ v.VariantName }}
+                                  </option>
                                 </select>
-
-                                <!-- Variant Value -->
-                                <input class="form-control" style="width:40%" formControlName="variantValue"
-                                    placeholder="Variant Value" />
-
-                                <!-- Add -->
-                                <button type="button" class="btn btn-primary btn-sm" (click)="addVariantField(form, i)">
-                                    +
+                          
+                                <input class="form-control"
+                                       style="width:40%"
+                                       formControlName="variantValue"
+                                       placeholder="Variant Value" />
+                          
+                                <button type="button"
+                                        class="btn btn-danger btn-sm"
+                                        (click)="removeVariantField(form, i, vi)">
+                                  X
                                 </button>
-
-                                <!-- Remove -->
-                                <button type="button" class="btn btn-danger btn-sm"
-                                    (click)="removeVariantField(form, i, vi)">
-                                    X
-                                </button>
-
-                            </div>
-
-                        </div>
+                          
+                              </div>
+                          
+                            </ng-container>
+                          
+                          </div>
+                       
 
 
                     </div>

@@ -21,3 +21,20 @@
     align-items: center;
     justify-content: center;
   }
+
+  .final-submit-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #ffffff;
+    border-top: 1px solid #ddd;
+    padding: 12px 20px;
+    display: flex;
+    justify-content: flex-end; 
+    z-index: 1000;
+  }
+  
+  .final-submit-bar button {
+    min-width: 220px;
+  }

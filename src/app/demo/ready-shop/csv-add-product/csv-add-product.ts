@@ -301,7 +301,6 @@ export class CSVAddProduct {
 
   createVariantForm(): FormGroup {
     const form = this.fb.group({
-      VariantProductId: [null],
       varientProductName: ['', Validators.required],
       Price: ['', Validators.required],
       OfferPercentage: [0],
@@ -333,7 +332,7 @@ export class CSVAddProduct {
     const form = this.createVariantForm();
 
     form.patchValue({
-      VariantProductId: v._id || null,
+      VariantProductId: v._id,
       varientProductName: v.VariantProductName,
       Price: v.Price,
       OfferPercentage: v.OfferPercentage || 0,
@@ -393,6 +392,28 @@ export class CSVAddProduct {
     return form;
   }
 
+  shouldShowVariantFields(form: FormGroup, vIndex: number): boolean {
+    const arr = this.getVariantFields(form, vIndex);
+    if (!arr || arr.length === 0) return false;
+
+    return arr.controls.some(ctrl => this.isVariantRowValid(ctrl as FormGroup));
+  }
+
+  isVariantRowFilled(vf: FormGroup): boolean {
+    const isNew = vf.get('isNew')?.value;
+    if (isNew) return true;
+
+    const id = vf.get('variantId')?.value;
+    return this.variants.some(v => v._id === id);
+  }
+
+  private isVariantRowValid(vf: FormGroup): boolean {
+    const id = vf.get('variantId')?.value;
+    if (!id) return false;
+
+    return this.variants.some(v => v._id === id);
+  }
+
   applyInventoryLogic(form: FormGroup, inventoryBase: any) {
     const stock = form.get('stock');
     const available = form.get('AvailableStock');
@@ -408,21 +429,19 @@ export class CSVAddProduct {
   }
 
   createVariantField(data?: any): FormGroup {
-    const fg = this.fb.group({
+    return this.fb.group({
       variantId: [data?.variantId || ''],
       variantValue: [data?.variantValue || ''],
+      isNew: [!data]
+
     });
-
-    if (!data?.variantId) {
-      fg.get('variantValue')?.enable();
-    }
-
-    return fg;
   }
 
   addVariantField(form: FormGroup, variantIndex: number) {
     const arr = this.getVariantFields(form, variantIndex);
+    console.log('Before:', arr.length);
     arr.push(this.createVariantField());
+    console.log('After:', arr.length);
   }
 
   removeVariantField(form: FormGroup, variantIndex: number, fieldIndex: number) {
@@ -767,11 +786,27 @@ export class CSVAddProduct {
     const ProductsData = this.previewProductForms.map((form, pIndex) => {
       const raw = form.getRawValue();
 
+      const csvCommonImgs =
+        this.previewProducts?.[pIndex]?.CommonImages || [];
+
+      const csvCommonImgList = Array.isArray(csvCommonImgs)
+        ? csvCommonImgs
+        : csvCommonImgs.split(',').map((x: string) => x.trim());
+
+      // ✅ match only uploaded files that belong to this product
+      const matchedCommonImages = this.images
+        .filter(f =>
+          csvCommonImgList
+            .map((x: any) => x.toLowerCase())
+            .includes(f.name.toLowerCase())
+        )
+        .map(f => f.name);
+
       return {
         ProductName: raw.ProductName,
         CommonDescription: raw.CommonDescription,
         CommonImages: [
-          ...imageNames,
+          ...matchedCommonImages,
           ...(this.extraCommonImages[pIndex]?.map(f => f.name) || [])
         ],
         CommonVideos: videoNames,
@@ -795,10 +830,12 @@ export class CSVAddProduct {
           }
 
           return {
-            VariantProductId: v.VariantProductId || null,
+            VariantProductId: v.VariantProductId,
             VariantProductName: v.varientProductName,
             Price: v.Price,
             OfferPercentage: v.OfferPercentage,
+
+            BatchIds: v.BatchIds || [],
 
             InventoryBaseStock: {
               InventoryBase: v.inventoryBase,
@@ -817,10 +854,12 @@ export class CSVAddProduct {
               SpecificationValue: s.value
             })),
 
-            VariantFields: (v.variantFields || []).map((f: any) => ({
-              VariantId: f.variantId,
-              VariantValue: f.variantValue
-            })),
+            VariantFields: (v.variantFields || [])
+              .filter((f: any) => f.variantId && f.variantValue)
+              .map((f: any) => ({
+                VariantId: f.variantId,
+                VariantValue: f.variantValue
+              })),
 
             VariantProductImage: finalVariantImages
           };

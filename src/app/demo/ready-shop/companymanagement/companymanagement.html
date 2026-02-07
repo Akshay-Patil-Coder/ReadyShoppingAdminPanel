@@ -1,4 +1,3 @@
-<!-- companymanagement.html (with Edit / Update support) -->
 
 <div class="card border-2">
   <div class="card-body">
@@ -83,14 +82,14 @@
 
 
 <!-- Info Popup for selected company -->
-<p-dialog header="Company Details" [styleClass]="'responsive-company-dialog'" [(visible)]="displayInfo" [modal]="true"
-  [style]="{ width: '90vw', maxWidth: '900px' }" (onHide)="closeInfo()" [dismissableMask]="true"
-  [breakpoints]="{'1024px':'70vw','768px':'90vw','480px':'98vw'}">
+<p-dialog header="Company Details" [draggable]="true" [styleClass]="'responsive-company-dialog'"
+  [(visible)]="displayInfo" [modal]="true" [style]="{ width: '90vw', maxWidth: '900px' }" (onHide)="closeInfo()"
+  [dismissableMask]="true" [breakpoints]="{'1024px':'70vw','768px':'90vw','480px':'98vw'}">
 
   <div *ngIf="selectedCompany" class="p-3">
     <div class="d-flex align-items-start gap-3 image-container">
       <img [src]="imageBaseUrl + selectedCompany.CompanyLogo" alt="Logo"
-        style="width:96px;height:96px;object-fit:cover;border-radius:8px;" />
+        style="width:96px;height:96px;object-fit:contain;border-radius:8px;" />
       <div class="flex-grow-1">
         <h5 class="mb-1">{{ selectedCompany.CompanyName }}</h5>
         <div class="row">
@@ -100,7 +99,10 @@
             <p><strong>State:</strong> {{ selectedCompany.State || '—' }}</p>
             <p><strong>Country:</strong> {{ selectedCompany.Country || '—' }}</p>
             <p><strong>Postal Code:</strong> {{ selectedCompany.PostalCode || '—' }}</p>
-             <p><strong>ManualAddress:</strong> {{ selectedCompany.ManualAddress || '—' }}</p>
+            <p *ngIf="selectedCompany.ManualAddress">
+              <strong>Manual Address:</strong> {{ selectedCompany.ManualAddress }}
+            </p>
+
           </div>
           <div class="col-6">
             <p><strong>Phone:</strong> {{ selectedCompany.Phone || '—' }}</p>
@@ -126,8 +128,11 @@
               <p><strong>MICR Code:</strong> {{ selectedCompany.BankDetails?.MICR || selectedCompany.MICR || '—' }}</p>
               <p><strong>Bank State:</strong> {{ selectedCompany.BankDetails?.BankState || selectedCompany.BankState ||
                 '—' }}</p>
-              <p><strong>Bank Address:</strong> {{ selectedCompany.BankDetails?.Address ||
-                selectedCompany.Address || '—' }}</p>
+              <p *ngIf="selectedCompany.BankDetails?.Address || selectedCompany.Address">
+                <strong>Bank Address:</strong>
+                {{ selectedCompany.BankDetails?.Address || selectedCompany.Address }}
+              </p>
+
             </div>
           </div>
         </div>
@@ -138,7 +143,7 @@
 
           <ng-container *ngIf="AllReadyFunctionallityName?.length > 0; else noAccess">
             <div class="d-flex flex-wrap gap-2">
-              <span *ngFor="let name of AllReadyFunctionallityName" class="badge bg-light text-dark border">
+              <span *ngFor="let name of AllReadyFunctionallityName" class="badge bg-light text-dark border-2">
                 {{ name?.FunctionallityName }}
               </span>
             </div>
@@ -307,16 +312,32 @@
           </div>
 
           <!-- Password: show only when adding (not when editing) -->
-          <div class="col-md-6" *ngIf="!isEditing">
+          <!-- <div class="col-md-6" *ngIf="!isEditing">
             <label class="form-label">Password<span class="text-danger">*</span></label>
             <input type="password" class="form-control" formControlName="Password" placeholder="Enter Password" />
+          </div> -->
+
+          <div class="col-md-6" *ngIf="!isEditing">
+            <label class="form-label">
+              Password <span class="text-danger">*</span>
+            </label>
+
+            <div class="input-group">
+              <input [type]="showPassword ? 'text' : 'password'" class="form-control" formControlName="Password"
+                placeholder="Enter Password" />
+
+              <span class="input-group-text cursor-pointer" (click)="togglePassword()">
+                <i class="fa" [ngClass]="showPassword ? 'fa-eye-slash' : 'fa-eye'">
+                </i>
+              </span>
+            </div>
           </div>
 
-
           <div class="col-md-6">
-            <label class="form-label">Manual Address 
+            <label class="form-label">Manual Address
             </label>
-            <textarea class="form-control" formControlName="ManualAddress" placeholder="Enter Manual Address" rows="3"></textarea>
+            <textarea class="form-control" formControlName="ManualAddress" placeholder="Enter Manual Address"
+              rows="3"></textarea>
           </div>
 
 

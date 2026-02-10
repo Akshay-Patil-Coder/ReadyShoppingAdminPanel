@@ -1,0 +1,101 @@
+<div class="container mt-4" *ngIf="uploadResult">
+
+    <!-- ===== Added Products ===== -->
+    <div class="card shadow-sm mb-4" *ngIf="uploadResult.addedProducts?.length">
+      <div class="card-header bg-success text-white">
+        Added Products
+      </div>
+  
+      <div class="card-body">
+        <table class="table table-bordered table-sm">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Product ID</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let id of uploadResult.addedProducts; let i = index">
+              <td>{{ i + 1 }}</td>
+              <td>{{ id }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  
+    <!-- ===== Failed Products ===== -->
+    <div class="card shadow-sm mb-4" *ngIf="uploadResult.failedProducts?.length">
+      <div class="card-header bg-danger text-white">
+        Failed Products
+      </div>
+  
+      <div class="card-body">
+        <table class="table table-bordered table-sm">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Product Name</th>
+              <th>Reason</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let fp of uploadResult.failedProducts; let i = index">
+              <td>{{ i + 1 }}</td>
+              <td>{{ fp.productName }}</td>
+              <td>{{ fp.reason }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  
+    <!-- ===== Failed Variants ===== -->
+    <div class="card shadow-sm" *ngIf="uploadResult.failedVariants?.length">
+      <div class="card-header bg-warning">
+        Failed Variants
+      </div>
+  
+      <div class="card-body">
+  
+        <div *ngFor="let fv of uploadResult.failedVariants; let i = index"
+             class="border rounded p-3 mb-3">
+  
+          <h6 class="mb-2">
+            {{ i + 1 }}. {{ fv.productName }}
+          </h6>
+  
+          <p class="text-danger mb-1">
+            <strong>Reason:</strong> {{ fv.reason }}
+          </p>
+  
+          <div class="row">
+            <div class="col-md-4">
+              <strong>Variant Name:</strong><br>
+              {{ fv.variant.VariantProductName }}
+            </div>
+  
+            <div class="col-md-2">
+              <strong>Price:</strong><br>
+              ₹ {{ fv.variant.Price }}
+            </div>
+  
+            <div class="col-md-2">
+              <strong>Offer Percentage:</strong><br>
+              {{ fv.variant.OfferPercentage }}%
+            </div>
+  
+            <div class="col-md-4">
+              <strong>Images:</strong><br>
+              <span *ngFor="let img of fv.variant.VariantProductImage">
+                <span class="badge bg-secondary me-1">{{ img }}</span>
+              </span>
+            </div>
+          </div>
+  
+        </div>
+  
+      </div>
+    </div>
+  
+  </div>

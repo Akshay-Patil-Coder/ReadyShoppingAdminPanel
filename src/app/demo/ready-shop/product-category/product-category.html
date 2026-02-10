@@ -3,8 +3,7 @@
     <h4 class="fw-semibold text-primary m-0">
       <i class="fa fa-layer-group me-2 text-primary"></i> Category List
     </h4>
-    <button
- class="btn btn-primary btn-sm px-3" (click)="openAddCategoryModal($event)">
+    <button class="btn btn-primary btn-sm px-3" (click)="openAddCategoryModal($event)">
       <i class="fa fa-plus me-1"></i> Add Category
     </button>
   </div>
@@ -36,12 +35,8 @@
             </a>
           </li>
           <li>
-            <a
-              class="dropdown-item text-danger"
-              data-bs-toggle="modal"
-              data-bs-target="#deleteModal"
-              (click)="setDeleteId(category._id)"
-            >
+            <a class="dropdown-item text-danger" data-bs-toggle="modal" data-bs-target="#deleteModal"
+              (click)="setDeleteId(category._id)">
               <i class="fa fa-trash me-2"></i> Delete
             </a>
           </li>
@@ -52,8 +47,7 @@
     <!-- ✅ Subcategories -->
     <div class="ms-4 border-start ps-3 mt-1" *ngIf="category.subcategories?.length > 0">
       <ng-container
-        *ngTemplateOutlet="recursiveTemplate; context: { $implicit: category.subcategories }"
-      ></ng-container>
+        *ngTemplateOutlet="recursiveTemplate; context: { $implicit: category.subcategories }"></ng-container>
     </div>
   </div>
 
@@ -74,20 +68,13 @@
               </a>
             </li>
             <li>
-              <a
-                class="dropdown-item"
-                (click)="addSubCategory(subcategory.categoryLevel, subcategory._id)"
-              >
+              <a class="dropdown-item" (click)="addSubCategory(subcategory.categoryLevel, subcategory._id)">
                 <i class="fa fa-plus-circle me-2 text-success"></i> Add Subcategory
               </a>
             </li>
             <li>
-              <a
-                class="dropdown-item text-danger"
-                data-bs-toggle="modal"
-                data-bs-target="#deleteModal"
-                (click)="setDeleteId(subcategory._id)"
-              >
+              <a class="dropdown-item text-danger" data-bs-toggle="modal" data-bs-target="#deleteModal"
+                (click)="setDeleteId(subcategory._id)">
                 <i class="fa fa-trash me-2"></i> Delete
               </a>
             </li>
@@ -97,8 +84,7 @@
 
       <div class="ms-4 border-start ps-3 mt-1" *ngIf="subcategory.subcategories?.length > 0">
         <ng-container
-          *ngTemplateOutlet="recursiveTemplate; context: { $implicit: subcategory.subcategories }"
-        ></ng-container>
+          *ngTemplateOutlet="recursiveTemplate; context: { $implicit: subcategory.subcategories }"></ng-container>
       </div>
     </div>
   </ng-template>
@@ -128,11 +114,7 @@
 
             <div class="col-12">
               <label class="form-label">Description</label>
-              <textarea
-                class="form-control"
-                formControlName="categoryDescription"
-                rows="2"
-              ></textarea>
+              <textarea class="form-control" formControlName="categoryDescription" rows="2"></textarea>
             </div>
 
             <div class="col-md-6">

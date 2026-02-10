@@ -88,13 +88,18 @@ export class Companyprofile implements OnInit {
   }
 
   loadCompanyById(companyId: any) {
-    this.CompanyService.getCompanyByIdByCompanyId(companyId).subscribe({
-      next: (res: any) => {
-        this.companyData = res?.data?.[0];
-      }
-    });
+    try {
+      this.CompanyService.getCompanyByIdByCompanyId(companyId).subscribe({
+        next: (res: any) => {
+          this.companyData = res?.data?.[0];
+        }
+      });
 
-    this.getfunctionlity(companyId);
+      this.getfunctionlity(companyId);
+
+    } catch (error: any) {
+      console.log(error.error.message)
+    }
   }
 
 
@@ -207,7 +212,7 @@ export class Companyprofile implements OnInit {
               ManualAddress: res.data.formattedAddress
             });
           }
-          this.locationEnabled = true; // mark as filled
+          this.locationEnabled = true;
         });
       },
       (err) => console.error(err)
@@ -270,7 +275,7 @@ export class Companyprofile implements OnInit {
     });
     let IFSC = this.companyForm.get('IFSC')?.value;
     try {
-      this.CompanyService.getDataByIFSCCode(IFSC).subscribe({
+      this.companyprofileservice.getDataByIFSCCode(IFSC).subscribe({
         next: (res: any) => {
           if (res) {
             this.companyForm.patchValue({
@@ -337,134 +342,7 @@ export class Companyprofile implements OnInit {
 
 
 
-  // onUpdateCompany() {
-  //   if (this.companyForm.invalid) {
-  //     this.companyForm.markAllAsTouched();
-  //     // this.toastr.error('Please fill all required fields.', 'Validation Error');
-  //     return;
-  //   }
 
-  //   const formValue = this.companyForm.getRawValue();
-  //   const data = new FormData();
-  //   data.append('_id', this.currentEditingCompanyId);
-  //   data.append('CompanyName', formValue.CompanyName || '');
-  //   if (this.domaininput && formValue.PredifinedDomain) {
-  //     data.append('PredifinedDomain', formValue.PredifinedDomain);
-  //   }
-  //   data.append('Street', formValue.Street ?? '');
-  //   data.append('City', formValue.City ?? '');
-  //   data.append('State', formValue.State ?? '');
-  //   data.append('Country', formValue.Country ?? '');
-  //   data.append('PostalCode', formValue.PostalCode ?? '');
-  //   data.append('Phone', formValue.Phone ?? '');
-  //   data.append('Email', formValue.Email ?? '');
-  //   data.append('PanCardNo', formValue.PanCardNo ?? '');
-  //   data.append('GstNo', formValue.GstNo ?? '');
-  //   data.append('Contact_person_name', formValue.Contact_person_name ?? '');
-  //   data.append('Latitude', formValue.Latitude ?? '');
-  //   data.append('Longitude', formValue.Longitude ?? '');
-
-  //   const selectedFunctionalityIds = (this.functionallityDetailList || [])
-  //     .map((f, idx) => {
-  //       const ctrl = this.functionalities && this.functionalities.at(idx);
-  //       return ctrl && ctrl.value ? f._id : null;
-  //     })
-  //     .filter((id) => !!id);
-
-  //   data.append('AccessFunctionalityIds', JSON.stringify(selectedFunctionalityIds));
-
-  //   if (this.selectedFile) {
-  //     data.append('CompanyLogo', this.selectedFile, this.selectedFile.name);
-  //   }
-
-  //   const companyId = this.currentEditingCompanyId;
-  //   if (!companyId) {
-  //     this.toastr.error('Company ID not found.', 'Update Failed');
-  //     return;
-  //   }
-
-  //   // call update
-  //   this.CompanyService.updateCompany(data).subscribe({
-  //     next: (result: any) => {
-  //       this.toastr.success('Company updated successfully!', 'Success');
-
-  //       if (result) {
-  //         if (selectedFunctionalityIds.length !== 0) {
-  //           try {
-  //             const obj = {
-  //               companyId: result.data._id,
-  //               assignvalues: selectedFunctionalityIds
-  //             };
-  //             console.log("sagar....", obj);
-  //             this.CompanyService.addadminusers(obj).subscribe({
-  //               next: (res: any) => {
-  //                 if (!res) {
-  //                   this.toastr.error('Access not added — contact admin');
-  //                   return;
-  //                 }
-  //                 console.log(res, 'result');
-  //                 this.toastr.success('Access successfully added');
-  //                 // this.functionallityDetailList = [];
-  //               },
-  //               error: (err: any) => {
-  //                 console.error('addadminusers error', err);
-  //                 this.toastr.error('Failed to add access (Internal Server Error)');
-  //               }
-  //             });
-  //           } catch (error: any) {
-  //             console.log('CompanyAccessAddError:', error.message);
-  //             this.toastr.error('Access Not Added To This Company (Internal Server Error) Contact To Admin');
-  //           }
-  //         }
-
-  //         // Bank details handling (unchanged behaviour)
-  //         const IFSC = this.companyForm.get('IFSC')?.value;
-  //         const AccountNumber = this.companyForm.get('AccountNumber')?.value;
-  //         if (IFSC && IFSC !== '' && IFSC !== null && IFSC !== undefined) {
-  //           if (!AccountNumber || AccountNumber == null || AccountNumber == undefined) {
-  //             // note: this returns early, so consider whether you want to abort entire flow or not
-  //             return this.toastr.error('please provide account number');
-  //           }
-
-  //           try {
-  //             const bankObj = {
-  //               IFSC: IFSC,
-  //               AccountNumber: AccountNumber,
-  //               BankName: this.companyForm.get('BankName')?.value || '',
-  //               BranchName: this.companyForm.get('BranchName')?.value || '',
-  //               MICR: this.companyForm.get('MICR')?.value || '',
-  //               BankState: this.companyForm.get('BankState')?.value || '',
-  //               BankAddress: this.companyForm.get('BankAddress')?.value || '',
-  //               companyId: result.data._id
-  //             };
-  //             this.CompanyService.addBankDetailOfCompany(bankObj).subscribe({
-  //               next: (res: any) => {
-  //                 if (!res) {
-  //                   return this.toastr.error('Bank Detail Not Added');
-  //                 }
-  //                 return this.toastr.success('Bank Detail Added');
-  //               },
-  //               error: (error: any) => {
-  //                 this.toastr.error('Bank detail Not Added (Internal Server Error)');
-  //               }
-  //             });
-  //           } catch (error: any) {
-  //             console.log('CompanyAccessAddError:', error.message);
-  //             this.toastr.error('Bank Details Not Added (Internal Server Error) Contact To Admin');
-  //           }
-  //         }
-  //       }
-
-  //       // refresh UI after update
-  //       this.getcompanydetails();
-  //       this.getcompanyprofile();
-  //       this.closedialog();
-  //     },
-  //     error: (err: any) => {
-  //       this.toastr.error('Failed to update company.', 'Error');
-  //     }
-  //   });
-  // }
 
   onUpdateCompany() {
     try {
@@ -534,6 +412,7 @@ export class Companyprofile implements OnInit {
                             return;
                           }
                           this.toastr.success('Access successfully added');
+                          this.getcompanyprofile();
                         } catch (innerErr) {
                           console.error('addadminusers next error:', innerErr);
                           this.toastr.error('Error processing access update');
@@ -556,7 +435,9 @@ export class Companyprofile implements OnInit {
                   const AccountNumber = this.companyForm.get('AccountNumber')?.value;
 
                   if (IFSC && IFSC !== '' && IFSC != null) {
-                    if (!AccountNumber) return this.toastr.error('please provide account number');
+                    if (!AccountNumber) {
+                      this.toastr.warning('Account number missing, bank details skipped');
+                    }
 
                     const bankObj = {
                       IFSC: IFSC,
@@ -569,15 +450,22 @@ export class Companyprofile implements OnInit {
                       companyId: result.data._id
                     };
 
-                    this.CompanyService.addBankDetailOfCompany(bankObj).subscribe({
+                    this.companyprofileservice.addBankDetailOfCompany(bankObj).subscribe({
                       next: (res: any) => {
                         try {
-                          if (!res) return this.toastr.error('Bank Detail Not Added');
+                          if (!res) {
+                            this.toastr.error('Bank Detail Not Added');
+                            return;
+                          }
                           this.toastr.success('Bank Detail Added');
+                          this.getcompanyprofile();
+
+
                         } catch (bankErr) {
                           console.error('Bank next callback error:', bankErr);
                           this.toastr.error('Bank detail processing failed internally');
                         }
+
                       },
                       error: (err: any) => {
                         this.toastr.error('Bank detail Not Added (Internal Server Error)');

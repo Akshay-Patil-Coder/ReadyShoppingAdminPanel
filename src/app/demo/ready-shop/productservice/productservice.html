@@ -1,189 +1,177 @@
 <div class="card border-0 shadow-sm mb-4">
     <div class="card-body d-flex justify-content-end">
-      <button type="button" class="btn btn-primary" (click)="showupadatemodal()">
-        <i class="fas fa-plus me-2"></i>Add New Product Service
-      </button>
+        <button type="button" class="btn btn-primary" (click)="showupadatemodal()">
+            <i class="fas fa-plus me-2"></i>Add New Product Service
+        </button>
     </div>
-  </div>
-  
-  <!-- Add / Edit Modal -->
-  <p-dialog 
-      [(visible)]="displayupadte" 
-      [modal]="true" 
-      [dismissableMask]="true"
-      [breakpoints]="{'960px':'70vw','640px':'90vw','480px':'95vw'}"
-      [style]="{width:'50vw'}"
-      (onHide)="closedialog()">
-  
-      <ng-template pTemplate="header">
-          <span class="dialog-title">
-              {{ isEdit ? 'Edit Product Service' : 'Add New Product Service' }}
-          </span>
-      </ng-template>
-  
-      <form [formGroup]="serviceForm" (ngSubmit)="onSubmit()" class="modal-form">
-  
-          <div class="row g-3">
-  
-              <!-- Head Category -->
-              <div class="col-md-6">
-                  <label class="form-label fw-semibold">Select Head Category</label>
-                  <select class="form-select" formControlName="headCategoryId"
-                          (change)="onHeadCategoryChange($event)">
-                      <option value="">Select Head Category</option>
-                      <option *ngFor="let head of headCategories" [value]="head._id">
-                          {{ head.categoryName }}
-                      </option>
-                  </select>
-              </div>
-  
-              <!-- Sub Category -->
-              <div class="col-md-6">
-                  <label class="form-label fw-semibold">Select Sub Category</label>
-                  <select class="form-select" formControlName="subCategoryId">
-                      <option value="">Select Sub Category</option>
-                      <option *ngFor="let leaf of leafCategories" [value]="leaf._id">
-                          {{ leaf.categoryName }}
-                      </option>
-                  </select>
-              </div>
-  
-              <!-- Service Name -->
-              <div class="col-12">
-                  <label class="form-label fw-semibold">Service Name</label>
-                  <input type="text" class="form-control" formControlName="serviceName" placeholder="Enter Service Name">
-              </div>
-  
-              <!-- Description -->
-              <div class="col-12">
-                  <label class="form-label fw-semibold">Description</label>
-  
-                  <input type="text" class="form-control mb-2" placeholder="Head"
-                         [formControl]="serviceForm.controls['descriptionHead']">
-  
-                  <textarea class="form-control mb-2" rows="3" placeholder="Text"
-                            [formControl]="serviceForm.controls['descriptionText']"></textarea>
-  
-                  <!-- Dynamic Points -->
-                  <div formArrayName="points">
-                    <div *ngFor="let pointCtrl of points.controls; let i = index" 
-                         [formGroupName]="i" 
-                         class="d-flex gap-2 mb-2">
-                  
-                      <input type="text"
-                             class="form-control"
-                             formControlName="point"
-                             placeholder="Point {{ i + 1 }}" />
-                  
-                      <button class="btn btn-danger btn-sm"
-                              type="button"
-                              (click)="removePoint(i)">
-                        X
-                      </button>
+</div>
+
+<!-- Add / Edit Modal -->
+<p-dialog [(visible)]="displayupadte" [modal]="true" [dismissableMask]="true"
+    [breakpoints]="{'960px':'70vw','640px':'90vw','480px':'95vw'}" [style]="{width:'50vw'}" (onHide)="closedialog()">
+
+    <ng-template pTemplate="header">
+        <span class="dialog-title">
+            {{ isEdit ? 'Edit Product Service' : 'Add New Product Service' }}
+        </span>
+    </ng-template>
+
+    <form [formGroup]="serviceForm" (ngSubmit)="onSubmit()" class="modal-form">
+
+        <div class="row g-3">
+
+            <!-- Head Category -->
+            <div class="col-md-6">
+                <label class="form-label fw-semibold">Select Head Category</label>
+                <select class="form-select" formControlName="headCategoryId" (change)="onHeadCategoryChange($event)">
+                    <option value="">Select Head Category</option>
+                    <option *ngFor="let head of headCategories" [value]="head._id">
+                        {{ head.categoryName }}
+                    </option>
+                </select>
+            </div>
+
+            <!-- Sub Category -->
+            <div class="col-md-6">
+                <label class="form-label fw-semibold">Select Sub Category</label>
+                <select class="form-select" formControlName="subCategoryId">
+                    <option value="">Select Sub Category</option>
+                    <option *ngFor="let leaf of leafCategories" [value]="leaf._id">
+                        {{ leaf.categoryName }}
+                    </option>
+                </select>
+            </div>
+
+            <!-- Service Name -->
+            <div class="col-12">
+                <label class="form-label fw-semibold">Service Name</label>
+                <input type="text" class="form-control" formControlName="serviceName" placeholder="Enter Service Name">
+            </div>
+
+            <!-- Description -->
+            <div class="col-12">
+                <label class="form-label fw-semibold">Description</label>
+
+                <input type="text" class="form-control mb-2" placeholder="Head"
+                    [formControl]="serviceForm.controls['descriptionHead']">
+
+                <textarea class="form-control mb-2" rows="3" placeholder="Text"
+                    [formControl]="serviceForm.controls['descriptionText']"></textarea>
+
+                <!-- Dynamic Points -->
+                <div formArrayName="points">
+                    <div *ngFor="let pointCtrl of points.controls; let i = index" [formGroupName]="i"
+                        class="d-flex gap-2 mb-2">
+
+                        <input type="text" class="form-control" formControlName="point"
+                            placeholder="Point {{ i + 1 }}" />
+
+                        <button class="btn btn-danger btn-sm" type="button" (click)="removePoint(i)">
+                            X
+                        </button>
                     </div>
-                  </div>
-                  
-  
-                  <button type="button" class="btn btn-outline-primary btn-sm" (click)="addPoint()">
-                      + Add More Point
-                  </button>
-              </div>
-  
-              <!-- Service Images -->
-              <div class="col-12">
-                  <label class="form-label fw-semibold">Upload Service Images</label>
-                  <input type="file" multiple (change)="onFileSelected($event)" class="form-control">
-  
-                  <div class="image-preview-container mt-2">
-                      <div *ngFor="let img of selectedImages; let i = index" class="preview-box position-relative">
-                          <img [src]="img.preview" class="preview-img">
-                          <button type="button" class="btn btn-danger btn-sm img-remove-btn"
-                          (click)="deleteServiceImage(service, img)">
-                              <i class="fa-solid fa-xmark"></i>
-                          </button>
-                      </div>
-                  </div>
-              </div>
-  
-          </div>
-  
-          <!-- Modal Action Buttons -->
-          <div class="modal-actions">
-              <button class="btn btn-secondary px-4" type="button" (click)="closedialog()">Cancel</button>
-              <button class="btn btn-primary px-4" type="submit">{{ isEdit ? 'Update' : 'Save' }}</button>
-          </div>
-  
-      </form>
-  
-  </p-dialog>
-  
-  <!-- Product Service Table -->
-  <div class="card shadow-sm mt-4">
-      <div class="card-header">
-          <h5 class="m-0">Product Service Table</h5>
-      </div>
-  
-      <div class="card-body table-responsive">
-          <table class="table align-middle">
-              <thead>
-                  <tr>
-                      <th>SR.NO</th>
-                      <th>Service Name</th>
-                      <th>Images</th>
-                      <th class="text-end">Action</th>
-                  </tr>
-              </thead>
-  
-              <tbody>
-                  <tr *ngFor="let service of services; let i = index">
-                      <td>{{ i + 1 }}</td>
-                      <td>{{ service.ServiceName || service.name }}</td>
-  
-                      <td>
-                          <i class="fa-solid fa-eye text-primary cursor-pointer"
-                             (click)="openImageModal(service)"></i>
-                      </td>
-  
-                      <td class="text-end">
-                          <div ngbDropdown class="d-inline-block">
-                              <button class="btn btn-light btn-sm p-1" ngbDropdownToggle>
-                                  <i class="fa-solid fa-ellipsis-vertical"></i>
-                              </button>
-                              <div ngbDropdownMenu class="dropdown-menu-end">
-                                  <button class="dropdown-item" (click)="editService(service)">
-                                      <i class="fa-solid fa-edit me-2"></i>Edit
-                                  </button>
-                                  <!-- <button class="dropdown-item" (click)="deleteService(service)">
+                </div>
+
+
+                <button type="button" class="btn btn-outline-primary btn-sm" (click)="addPoint()">
+                    + Add More Point
+                </button>
+            </div>
+
+            <!-- Service Images -->
+            <div class="col-12">
+                <label class="form-label fw-semibold">Upload Service Images</label>
+                <input type="file" multiple (change)="onFileSelected($event)" class="form-control">
+
+                <div class="image-preview-container mt-2">
+                    <div *ngFor="let img of selectedImages; let i = index" class="preview-box position-relative">
+                        <img [src]="img.preview" class="preview-img">
+                        <button type="button" class="btn btn-danger btn-sm img-remove-btn"
+                            (click)="deleteServiceImage(service, img)">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Modal Action Buttons -->
+        <div class="modal-actions">
+            <button class="btn btn-secondary px-4" type="button" (click)="closedialog()">Cancel</button>
+            <button class="btn btn-primary px-4" type="submit">{{ isEdit ? 'Update' : 'Save' }}</button>
+        </div>
+
+    </form>
+
+</p-dialog>
+
+<!-- Product Service Table -->
+<div class="card shadow-sm mt-4">
+    <div class="card-header">
+        <h5 class="m-0">Product Service Table</h5>
+    </div>
+
+    <div class="card-body table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>SR.NO</th>
+                    <th>Service Name</th>
+                    <th>Images</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <tr *ngFor="let service of services; let i = index">
+                    <td>{{ i + 1 }}</td>
+                    <td>{{ service.ServiceName || service.name }}</td>
+
+                    <td>
+                        <i class="fa-solid fa-eye text-primary cursor-pointer" (click)="openImageModal(service)"></i>
+                    </td>
+
+                    <td class="text-end">
+                        <div ngbDropdown class="d-inline-block">
+                            <button class="btn btn-light btn-sm p-1" ngbDropdownToggle>
+                                <i class="fa-solid fa-ellipsis-vertical"></i>
+                            </button>
+                            <div ngbDropdownMenu class="dropdown-menu-end">
+                                <button class="dropdown-item" (click)="editService(service)">
+                                    <i class="fa-solid fa-edit me-2"></i>Edit
+                                </button>
+                                <!-- <button class="dropdown-item" (click)="deleteService(service)">
                                       <i class="fa-solid fa-trash me-2"></i>Delete
                                   </button> -->
-                              </div>
-                          </div>
-                      </td>
-                  </tr>
-  
-                  <tr *ngIf="services.length === 0">
-                      <td colspan="4" class="text-center py-3">No product services found.</td>
-                  </tr>
-              </tbody>
-          </table>
-      </div>
-  </div>
-  
-  <!-- Image Preview Modal -->
-  <ng-template #imageModal let-modal>
-      <div class="modal-header">
-          <h5 class="modal-title">Service Images</h5>
-          <button class="btn-close" (click)="modal.dismiss()"></button>
-      </div>
-  
-      <div class="modal-body text-center">
-          <img [src]="currentImages[currentImageIndex]" (error)="onImageError($event)" class="img-fluid rounded mb-3 preview-large">
-  
-          <div class="d-flex justify-content-between">
-              <button class="btn btn-outline-primary btn-sm" (click)="prevImage()">Previous</button>
-              <button class="btn btn-outline-danger btn-sm" (click)="deleteCurrentImage()">Delete</button>
-              <button class="btn btn-outline-primary btn-sm" (click)="nextImage()">Next</button>
-          </div>
-      </div>
-  </ng-template>
-  
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+
+                <tr *ngIf="services.length === 0">
+                    <td colspan="4" class="text-center py-3">No product services found.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Image Preview Modal -->
+<ng-template #imageModal let-modal>
+    <div class="modal-header">
+        <h5 class="modal-title">Service Images</h5>
+        <button class="btn-close" (click)="modal.dismiss()"></button>
+    </div>
+
+    <div class="modal-body text-center">
+        <img [src]="currentImages[currentImageIndex]" (error)="onImageError($event)"
+            class="img-fluid rounded mb-3 preview-large">
+
+        <div class="d-flex justify-content-between">
+            <button class="btn btn-outline-primary btn-sm" (click)="prevImage()">Previous</button>
+            <button class="btn btn-outline-danger btn-sm" (click)="deleteCurrentImage()">Delete</button>
+            <button class="btn btn-outline-primary btn-sm" (click)="nextImage()">Next</button>
+        </div>
+    </div>
+</ng-template>

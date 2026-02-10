@@ -39,14 +39,14 @@ export class Companymanagement implements OnInit {
   rows: number = 10;
   isEditing = false;
   currentEditingCompanyId: any = '';
-  existingLogoUrl: string | null = null;       
+  existingLogoUrl: string | null = null;
   selectedFilePreview: string | null = null;
   functionallityDetailList: any[] = [];
   companies: any[] = [];
   locationEnabled: boolean = false;
   AllReadyHaveAccessFunctionallity: any = [];
   AllReadyFunctionallityName: any = [];
-
+  showPassword: boolean = false;
 
   selectedCompany: any = null;
   displayInfo: boolean = false;
@@ -86,6 +86,11 @@ export class Companymanagement implements OnInit {
     this.loadCompanies();
   }
 
+
+
+  togglePassword() {
+    this.showPassword = !this.showPassword;
+  }
 
   onPageChange(event: PaginatorState) {
     console.log("event pagination..", event)
@@ -201,7 +206,7 @@ export class Companymanagement implements OnInit {
     }
   }
   useCurrentLocation() {
-   
+
     if (this.locationEnabled) {
       this.companyForm.patchValue({
         Latitude: '',
@@ -214,10 +219,10 @@ export class Companymanagement implements OnInit {
         ManualAddress: ''
       });
       this.locationEnabled = false;
-      return; 
+      return;
     }
 
-  
+
     if (!navigator.geolocation) return alert('Geolocation not supported');
 
     navigator.geolocation.getCurrentPosition(
@@ -243,7 +248,7 @@ export class Companymanagement implements OnInit {
               ManualAddress: res.data.formattedAddress
             });
           }
-          this.locationEnabled = true; 
+          this.locationEnabled = true;
         });
       },
       (err) => console.error(err)
@@ -333,7 +338,7 @@ export class Companymanagement implements OnInit {
     try {
       if (this.companyForm.invalid) {
         this.companyForm.markAllAsTouched();
-        this.toastr.error('Please fill all required fields and upload an image.');
+        this.toastr.warning('Please fill all required fields and upload an image.');
 
         return;
       }

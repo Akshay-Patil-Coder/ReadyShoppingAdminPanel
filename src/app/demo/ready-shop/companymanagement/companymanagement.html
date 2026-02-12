@@ -356,7 +356,7 @@
 
             </div>
 
-            <div class="note-msg mt-2">Please select at least one Access.</div>
+            <div class="note-msg mt-2" *ngIf="AllReadyHaveAccessFunctionallity.length === 0">Please select at least one Access.</div>
           </div>
 
           <!-- Bank Details header -->

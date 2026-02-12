@@ -29,9 +29,13 @@ export class Company {
     return this.http.get(`${this.baseUrl}/companies/getcompanies?id=${this.globalservice.companyId}`, this.globalservice.gettoken());
   }
 
-  deletecompanies(_id: any) {
-    return this.http.delete(`${this.baseUrl}/companies/deletecompanies/${_id}`, this.globalservice.gettoken())
+
+
+  deletecompanies(id: string) {
+    return this.http.delete(`${this.baseUrl}/companies/DeleteCompany?companyId=${id}`, this.globalservice.gettoken());
   }
+
+
 
   updateCompany(data: FormData) {
     return this.http.put(`${this.baseUrl}/companies/updatecompanies`, data, this.globalservice.gettoken());

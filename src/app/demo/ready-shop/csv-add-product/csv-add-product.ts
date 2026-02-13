@@ -38,7 +38,7 @@ export class CSVAddProduct {
   isSubmitting: any;
   isSubmittingProduct: any;
   csvFileName: string = '';
-  imagePreviews: string[] = [];
+  imagePreviews: { name: string, url: string }[] = [];
   videoNames: string[] = [];
   previewProductForms: FormGroup[] = [];
   showExtraCard = false;
@@ -55,6 +55,7 @@ export class CSVAddProduct {
   extraVariantImagePreviews: { [key: string]: string[] } = {};
   extraCommonVideos: { [productIndex: number]: File[] } = {};
   extraCommonVideoNames: { [productIndex: number]: string[] } = {};
+  videoPreviewMap: { [name: string]: string } = {};
 
 
   constructor(private categoryService: Categoryservice, private toastr: ToastrService, private fb: FormBuilder,
@@ -237,20 +238,54 @@ export class CSVAddProduct {
 
       const reader = new FileReader();
       reader.onload = () => {
-        this.imagePreviews.push(reader.result as string);
+        this.imagePreviews.push({
+          name: file.name,
+          url: reader.result as string
+        });
       };
       reader.readAsDataURL(file);
     });
   }
-
+  removeUploadedCommonImage(fi: any, img: any) {
+    this.previewProducts[fi].CommonImages = this.previewProducts[fi]?.CommonImages.filter((EachImage: any) => EachImage != img)
+  }
   onVideoUpload(event: any) {
     const files = Array.from(event.target.files) as File[];
 
     files.forEach(file => {
+  
       this.videos.push(file);
       this.videoNames.push(file.name);
+  
+      // 🔥 create playable preview URL
+      const url = URL.createObjectURL(file);
+  
+      this.videoPreviewMap[file.name] = url;
+  
     });
   }
+
+  getVideoUrl(name: string): string {
+    // local uploaded video
+    const localVideo = this.videoPreviewMap[name];
+    if (localVideo) {
+      return localVideo;
+    }
+    // server video
+    return `${this.baseUrl}/uploads/products/${name}`;
+  }
+
+  removeUploadedCommonVideo(pIndex: number, vIndex: number) {
+    const name = this.previewProducts[pIndex].CommonVideos[vIndex];
+    // remove preview URL from memory
+    if (this.videoPreviewMap[name]) {
+      URL.revokeObjectURL(this.videoPreviewMap[name]);
+      delete this.videoPreviewMap[name];
+    }
+    this.previewProducts[pIndex].CommonVideos.splice(vIndex, 1);
+  }
+  
+  
 
   removeImage(index: number) {
     this.images.splice(index, 1);
@@ -324,6 +359,12 @@ export class CSVAddProduct {
       };
       reader.readAsDataURL(file);
     });
+  }
+  removeVariantCsvImage(pIndex:number,vIndex:number,imgName:string){
+    const arr = this.previewProducts[pIndex].VariantProductDatas[vIndex].VariantProductImage;
+    this.previewProducts[pIndex].VariantProductDatas[vIndex].VariantProductImage =
+    arr.filter((x:any)=>x!==imgName);
+  
   }
 
   removeExtraCommonImage(pIndex: number, imgIndex: number) {
@@ -693,9 +734,14 @@ export class CSVAddProduct {
   }
 
 
-  getFileUrl(name: string) {
+  getFileUrl(name: string): string {
+    const localImage = this.imagePreviews.find(img => img.name === name);
+    if (localImage) {
+      return localImage.url;   
+    }
     return `${this.baseUrl}/uploads/products/${name}`;
   }
+
 
   onImageError(event: any) {
     const img = event.target;
@@ -765,19 +811,25 @@ export class CSVAddProduct {
     return this.videos.some(f => f.name === name);
   }
 
+  getMatchedVariantImages(productIndex: number, variantIndex: number): string[] {
+    const csvImages = this.getVariantImagesFromPreview(productIndex, variantIndex);
+    if (!this.images || this.images.length === 0) return [];
+    const uploadedNames = this.images.map(f => f.name.toLowerCase());
+    return csvImages.filter((img: string) =>
+      uploadedNames.includes(img.toLowerCase())
+    );
+  }
+  
+
   getVariantImagesFromPreview(productIndex: number, variantIndex: number): string[] {
     const v = this.previewProducts?.[productIndex]?.VariantProductDatas?.[variantIndex];
-
     if (!v) return [];
-
     if (Array.isArray(v.VariantProductImage)) {
       return v.VariantProductImage;
     }
-
     if (typeof v.VariantProductImage === 'string') {
       return v.VariantProductImage.split(',').map((x: string) => x.trim());
     }
-
     return [];
   }
 

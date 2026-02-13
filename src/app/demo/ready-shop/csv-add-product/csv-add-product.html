@@ -129,11 +129,6 @@
         </div>
     </div>
 
-
-
-
-
-
     <!-- ================= CSV PREVIEW ================= -->
     <div *ngIf="previewProductForms.length" class="mt-4">
         <h5 class="fw-semibold mb-3">Preview Products</h5>
@@ -216,7 +211,7 @@
                     <ng-container *ngFor="let img of previewProducts[fi]?.CommonImages">
                         <img *ngIf="isImageMatched(img)" [src]="getFileUrl(img)" width="100" height="100"
                             class="border rounded" (error)="onImageError($event)" />
-                            <button type="button" class="btn btn-danger btn-sm position-absolute top-0 end-0"
+                        <button type="button" class="btn btn-danger btn-sm position-absolute top-0 end-0"
                             (click)="removeExtraCommonImage(fi, ei)">
                             ×
                         </button>
@@ -236,22 +231,57 @@
 
                 </div>
 
+                <div class="mt-2">
+                    <label class="btn btn-outline-warning btn-sm">
+                        + Add Video
+                        <input type="file" hidden multiple accept="video/*"
+                            (change)="onExtraCommonVideoUpload($event, fi)">
+                    </label>
+                </div>
 
-                <div *ngFor="let vid of previewProducts[fi]?.CommonVideos; let vi = index">
 
-                    <ng-container *ngIf="isVideoMatched(vid)">
+                <!-- CSV matched videos -->
+                <div class="d-flex flex-wrap gap-3 mt-2">
 
-                        <video width="160" height="120" controls *ngIf="!videoError[vi]">
-                            <source [src]="getFileUrl(vid)" type="video/mp4">
+                    <div class="position-relative"
+                         *ngFor="let vid of previewProducts[fi]?.CommonVideos; let vi=index">
+                  
+                      <video width="160" height="120" controls
+                             *ngIf="isVideoMatched(vid)">
+                  
+                        <source [src]="getVideoUrl(vid)" type="video/mp4">
+                  
+                      </video>
+                  
+                      <button type="button"
+                          class="btn btn-danger btn-sm position-absolute top-0 end-0"
+                          (click)="removeExtraCommonVideo(fi, vi)">
+                          ×
+                      </button>
+                  
+                    </div>
+                  
+                  </div>
+                  
+
+                <!-- extra uploaded videos -->
+                <div class="d-flex flex-wrap gap-3 mt-2" *ngIf="extraCommonVideos[fi]?.length">
+
+                    <div class="position-relative" *ngFor="let v of extraCommonVideos[fi]; let vi=index">
+
+                        <video width="160" height="120" controls>
+                            <source [src]="getLocalVideoUrl(v)">
                         </video>
 
-                        <div *ngIf="videoError[vi]">
-                            {{ vid }}
-                        </div>
+                        <button type="button" class="btn btn-danger btn-sm position-absolute top-0 end-0"
+                            (click)="removeExtraCommonVideo(fi, vi)">
+                            ×
+                        </button>
 
-                    </ng-container>
+                    </div>
 
                 </div>
+
 
                 <!-- VARIANTS -->
                 <div formArrayName="VariantProductDatas">

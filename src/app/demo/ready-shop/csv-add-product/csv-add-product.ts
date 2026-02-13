@@ -53,17 +53,20 @@ export class CSVAddProduct {
 
   extraVariantImages: { [key: string]: File[] } = {};
   extraVariantImagePreviews: { [key: string]: string[] } = {};
+  extraCommonVideos: { [productIndex: number]: File[] } = {};
+  extraCommonVideoNames: { [productIndex: number]: string[] } = {};
+
 
   constructor(private categoryService: Categoryservice, private toastr: ToastrService, private fb: FormBuilder,
     private bannerService: Bannerservice, private CsvService: CsvService, private cdr: ChangeDetectorRef,
-    private VarintsService: Variantservice, private addproductservice: Addproductservice , private router: Router) {
+    private VarintsService: Variantservice, private addproductservice: Addproductservice, private router: Router) {
 
   }
   ngOnInit(): void {
     this.loadMainCategories();
     this.companyId = localStorage.getItem('companyId');
   }
-  
+
   loadMainCategories() {
     this.categoryService.getCategoryWithLeafNodes(this.companyId).subscribe({
       next: (res: any) => {
@@ -190,7 +193,7 @@ export class CSVAddProduct {
       }
     });
   }
- 
+
 
   downloadCsvTemplate() {
     this.CsvService.downloadVariantProductCsv()
@@ -258,6 +261,31 @@ export class CSVAddProduct {
     this.videos.splice(index, 1);
     this.videoNames.splice(index, 1);
   }
+
+  onExtraCommonVideoUpload(event: any, pIndex: number) {
+    const files = Array.from(event.target.files) as File[];
+
+    if (!this.extraCommonVideos[pIndex]) {
+      this.extraCommonVideos[pIndex] = [];
+      this.extraCommonVideoNames[pIndex] = [];
+    }
+
+    files.forEach(file => {
+      this.extraCommonVideos[pIndex].push(file);
+      this.extraCommonVideoNames[pIndex].push(file.name);
+    });
+  }
+  getLocalVideoUrl(file: File): string {
+    return URL.createObjectURL(file);
+  }
+  
+
+  removeExtraCommonVideo(pIndex: number, vIndex: number) {
+    this.extraCommonVideos[pIndex].splice(vIndex, 1);
+    this.extraCommonVideoNames[pIndex].splice(vIndex, 1);
+  }
+  
+
 
   onExtraCommonImageUpload(event: any, pIndex: number) {
     const files = Array.from(event.target.files) as File[];
@@ -465,40 +493,6 @@ export class CSVAddProduct {
     fg.get('variantValue')?.setValue(valueFromApi);
     fg.get('variantValue')?.enable();
   }
-
-  rowsPerVariant: Array<Array<{ variantId: string; value: any; ext: string; valuesList?: any[]; }>> = [];
-
-  onVariantSelect(event: any, variantIndex: number, rowIndex: number) {
-    const selectedVariantId = event.target.value;
-    if (!selectedVariantId) return;
-
-    const selectedVariant = this.variants.find(
-      (v: any) => v._id === selectedVariantId
-    );
-    if (!selectedVariant) return;
-
-    const row = this.rowsPerVariant[variantIndex][rowIndex];
-
-    row.variantId = selectedVariant._id;
-    row.ext = selectedVariant.Extension || '';
-    row.valuesList = selectedVariant.VariantValues || [];
-    row.value = ''; // reset value when variant changes
-  }
-
-  getInputType(row: any): string {
-    const variant = this.variants.find(v => v._id === row.variantId);
-    if (!variant) return 'text';
-
-    switch (variant.VariantType) {
-      case 'Number':
-        return 'number';
-      case 'Date':
-        return 'date';
-      default:
-        return 'text';
-    }
-  }
-
 
   getCommonPoints(form: FormGroup): FormArray {
     return form.get('CommonDescription.Points') as FormArray;
@@ -801,7 +795,7 @@ export class CSVAddProduct {
         : csvCommonImgs.split(',').map((x: string) => x.trim());
 
       const matchedCommonImages = this.images
-        .filter(f =>csvCommonImgList.map((x: any) => x.toLowerCase()).includes(f.name.toLowerCase()))
+        .filter(f => csvCommonImgList.map((x: any) => x.toLowerCase()).includes(f.name.toLowerCase()))
         .map(f => f.name);
 
       const csvCommonVideos =
@@ -821,7 +815,10 @@ export class CSVAddProduct {
           ...matchedCommonImages,
           ...(this.extraCommonImages[pIndex]?.map(f => f.name) || [])
         ],
-        CommonVideos: matchedCommonVideos,
+        CommonVideos: [
+          ...matchedCommonVideos,
+          ...(this.extraCommonVideos[pIndex]?.map(f => f.name) || [])
+        ],
 
         VariantProductDatas: raw.VariantProductDatas.map((v: any, vIndex: number) => {
           const csvVariantImgs = this.getVariantImagesFromPreview(pIndex, vIndex);
@@ -889,7 +886,7 @@ export class CSVAddProduct {
 
     // send ProductsData as JSON string
     formData.append("ProductsData", JSON.stringify(ProductsData));
-   
+
     this.images.forEach(file => {
       formData.append("ProductImages", file);
     });
@@ -908,6 +905,9 @@ export class CSVAddProduct {
     this.videos.forEach(file => {
       formData.append("ProductVideos", file);
     });
+    Object.values(this.extraCommonVideos).forEach(arr => {
+      arr.forEach(file => formData.append("ProductVideos", file));
+    });
     console.log("payload   submitFinalProducts .....", payload)
     this.isSubmittingProduct = true;
 
@@ -925,7 +925,7 @@ export class CSVAddProduct {
                 failedVariants: res.failedVariants || []
               }
             });
-      
+
             return;
           }
           this.toastr.error(res.message || 'Upload failed');

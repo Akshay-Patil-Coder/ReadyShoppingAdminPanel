@@ -204,7 +204,7 @@ export class CSVAddProduct {
 
           const a = document.createElement('a');
           a.href = url;
-          a.download = 'products_template.csv';
+          a.download = 'products_template.xlsx';
           a.click();
 
           window.URL.revokeObjectURL(url);
@@ -220,13 +220,16 @@ export class CSVAddProduct {
     const file = event.target.files[0];
     if (!file) return;
 
-    if (!file.name.endsWith('.csv')) {
-      this.toastr.error('Only CSV file allowed');
+    if (file.name.endsWith('.csv') || file.name.endsWith('.xlsx') || file.name.endsWith('.xls')) {
+      this.csvFile = file;
+      this.csvFileName = file.name;
+
+    }
+    else {
+      this.toastr.error('Only CSV or excel file allowed');
       return;
     }
 
-    this.csvFile = file;
-    this.csvFileName = file.name;
   }
 
 

@@ -38,7 +38,7 @@ export class CSVAddProduct {
   isSubmitting: any;
   isSubmittingProduct: any;
   csvFileName: string = '';
-  imagePreviews: string[] = [];
+  imagePreviews: { name: string, url: string }[] = [];
   videoNames: string[] = [];
   previewProductForms: FormGroup[] = [];
   showExtraCard = false;
@@ -56,14 +56,14 @@ export class CSVAddProduct {
 
   constructor(private categoryService: Categoryservice, private toastr: ToastrService, private fb: FormBuilder,
     private bannerService: Bannerservice, private CsvService: CsvService, private cdr: ChangeDetectorRef,
-    private VarintsService: Variantservice, private addproductservice: Addproductservice , private router: Router) {
+    private VarintsService: Variantservice, private addproductservice: Addproductservice, private router: Router) {
 
   }
   ngOnInit(): void {
     this.loadMainCategories();
     this.companyId = localStorage.getItem('companyId');
   }
-  
+
   loadMainCategories() {
     this.categoryService.getCategoryWithLeafNodes(this.companyId).subscribe({
       next: (res: any) => {
@@ -190,7 +190,7 @@ export class CSVAddProduct {
       }
     });
   }
- 
+
 
   downloadCsvTemplate() {
     this.CsvService.downloadVariantProductCsv()
@@ -234,12 +234,17 @@ export class CSVAddProduct {
 
       const reader = new FileReader();
       reader.onload = () => {
-        this.imagePreviews.push(reader.result as string);
+        this.imagePreviews.push({
+          name: file.name,
+          url: reader.result as string
+        });
       };
       reader.readAsDataURL(file);
     });
   }
-
+  removeUploadedCommonImage(fi: any, img: any) {
+    this.previewProducts[fi].CommonImages = this.previewProducts[fi]?.CommonImages.filter((EachImage: any) => EachImage != img)
+  }
   onVideoUpload(event: any) {
     const files = Array.from(event.target.files) as File[];
 
@@ -699,9 +704,19 @@ export class CSVAddProduct {
   }
 
 
-  getFileUrl(name: string) {
+  getFileUrl(name: string): string {
+
+    // Check if image exists in newly uploaded files
+    const localImage = this.imagePreviews.find(img => img.name === name);
+
+    if (localImage) {
+      return localImage.url;   // Return local preview
+    }
+
+    // Otherwise return server image
     return `${this.baseUrl}/uploads/products/${name}`;
   }
+
 
   onImageError(event: any) {
     const img = event.target;
@@ -801,7 +816,7 @@ export class CSVAddProduct {
         : csvCommonImgs.split(',').map((x: string) => x.trim());
 
       const matchedCommonImages = this.images
-        .filter(f =>csvCommonImgList.map((x: any) => x.toLowerCase()).includes(f.name.toLowerCase()))
+        .filter(f => csvCommonImgList.map((x: any) => x.toLowerCase()).includes(f.name.toLowerCase()))
         .map(f => f.name);
 
       const csvCommonVideos =
@@ -889,7 +904,7 @@ export class CSVAddProduct {
 
     // send ProductsData as JSON string
     formData.append("ProductsData", JSON.stringify(ProductsData));
-   
+
     this.images.forEach(file => {
       formData.append("ProductImages", file);
     });
@@ -925,7 +940,7 @@ export class CSVAddProduct {
                 failedVariants: res.failedVariants || []
               }
             });
-      
+
             return;
           }
           this.toastr.error(res.message || 'Upload failed');

@@ -39,6 +39,7 @@ export class EditProduct {
   selectedBrandId: any;
   productId: any;
   variantIds: string[] = [];
+  isLoading = false;
 
 
   constructor(private fb: FormBuilder, private route: ActivatedRoute, private productApi: Productservice,
@@ -751,6 +752,26 @@ export class EditProduct {
       const variantImagePreviews = (v.VariantProductImage || []).map(
         (img: string) => this.getFileUrl(img)
       );
+
+      let specArray: FormArray;
+
+      if (v.Specification && Array.isArray(v.Specification) && v.Specification.length > 0) {
+        specArray = this.fb.array(
+          v.Specification.map((s: any) =>
+            this.fb.group({
+              key: [s.SpecificationKey || '', Validators.required],
+              value: [s.SpecificationValue || '', Validators.required]
+            })
+          )
+        );
+      } else {
+        specArray = this.fb.array([
+          this.fb.group({
+            key: ['', Validators.required],
+            value: ['', Validators.required]
+          })
+        ]);
+      }
       this.rowsPerVariant.push([]);
       (v.VariantFields || []).forEach((vf: any) => {
         const selectedVariant = this.variants.find(
@@ -781,14 +802,15 @@ export class EditProduct {
             this.fb.group({ point: p })
           )
         ),
-        specifications: this.fb.array(
-          (v.Specification || []).map((s: any) =>
-            this.fb.group({
-              key: s.SpecificationKey,
-              value: s.SpecificationValue
-            })
-          )
-        )
+        // specifications: this.fb.array(
+        //   (v.Specification || []).map((s: any) =>
+        //     this.fb.group({
+        //       key: s.SpecificationKey,
+        //       value: s.SpecificationValue
+        //     })
+        //   )
+        // )
+        specifications: specArray
       });
 
       this.applyInventoryLogic(
@@ -829,7 +851,7 @@ export class EditProduct {
       const variantRows = this.rowsPerVariant[index] || [];
       const formData = new FormData();
       formData.append('ProductId', this.productId);
-      formData.append('Operation', 'add'); // backend uses add for both
+      formData.append('Operation', 'add'); 
       if (vg.value.VariantProductId) {
         formData.append('VariantProductId', vg.value.VariantProductId);
       }
@@ -924,6 +946,7 @@ export class EditProduct {
     this.addproductservice.updateProductDetail(payload).subscribe({
       next: (res: any) => {
         console.log("res for main update product.....", res)
+        this.isLoading = true;
         if (res.success) {
           this.toastr.success(res.message);
           this.updateVariantProducts();

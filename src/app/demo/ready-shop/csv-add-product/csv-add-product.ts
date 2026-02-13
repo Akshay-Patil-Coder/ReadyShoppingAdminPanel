@@ -918,8 +918,6 @@ export class CSVAddProduct {
           this.isSubmittingProduct = false;
           if (res.success) {
             this.toastr.success('Upload process completed');
-
-            // ✅ ALWAYS navigate if success true
             this.router.navigate(['ready-shop/csv-product-list'], {
               state: {
                 addedProducts: res.addedProducts || [],

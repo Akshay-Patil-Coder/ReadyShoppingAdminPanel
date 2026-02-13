@@ -568,22 +568,16 @@ export class AddProduct implements OnInit {
 
   
   submit() {
-
     console.log('FORM STATUS:', this.productForm.status);
     console.log('FORM ERRORS:', this.productForm.errors);
     console.log('FORM VALUE:', this.productForm.value);
      if (this.productForm.invalid) {
-
-    // mark everything red
     this.productForm.markAllAsTouched();
-
-    // show toaster
     this.toastr.error(
       'Please fill all required fields before saving the product',
       'Validation Error'
     );
-
-    return; // ⛔ STOP API CALL
+    return; 
   }
 
     this.isLoading = true;

@@ -150,13 +150,17 @@ export class CSVAddProduct {
       },
     });
     this.loadVariants();
+    this.loadServices();
   }
 
   loadServices() {
-    const headId = this.productForm.get('HeadCategoryId')?.value;
-    const subId = this.productForm.get('SubCategoryId')?.value;
-    if (!headId || !subId) {
-      console.warn('Skipping service load due to missing category');
+    const companyId = this.companyId;
+    const headId = this.headCategoryId;
+    const subId = this.subCategoryId;
+    if (!companyId || !headId || !subId) {
+      console.warn('Skipping Services due to missing params', {
+        companyId, headId, subId
+      });
       return;
     }
     this.addproductservice.getProductServiceLists(headId, subId).subscribe({
@@ -256,15 +260,15 @@ export class CSVAddProduct {
     const files = Array.from(event.target.files) as File[];
 
     files.forEach(file => {
-  
+
       this.videos.push(file);
       this.videoNames.push(file.name);
-  
+
       // 🔥 create playable preview URL
       const url = URL.createObjectURL(file);
-  
+
       this.videoPreviewMap[file.name] = url;
-  
+
     });
   }
 
@@ -287,8 +291,8 @@ export class CSVAddProduct {
     }
     this.previewProducts[pIndex].CommonVideos.splice(vIndex, 1);
   }
-  
-  
+
+
 
   removeImage(index: number) {
     this.images.splice(index, 1);
@@ -316,13 +320,13 @@ export class CSVAddProduct {
   getLocalVideoUrl(file: File): string {
     return URL.createObjectURL(file);
   }
-  
+
 
   removeExtraCommonVideo(pIndex: number, vIndex: number) {
     this.extraCommonVideos[pIndex].splice(vIndex, 1);
     this.extraCommonVideoNames[pIndex].splice(vIndex, 1);
   }
-  
+
 
 
   onExtraCommonImageUpload(event: any, pIndex: number) {
@@ -363,11 +367,11 @@ export class CSVAddProduct {
       reader.readAsDataURL(file);
     });
   }
-  removeVariantCsvImage(pIndex:number,vIndex:number,imgName:string){
+  removeVariantCsvImage(pIndex: number, vIndex: number, imgName: string) {
     const arr = this.previewProducts[pIndex].VariantProductDatas[vIndex].VariantProductImage;
     this.previewProducts[pIndex].VariantProductDatas[vIndex].VariantProductImage =
-    arr.filter((x:any)=>x!==imgName);
-  
+      arr.filter((x: any) => x !== imgName);
+
   }
 
   removeExtraCommonImage(pIndex: number, imgIndex: number) {
@@ -380,6 +384,93 @@ export class CSVAddProduct {
     this.extraVariantImages[key].splice(imgIndex, 1);
     this.extraVariantImagePreviews[key].splice(imgIndex, 1);
   }
+
+  createEmptyProductForm(): FormGroup {
+
+    return this.fb.group({
+      ProductName: ['', Validators.required],
+
+      CommonDescription: this.fb.group({
+        Head: [''],
+        TextDescription: [''],
+        Points: this.fb.array([])
+      }),
+
+      extraCards: this.fb.array([]),
+      VariantProductDatas: this.fb.array([
+        this.createVariantForm()
+      ])
+    });
+
+  }
+  addNewProduct() {
+    const newForm = this.createEmptyProductForm();
+    this.previewProductForms.push(newForm);
+    this.previewProducts.push({
+      CommonImages: [],
+      CommonVideos: [],
+      VariantProductDatas: []
+    });
+    this.rowsPerVariant.push([[]]);
+  }
+
+  removeProduct(index: number) {
+
+    // at least 1 product should remain
+    if (this.previewProductForms.length === 1) {
+      this.toastr.warning("At least one product is required");
+      return;
+    }
+    this.previewProductForms.splice(index, 1);
+    this.previewProducts.splice(index, 1);
+    delete this.extraCommonImages[index];
+    delete this.extraCommonImagePreviews[index];
+    delete this.extraCommonVideos[index];
+    delete this.extraCommonVideoNames[index];
+    Object.keys(this.extraVariantImages).forEach(key => {
+      if (key.startsWith(index + '_')) {
+        delete this.extraVariantImages[key];
+        delete this.extraVariantImagePreviews[key];
+      }
+    });
+    this.rowsPerVariant.splice(index, 1);
+    this.reorderVariantImageIndexes();
+    this.toastr.info("Product removed");
+  }
+  reorderVariantImageIndexes() {
+    const newImages: any = {};
+    const newPreviews: any = {};
+    Object.keys(this.extraVariantImages).forEach(key => {
+      const [pIndex, vIndex] = key.split('_').map(Number);
+      const newPIndex = this.previewProductForms.length <= pIndex ? pIndex - 1 : pIndex;
+      const newKey = `${newPIndex}_${vIndex}`;
+      newImages[newKey] = this.extraVariantImages[key];
+      newPreviews[newKey] = this.extraVariantImagePreviews[key];
+    });
+  
+    this.extraVariantImages = newImages;
+    this.extraVariantImagePreviews = newPreviews;
+  }
+  
+  
+
+  rowsPerVariant: { variantId: string; value: any; ext: string; valuesList: any[]; }[][][] = [];
+
+  addVariant(form: FormGroup) {
+    const variants = form.get('VariantProductDatas') as FormArray;
+    variants.push(this.createVariantForm());
+  }
+
+  removeVariant(form: FormGroup, index: number) {
+    const variants = form.get('VariantProductDatas') as FormArray;
+    if (!variants) return;
+    if (variants.length === 1) {
+      alert('At least one variant is required');
+      return;
+    }
+    variants.removeAt(index);
+  }
+
 
   createVariantForm(): FormGroup {
     const form = this.fb.group({
@@ -400,7 +491,7 @@ export class CSVAddProduct {
           value: ['', Validators.required]
         })
       ]),
-      variantFields: this.fb.array([])
+      variantFields: this.fb.array([]),
     });
 
     form.get('inventoryBase')?.valueChanges.subscribe(v =>
@@ -408,6 +499,49 @@ export class CSVAddProduct {
     );
 
     return form;
+  }
+
+  getExtraCards(form: FormGroup): FormArray {
+    return form.get('extraCards') as FormArray;
+  }
+
+  AddProductService(form: FormGroup) {
+    const extraCards = this.getExtraCards(form);
+
+    if (extraCards.length > 0) {
+      const lastCard = extraCards.at(extraCards.length - 1);
+
+      if (lastCard.invalid) {
+        this.toastr.warning("Please fill all fields before adding another service");
+        lastCard.markAllAsTouched();
+        return;
+      }
+    }
+
+    extraCards.push(this.createExtraCard());
+  }
+
+  RemoveProductService(form: FormGroup, index: number) {
+    this.getExtraCards(form).removeAt(index);
+    this.toastr.info('Product Service removed');
+  }
+
+  createExtraCard(): FormGroup {
+    return this.fb.group({
+      isPaid: [true, Validators.required],
+      ProductServiceId: ['',],
+      selectedService: [''],
+      amount: ['', Validators.required],
+      expiry: this.fb.group({
+        hour: ['',],
+        minute: ['',],
+        second: [''],
+        day: [''],
+        week: [''],
+        month: [''],
+        year: ['']
+      })
+    });
   }
 
   buildVariantFromCsv(v: any): FormGroup {
@@ -740,7 +874,7 @@ export class CSVAddProduct {
   getFileUrl(name: string): string {
     const localImage = this.imagePreviews.find(img => img.name === name);
     if (localImage) {
-      return localImage.url;   
+      return localImage.url;
     }
     return `${this.baseUrl}/uploads/products/${name}`;
   }
@@ -822,7 +956,7 @@ export class CSVAddProduct {
       uploadedNames.includes(img.toLowerCase())
     );
   }
-  
+
 
   getVariantImagesFromPreview(productIndex: number, variantIndex: number): string[] {
     const v = this.previewProducts?.[productIndex]?.VariantProductDatas?.[variantIndex];
@@ -841,6 +975,23 @@ export class CSVAddProduct {
     const videoNames = this.videos.map(f => f.name);
     const ProductsData = this.previewProductForms.map((form, pIndex) => {
       const raw = form.getRawValue();
+      const ProductServices = (raw.extraCards || [])
+        .filter((s: any) => s.ProductServiceId) 
+        .map((s: any) => ({
+          ProductServiceId: s.ProductServiceId,
+          Paid: s.isPaid === true,
+          ProductServiceAmount: Number(s.amount) || 0,
+          ExpiryDate: {
+            Hour: Number(s.expiry?.hour) || 0,
+            Minute: Number(s.expiry?.minute) || 0,
+            Second: Number(s.expiry?.second) || 0,
+            Day: Number(s.expiry?.day) || 0,
+            Week: Number(s.expiry?.week) || 0,
+            Month: Number(s.expiry?.month) || 0,
+            Year: Number(s.expiry?.year) || 0
+          }
+        }));
+
 
       const csvCommonImgs =
         this.previewProducts?.[pIndex]?.CommonImages || [];
@@ -866,6 +1017,7 @@ export class CSVAddProduct {
       return {
         ProductName: raw.ProductName,
         CommonDescription: raw.CommonDescription,
+        ProductServices: ProductServices,
         CommonImages: [
           ...matchedCommonImages,
           ...(this.extraCommonImages[pIndex]?.map(f => f.name) || [])
@@ -917,13 +1069,13 @@ export class CSVAddProduct {
                 VariantId: f.variantId,
                 VariantValue: f.variantValue
               })),
-
             VariantProductImage: finalVariantImages
           };
 
         })
       };
     });
+
 
     const payload = {
       companyId: this.companyId,

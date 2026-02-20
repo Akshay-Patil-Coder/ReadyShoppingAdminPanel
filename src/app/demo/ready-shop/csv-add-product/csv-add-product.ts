@@ -351,15 +351,12 @@ export class CSVAddProduct {
   onExtraVariantImageUpload(event: any, pIndex: number, vIndex: number) {
     const key = `${pIndex}_${vIndex}`;
     const files = Array.from(event.target.files) as File[];
-
     if (!this.extraVariantImages[key]) {
       this.extraVariantImages[key] = [];
       this.extraVariantImagePreviews[key] = [];
     }
-
     files.forEach(file => {
       this.extraVariantImages[key].push(file);
-
       const reader = new FileReader();
       reader.onload = () => {
         this.extraVariantImagePreviews[key].push(reader.result as string);
@@ -367,11 +364,11 @@ export class CSVAddProduct {
       reader.readAsDataURL(file);
     });
   }
+
   removeVariantCsvImage(pIndex: number, vIndex: number, imgName: string) {
     const arr = this.previewProducts[pIndex].VariantProductDatas[vIndex].VariantProductImage;
     this.previewProducts[pIndex].VariantProductDatas[vIndex].VariantProductImage =
       arr.filter((x: any) => x !== imgName);
-
   }
 
   removeExtraCommonImage(pIndex: number, imgIndex: number) {
@@ -386,16 +383,13 @@ export class CSVAddProduct {
   }
 
   createEmptyProductForm(): FormGroup {
-
     return this.fb.group({
       ProductName: ['', Validators.required],
-
       CommonDescription: this.fb.group({
         Head: [''],
         TextDescription: [''],
         Points: this.fb.array([])
       }),
-
       extraCards: this.fb.array([]),
       VariantProductDatas: this.fb.array([
         this.createVariantForm()
@@ -415,45 +409,15 @@ export class CSVAddProduct {
   }
 
   removeProduct(index: number) {
-
-    // at least 1 product should remain
     if (this.previewProductForms.length === 1) {
       this.toastr.warning("At least one product is required");
       return;
     }
     this.previewProductForms.splice(index, 1);
     this.previewProducts.splice(index, 1);
-    delete this.extraCommonImages[index];
-    delete this.extraCommonImagePreviews[index];
-    delete this.extraCommonVideos[index];
-    delete this.extraCommonVideoNames[index];
-    Object.keys(this.extraVariantImages).forEach(key => {
-      if (key.startsWith(index + '_')) {
-        delete this.extraVariantImages[key];
-        delete this.extraVariantImagePreviews[key];
-      }
-    });
-    this.rowsPerVariant.splice(index, 1);
-    this.reorderVariantImageIndexes();
     this.toastr.info("Product removed");
   }
-  reorderVariantImageIndexes() {
-    const newImages: any = {};
-    const newPreviews: any = {};
-    Object.keys(this.extraVariantImages).forEach(key => {
-      const [pIndex, vIndex] = key.split('_').map(Number);
-      const newPIndex = this.previewProductForms.length <= pIndex ? pIndex - 1 : pIndex;
-      const newKey = `${newPIndex}_${vIndex}`;
-      newImages[newKey] = this.extraVariantImages[key];
-      newPreviews[newKey] = this.extraVariantImagePreviews[key];
-    });
   
-    this.extraVariantImages = newImages;
-    this.extraVariantImagePreviews = newPreviews;
-  }
-  
-  
-
   rowsPerVariant: { variantId: string; value: any; ext: string; valuesList: any[]; }[][][] = [];
 
   addVariant(form: FormGroup) {
@@ -495,9 +459,8 @@ export class CSVAddProduct {
     });
 
     form.get('inventoryBase')?.valueChanges.subscribe(v =>
-      this.applyInventoryLogic(form, v)
+      this.applyInventoryLogic(form, v ?? false)
     );
-
     return form;
   }
 
@@ -507,17 +470,14 @@ export class CSVAddProduct {
 
   AddProductService(form: FormGroup) {
     const extraCards = this.getExtraCards(form);
-
     if (extraCards.length > 0) {
       const lastCard = extraCards.at(extraCards.length - 1);
-
       if (lastCard.invalid) {
         this.toastr.warning("Please fill all fields before adding another service");
         lastCard.markAllAsTouched();
         return;
       }
     }
-
     extraCards.push(this.createExtraCard());
   }
 
@@ -551,7 +511,7 @@ export class CSVAddProduct {
       varientProductName: v.VariantProductName,
       Price: v.Price,
       OfferPercentage: v.OfferPercentage || 0,
-      inventoryBase: v.InventoryBaseStock?.InventoryBase === true,
+      inventoryBase: v.InventoryBaseStock?.InventoryBase,
       stock: v.InventoryBaseStock?.Stock ?? 0,
       AvailableStock: v.InventoryBaseStock?.AvailableStock ?? 0,
       descriptionHead1: v.AboutProduct?.Head || '',
@@ -591,9 +551,7 @@ export class CSVAddProduct {
         fg.get('variantId')?.disable();
         // fg.get('variantValue')?.disable();
       }
-
       variantFields.push(fg);
-
     });
 
     this.applyInventoryLogic(form,
@@ -610,7 +568,6 @@ export class CSVAddProduct {
   isVariantRowFilled(vf: FormGroup): boolean {
     const isNew = vf.get('isNew')?.value;
     if (isNew) return true;
-
     const id = vf.get('variantId')?.value;
     return this.variants.some(v => v._id === id);
   }
@@ -618,15 +575,14 @@ export class CSVAddProduct {
   private isVariantRowValid(vf: FormGroup): boolean {
     const id = vf.get('variantId')?.value;
     if (!id) return false;
-
     return this.variants.some(v => v._id === id);
   }
 
-  applyInventoryLogic(form: FormGroup, inventoryBase: any) {
+  applyInventoryLogic(form: FormGroup, inventoryBase: boolean) {
     const stock = form.get('stock');
     const available = form.get('AvailableStock');
-
-    if (!inventoryBase) {
+  
+    if (inventoryBase === false) {
       stock?.disable({ emitEvent: false });
       available?.disable({ emitEvent: false });
       form.patchValue({ stock: 0, AvailableStock: 0 }, { emitEvent: false });
@@ -635,6 +591,7 @@ export class CSVAddProduct {
       available?.enable({ emitEvent: false });
     }
   }
+  
 
   createVariantField(data?: any): FormGroup {
     return this.fb.group({

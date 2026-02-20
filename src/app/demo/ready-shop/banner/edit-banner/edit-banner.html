@@ -115,9 +115,15 @@
               <div *ngFor="let product of selectedBanner.ProductData" class="col-12 col-md-6 col-lg-4">
                 <div class="card shadow-sm h-100 border-0 position-relative">
                   <!-- Checkbox -->
-                  <input type="checkbox" class="form-check-input position-absolute top-0 end-0 m-2"
-                    [checked]="selectedProducts.includes(product._id)" (change)="toggleProductSelection(product)" />
-
+                  <div *ngFor="let v of product.VariantProducts">
+                    <input type="checkbox"
+                           class="form-check-input me-2"
+                           [checked]="existingVariants.includes(v._id) || selectedVariants.includes(v._id)"
+                           (change)="toggleProductSelection(v)" />
+                  
+                    <strong>{{ v.VariantProductName }}</strong> - ₹{{ v.Price }}
+                  </div>
+                  
                   <div class="card-body">
                     <!-- Product Image -->
                     <div class="text-center mb-2">

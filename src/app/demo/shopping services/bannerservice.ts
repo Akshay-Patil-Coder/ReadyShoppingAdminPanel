@@ -37,6 +37,21 @@ export class Bannerservice {
     return this.http.put(`${this.baseUrl}/updateProductsById`, payload, this.globalservice.gettoken());
   }
 
+  updateBannerProducts(data: any, operation: string) {
+    const token = localStorage.getItem('access_token');
+  
+    const headers = new HttpHeaders({
+      Authorization: `Bearer ${token}`
+    });
+  
+    return this.http.put(
+      `${this.baseUrl}/updateProductsById?operation=${operation}`,
+      data,
+      { headers }
+    );
+  }
+  
+
   // ✅ 4. Update banner details
   updateBannerDetails(data: FormData): Observable<any> {
     const params = { companyId: this.companyId };

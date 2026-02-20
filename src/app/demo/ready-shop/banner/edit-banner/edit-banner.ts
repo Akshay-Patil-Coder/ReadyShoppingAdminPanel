@@ -33,8 +33,8 @@ export class EditBanner {
   UpdateImagePreviewUrl: string | null = null;
   fileToUpload: File | null = null;
   isLoading = false;
-
-
+  existingVariants: string[] = [];
+  selectedVariants: string[] = [];
   selectedProducts: string[] = [];
   @Input() selectedBanner: any;
 
@@ -42,9 +42,7 @@ export class EditBanner {
   categoryOptions: Array<{ _id: string; label: string }> = [];
 
   constructor(
-    private bannerService: Bannerservice,
-    private categoryService: Categoryservice,
-    private toastr: ToastrService
+    private bannerService: Bannerservice,private categoryService: Categoryservice,private toastr: ToastrService
   ) { }
 
   ngOnInit() {
@@ -71,7 +69,6 @@ export class EditBanner {
   getAllBanners() {
     this.allBannersListForUpdate = [];
     this.isLoading = true;
-
     const params: any = {
       companyId: this.companyId
     };
@@ -93,7 +90,6 @@ export class EditBanner {
       },
       error: () => {
         this.allBannersListForUpdate = [];
-        // this.toastr.error('Failed to fetch banners');
         this.isLoading = false;
       }
     });
@@ -106,6 +102,9 @@ export class EditBanner {
     this.updatedId = banner._id;
     this.UpdateImagePreviewUrl = banner.BannerImage ? this.BannerImagePath + banner.BannerImage : null;
     console.log("this.UpdateImagePreviewUrl..........", this.UpdateImagePreviewUrl)
+    this.existingVariants = banner?.VariantsProductsIds? [...banner.VariantsProductsIds]: [];
+    this.selectedVariants = [];
+    console.log("this.selected productss, oin tick...",this.selectedProducts)
 
     const modal = new bootstrap.Modal(document.getElementById('editBannerModal'));
     modal.show();
@@ -135,11 +134,10 @@ export class EditBanner {
       this.toastr.error('Banner name is required');
       return;
     }
-
     const formData = new FormData();
     formData.append('BannerId', this.updatedId);
     formData.append('BannerName', this.UpdateBannerName);
-    formData.append('companyId', this.companyId);
+    // formData.append('companyId', this.companyId);
     if (this.fileToUpload) formData.append('BannerImage', this.fileToUpload);
 
     this.bannerService.updateBannerDetails(formData).subscribe({
@@ -154,34 +152,63 @@ export class EditBanner {
     });
   }
 
-  toggleProductSelection(product: any) {
-    const index = this.selectedProducts.indexOf(product._id);
-    if (index > -1) {
-      this.selectedProducts.splice(index, 1);
-    } else {
-      this.selectedProducts.push(product._id);
-    }
-  }
-
-  addSelectedProducts() {
-    if (this.selectedProducts.length === 0) {
-      this.toastr.warning('Please select at least one product to add!');
+  toggleProductSelection(variant: any) {
+    const id = variant._id;
+  
+    // If it's already in DB → user wants to REMOVE
+    if (this.existingVariants.includes(id)) {
+      this.existingVariants = this.existingVariants.filter(v => v !== id);
       return;
     }
-    this.toastr.success(`${this.selectedProducts.length} product(s) added successfully!`);
-    this.selectedProducts = [];
+    const index = this.selectedVariants.indexOf(id);
+    if (index > -1) {
+      this.selectedVariants.splice(index, 1);
+    } else {
+      this.selectedVariants.push(id);
+    }
+  }
+  
+
+  addSelectedProducts() {
+    if (this.selectedVariants.length === 0) {
+      this.toastr.warning('Please select variants!');
+      return;
+    }
+  
+    const payload = {
+      BannerId: this.updatedId,
+      VariantsProductsId: this.selectedVariants,
+      BannerType: "Offer"
+    };
+  
+    this.bannerService.updateBannerProducts(payload, 'add').subscribe({
+      next: (res) => {
+        this.toastr.success('Products added to banner');
+        this.getAllBanners();
+      }
+    });
   }
 
   removeSelectedProducts() {
-    if (this.selectedProducts.length === 0) {
-      this.toastr.warning('Please select at least one product to delete!');
+    const removed = this.existingVariants;
+
+    if (removed.length === 0) {
+      this.toastr.warning('Nothing to remove!');
       return;
     }
-    this.selectedBanner.ProductData = this.selectedBanner.ProductData.filter(
-      (p: any) => !this.selectedProducts.includes(p._id)
-    );
-    this.toastr.success(`${this.selectedProducts.length} product(s) remove successfully!`);
-    this.selectedProducts = [];
+  
+    const payload = {
+      BannerId: this.updatedId,
+      VariantsProductsId: removed,
+      BannerType: "Offer"
+    };
+  
+    this.bannerService.updateBannerProducts(payload, 'delete').subscribe({
+      next: () => {
+        this.toastr.success('Products removed from banner');
+        this.getAllBanners();
+      }
+    });
   }
 
   DeleteBanner(bannerId: string) {
@@ -229,15 +256,11 @@ export class EditBanner {
     this.allBannersListForUpdate = [];
 
     if (!headId) return;
-
-    // 🔹 load sub categories
     this.bannerService.getdropodownlisttree(headId).subscribe({
       next: (res: any) => {
         this.buildCategoryPaths(res.data || []);
       }
     });
-
-    // 🔹 load ALL banners of head category
     this.getAllBanners();
   }
 

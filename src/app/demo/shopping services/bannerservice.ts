@@ -91,7 +91,6 @@ export class Bannerservice {
   // ✅ 6. Get categories (for brand dropdown)
   getCategories(headId: string, subId: string, companyId: string): Observable<any> {
     const url = `${this.baseUrl}/getCategories/${headId}/${subId}/${companyId}`;
-
     return this.http.get(url, {
       headers: this.globalservice.gettoken()
     });
@@ -115,6 +114,21 @@ export class Bannerservice {
       params
     });
   }
+
+  getProductsInEdit(payload: any): Observable<any> {
+    const url = `${environment.apiUrl}/products/getProductsById`;
+    const params = new HttpParams()
+      .set('companyId', payload.companyId)
+      .set('SubCategoryId', payload.SubCategoryId)
+      .set('HeadCategoryId', payload.HeadCategoryId)
+      .set('ListType', 'ProductList');
+  
+    return this.http.post(url, payload, {
+      params,
+      headers: this.globalservice.gettoken().headers
+    });
+  }
+  
 
 
   getBannersById(params: any): Observable<any> {

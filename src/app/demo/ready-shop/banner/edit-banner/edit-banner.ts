@@ -22,9 +22,7 @@ export class EditBanner {
   ProductImagePath = `${environment.apiUrl}/ProductImage/`;
 
   MainCategories: any[] = [];
-  allSubCatForDetailUpdate: any[] = [];
   allBannersListForUpdate: any[] = [];
-
   HeadIdForUpdateDetail = '';
   SubIdForUpdateDetail = '';
   UpdateBannerName = '';
@@ -34,11 +32,11 @@ export class EditBanner {
   fileToUpload: File | null = null;
   isLoading = false;
   existingVariants: string[] = [];
-  selectedVariants: string[] = [];
-  selectedProducts: string[] = [];
+  selectedVariants: string[] = []; 
+  variantsToAdd: string[] = [];     
+  variantsToRemove: string[] = []; 
+  allProductsForOffer: any[] = [];
   @Input() selectedBanner: any;
-
-
   categoryOptions: Array<{ _id: string; label: string }> = [];
 
   constructor(
@@ -61,10 +59,6 @@ export class EditBanner {
     });
   }
 
-  SubCategoryListForDetailUpdate() {
-    const selected = this.MainCategories.find(c => c._id === this.HeadIdForUpdateDetail);
-    this.allSubCatForDetailUpdate = selected?.subcategories || [];
-  }
 
   getAllBanners() {
     this.allBannersListForUpdate = [];
@@ -96,19 +90,39 @@ export class EditBanner {
   }
 
   openEditModal(banner: any) {
-    console.log("banner....", banner)
     this.selectedBanner = banner;
     this.UpdateBannerName = banner.BannerName;
     this.updatedId = banner._id;
-    this.UpdateImagePreviewUrl = banner.BannerImage ? this.BannerImagePath + banner.BannerImage : null;
-    console.log("this.UpdateImagePreviewUrl..........", this.UpdateImagePreviewUrl)
-    this.existingVariants = banner?.VariantsProductsIds? [...banner.VariantsProductsIds]: [];
+    this.UpdateImagePreviewUrl = banner.BannerImage? this.BannerImagePath + banner.BannerImage: null;
+    // already mapped variants
+    this.existingVariants = banner?.VariantsProductsIds? banner.VariantsProductsIds.map((id: any) => id.toString()): [];
     this.selectedVariants = [];
-    console.log("this.selected productss, oin tick...",this.selectedProducts)
-
+    console.log("existing", this.existingVariants);
+    this.loadAllCategoryProducts(banner);
     const modal = new bootstrap.Modal(document.getElementById('editBannerModal'));
     modal.show();
   }
+
+  loadAllCategoryProducts(banner: any) {
+    const headCategoryId = banner.HeadCategory[0]?._id;
+    const subCategoryId = banner.SubCategory[0]?._id;
+    const payload = {
+      companyId: this.companyId,
+      HeadCategoryId: headCategoryId,
+      SubCategoryId: subCategoryId
+    };
+  
+    this.bannerService.getProductsInEdit(payload).subscribe({
+      next: (res: any) => {
+        this.allProductsForOffer = res.data || [];
+        console.log("ALL PRODUCTS", this.allProductsForOffer);
+      },
+      error: () => {
+        this.toastr.error('Failed to load products');
+      }
+    });
+  }
+  
 
   uploadUpdatedBannnerimage(event: any) {
     const file = event.target.files[0];
@@ -152,60 +166,73 @@ export class EditBanner {
     });
   }
 
-  toggleProductSelection(variant: any) {
-    const id = variant._id;
-  
-    // If it's already in DB → user wants to REMOVE
+  toggleProductSelection(product: any) {
+    const id = product._id.toString();
     if (this.existingVariants.includes(id)) {
-      this.existingVariants = this.existingVariants.filter(v => v !== id);
+      if (this.variantsToRemove.includes(id)) {
+        this.variantsToRemove = this.variantsToRemove.filter(x => x !== id);
+      } else {
+        this.variantsToRemove.push(id);
+      }
       return;
     }
-    const index = this.selectedVariants.indexOf(id);
-    if (index > -1) {
-      this.selectedVariants.splice(index, 1);
+    if (this.variantsToAdd.includes(id)) {
+      this.variantsToAdd = this.variantsToAdd.filter(x => x !== id);
     } else {
-      this.selectedVariants.push(id);
+      this.variantsToAdd.push(id);
     }
   }
+
+  isVariantChecked(id: any): boolean {
+    id = id.toString();
+    if (this.existingVariants.includes(id) && !this.variantsToRemove.includes(id)) {
+      return true;
+    }
+    if (this.variantsToAdd.includes(id)) {
+      return true;
+    }
+    return false;
+  }
+  
   
 
   addSelectedProducts() {
-    if (this.selectedVariants.length === 0) {
-      this.toastr.warning('Please select variants!');
+    if (this.variantsToAdd.length === 0) {
+      this.toastr.warning('Please select variants to add!');
       return;
     }
   
     const payload = {
       BannerId: this.updatedId,
-      VariantsProductsId: this.selectedVariants,
+      VariantsProductsId: this.variantsToAdd.map(id => id.toString()),
       BannerType: "Offer"
     };
   
     this.bannerService.updateBannerProducts(payload, 'add').subscribe({
-      next: (res) => {
-        this.toastr.success('Products added to banner');
+      next: () => {
+        this.toastr.success('Products added');
+        this.variantsToAdd = [];
         this.getAllBanners();
       }
     });
   }
 
   removeSelectedProducts() {
-    const removed = this.existingVariants;
-
-    if (removed.length === 0) {
-      this.toastr.warning('Nothing to remove!');
+    if (this.variantsToRemove.length === 0) {
+      this.toastr.warning('Please select variants to remove!');
       return;
     }
   
     const payload = {
       BannerId: this.updatedId,
-      VariantsProductsId: removed,
+      VariantsProductsId: this.variantsToRemove.map(id => id.toString()),
       BannerType: "Offer"
     };
   
     this.bannerService.updateBannerProducts(payload, 'delete').subscribe({
       next: () => {
-        this.toastr.success('Products removed from banner');
+        this.toastr.success('Products removed');
+        this.variantsToRemove = [];
         this.getAllBanners();
       }
     });
@@ -249,7 +276,6 @@ export class EditBanner {
 
   onHeadCategoryChange(event: any) {
     const headId = event.target.value;
-
     this.HeadIdForUpdateDetail = headId;
     this.SubIdForUpdateDetail = '';
     this.categoryOptions = [];
@@ -265,23 +291,17 @@ export class EditBanner {
   }
 
 
-
-
   buildCategoryPaths(categories: any[], parentPath: string = '') {
     categories.forEach(cat => {
       const currentPath = parentPath
         ? `${parentPath} / ${cat.categoryName}`
         : cat.categoryName;
-
-      // ✅ leaf node only
       if (!cat.subcategories || cat.subcategories.length === 0) {
         this.categoryOptions.push({
           _id: cat._id,
           label: currentPath
         });
       }
-
-      // 🔁 recursive
       if (cat.subcategories?.length) {
         this.buildCategoryPaths(cat.subcategories, currentPath);
       }

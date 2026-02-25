@@ -31,22 +31,19 @@ export class EditBanner {
   UpdateImagePreviewUrl: string | null = null;
   fileToUpload: File | null = null;
   isLoading = false;
-  existingVariants: string[] = [];
-  selectedVariants: string[] = []; 
-  variantsToAdd: string[] = [];     
-  variantsToRemove: string[] = []; 
+  selectedVariants: string[] = [];
   allProductsForOffer: any[] = [];
   @Input() selectedBanner: any;
   categoryOptions: Array<{ _id: string; label: string }> = [];
+  isUpdating = false;
 
   constructor(
-    private bannerService: Bannerservice,private categoryService: Categoryservice,private toastr: ToastrService
+    private bannerService: Bannerservice, private categoryService: Categoryservice, private toastr: ToastrService
   ) { }
 
   ngOnInit() {
     this.loadMainCategories();
     this.companyId = localStorage.getItem('companyId');
-    console.log("company id in bannnerssss......", this.companyId)
   }
 
   loadMainCategories() {
@@ -93,11 +90,9 @@ export class EditBanner {
     this.selectedBanner = banner;
     this.UpdateBannerName = banner.BannerName;
     this.updatedId = banner._id;
-    this.UpdateImagePreviewUrl = banner.BannerImage? this.BannerImagePath + banner.BannerImage: null;
-    // already mapped variants
-    this.existingVariants = banner?.VariantsProductsIds? banner.VariantsProductsIds.map((id: any) => id.toString()): [];
-    this.selectedVariants = [];
-    console.log("existing", this.existingVariants);
+    this.UpdateImagePreviewUrl = banner.BannerImage ? this.BannerImagePath + banner.BannerImage : null;
+    this.selectedVariants = banner?.VariantsProductsIds ? banner.VariantsProductsIds.map((id: any) => id.toString()): [];
+    console.log("existing", this.selectedVariants);
     this.loadAllCategoryProducts(banner);
     const modal = new bootstrap.Modal(document.getElementById('editBannerModal'));
     modal.show();
@@ -111,18 +106,23 @@ export class EditBanner {
       HeadCategoryId: headCategoryId,
       SubCategoryId: subCategoryId
     };
-  
+
     this.bannerService.getProductsInEdit(payload).subscribe({
       next: (res: any) => {
         this.allProductsForOffer = res.data || [];
         console.log("ALL PRODUCTS", this.allProductsForOffer);
+        this.allProductsForOffer.sort((a: any, b: any) => {
+          const aSelected = this.selectedVariants.includes(a._id.toString());
+          const bSelected = this.selectedVariants.includes(b._id.toString());
+          return Number(bSelected) - Number(aSelected);
+        });
       },
       error: () => {
         this.toastr.error('Failed to load products');
       }
     });
   }
-  
+
 
   uploadUpdatedBannnerimage(event: any) {
     const file = event.target.files[0];
@@ -148,100 +148,53 @@ export class EditBanner {
       this.toastr.error('Banner name is required');
       return;
     }
+    this.isUpdating = true;
     const formData = new FormData();
     formData.append('BannerId', this.updatedId);
     formData.append('BannerName', this.UpdateBannerName);
-    // formData.append('companyId', this.companyId);
-    if (this.fileToUpload) formData.append('BannerImage', this.fileToUpload);
+    formData.append('BannerType', this.selectedBanner.BannerType);
+    this.selectedVariants.forEach(id => {
+      formData.append('VariantsProductsId', id);
+    });
+  
+    if (this.fileToUpload) {
+      formData.append('BannerImage', this.fileToUpload);
+    }
 
     this.bannerService.updateBannerDetails(formData).subscribe({
       next: (res) => {
         console.log("resupdatedddd....", res)
+        this.isUpdating = false;
         this.toastr.success('Banner updated successfully');
         this.getAllBanners();
         const modal = bootstrap.Modal.getInstance(document.getElementById('editBannerModal'));
         modal.hide();
       },
-      error: () => this.toastr.error('Failed to update banner')
+      error: () => {
+        this.isUpdating = false;
+        this.toastr.error('Failed to update banner');
+      }
     });
   }
 
   toggleProductSelection(product: any) {
     const id = product._id.toString();
-    if (this.existingVariants.includes(id)) {
-      if (this.variantsToRemove.includes(id)) {
-        this.variantsToRemove = this.variantsToRemove.filter(x => x !== id);
-      } else {
-        this.variantsToRemove.push(id);
-      }
-      return;
-    }
-    if (this.variantsToAdd.includes(id)) {
-      this.variantsToAdd = this.variantsToAdd.filter(x => x !== id);
+    const index = this.selectedVariants.indexOf(id);
+
+    if (index > -1) {
+      this.selectedVariants.splice(index, 1);
     } else {
-      this.variantsToAdd.push(id);
+      this.selectedVariants.push(id);
     }
   }
 
   isVariantChecked(id: any): boolean {
-    id = id.toString();
-    if (this.existingVariants.includes(id) && !this.variantsToRemove.includes(id)) {
-      return true;
-    }
-    if (this.variantsToAdd.includes(id)) {
-      return true;
-    }
-    return false;
-  }
-  
-  
-
-  addSelectedProducts() {
-    if (this.variantsToAdd.length === 0) {
-      this.toastr.warning('Please select variants to add!');
-      return;
-    }
-  
-    const payload = {
-      BannerId: this.updatedId,
-      VariantsProductsId: this.variantsToAdd.map(id => id.toString()),
-      BannerType: "Offer"
-    };
-  
-    this.bannerService.updateBannerProducts(payload, 'add').subscribe({
-      next: () => {
-        this.toastr.success('Products added');
-        this.variantsToAdd = [];
-        this.getAllBanners();
-      }
-    });
-  }
-
-  removeSelectedProducts() {
-    if (this.variantsToRemove.length === 0) {
-      this.toastr.warning('Please select variants to remove!');
-      return;
-    }
-  
-    const payload = {
-      BannerId: this.updatedId,
-      VariantsProductsId: this.variantsToRemove.map(id => id.toString()),
-      BannerType: "Offer"
-    };
-  
-    this.bannerService.updateBannerProducts(payload, 'delete').subscribe({
-      next: () => {
-        this.toastr.success('Products removed');
-        this.variantsToRemove = [];
-        this.getAllBanners();
-      }
-    });
+    return this.selectedVariants.includes(id.toString());
   }
 
   DeleteBanner(bannerId: string) {
     console.log("delete banner....id", bannerId)
     if (!bannerId) return;
-
     Swal.fire({
       title: 'Are you sure?',
       text: 'Do you really want to delete this banner?',

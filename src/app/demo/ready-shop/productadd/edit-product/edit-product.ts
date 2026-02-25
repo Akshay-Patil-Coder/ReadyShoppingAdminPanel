@@ -11,10 +11,12 @@ import { Categoryservice } from 'src/app/demo/shopping services/categoryservice'
 import { Productservice } from 'src/app/demo/shopping services/productservice';
 import { Variantservice } from 'src/app/demo/shopping services/variantservice';
 import { SharedModule } from 'src/app/theme/shared/shared.module';
+import { Variant } from '../../variant/variant';
+import Swal from 'sweetalert2';
 
 @Component({
   selector: 'app-edit-product',
-  imports: [CommonModule, ReactiveFormsModule, SharedModule, DialogModule, FormsModule],
+  imports: [CommonModule, ReactiveFormsModule, SharedModule, DialogModule, FormsModule, Variant],
   templateUrl: './edit-product.html',
   styleUrl: './edit-product.scss'
 })
@@ -81,7 +83,6 @@ export class EditProduct {
   loadMainCategories() {
     this.categoryService.getCategoryWithLeafNodes(this.companyId).subscribe({
       next: (res: any) => {
-        console.log("load categrory res..", res)
         if (res.success && Array.isArray(res.data)) {
           this.MainCategories = res.data;
           this.cdr.detectChanges();
@@ -415,43 +416,36 @@ export class EditProduct {
         this.fb.group({ key: ['', Validators.required], value: ['', Validators.required] })
       ])
     });
-  
-    // 👇 INVENTORY LOGIC
     this.applyInventoryLogic(
       variantForm,
       variantForm.get('inventoryBase')?.value
     );
-  
-    // 🔁 APPLY ON CHANGE
     variantForm.get('inventoryBase')?.valueChanges.subscribe(value => {
       this.applyInventoryLogic(variantForm, value);
     });
-  
-  
     return variantForm;
   }
 
 
   applyInventoryLogic(variantForm: FormGroup, inventoryBase: any) {
     const isInventoryBase = inventoryBase === true || inventoryBase === 'true';
+    const stockCtrl = variantForm.get('stock');
+    const availableCtrl = variantForm.get('AvailableStock');
 
-  const stockCtrl = variantForm.get('stock');
-  const availableCtrl = variantForm.get('AvailableStock');
+    if (!isInventoryBase) {
+      stockCtrl?.disable({ emitEvent: false });
+      availableCtrl?.disable({ emitEvent: false });
 
-  if (!isInventoryBase) {
-    stockCtrl?.disable({ emitEvent: false });
-    availableCtrl?.disable({ emitEvent: false });
-
-    variantForm.patchValue(
-      { stock: 0, AvailableStock: 0 },
-      { emitEvent: false }
-    );
-  } else {
-    stockCtrl?.enable({ emitEvent: false });
-    availableCtrl?.enable({ emitEvent: false });
+      variantForm.patchValue(
+        { stock: 0, AvailableStock: 0 },
+        { emitEvent: false }
+      );
+    } else {
+      stockCtrl?.enable({ emitEvent: false });
+      availableCtrl?.enable({ emitEvent: false });
+    }
   }
-  }
-  
+
   removeImage(index: number) {
     this.imagePreviewsCommon.splice(index, 1);
     this.selectedImages.splice(index, 1);
@@ -627,43 +621,66 @@ export class EditProduct {
 
 
   removeVariantProduct(index: number) {
-
     const variantForm = this.variantss.at(index);
     const variantId = variantForm.get('VariantProductId')?.value;
-  
-    console.log('Deleting Variant ID:', variantId);
-  
     if (!variantId) {
-      this.toastr.error('Variant ID not found');
+      this.variantss.removeAt(index);
+      this.rowsPerVariant.splice(index, 1);
+      this.toastr.info('Variant removed');
       return;
     }
-  
-    if (!confirm('Are you sure you want to delete this variant?')) {
-      return;
-    }
-  
-    const payload = {
-      ProductId: this.productId,
-      VariantIds: [variantId],   
-      deleteType: 'VARIANT' as const
-    };
-  
-    this.productService.deleteProductOrVariants(payload)
-      .subscribe({
-        next: (res) => {
-          this.variantss.removeAt(index);
-          this.toastr.success(res.message || 'Variant deleted');
-        },
-        error: (err) => {
-          console.error(err);
-          this.toastr.error('Failed to delete variant');
+    Swal.fire({
+      title: 'Delete Variant?',
+      text: 'This variant will be permanently deleted!',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#d33',
+      cancelButtonColor: '#6c757d',
+      confirmButtonText: 'Yes, Delete',
+      cancelButtonText: 'Cancel',
+      reverseButtons: true
+    }).then((result) => {
+      if (!result.isConfirmed) return;
+
+      Swal.fire({
+        title: 'Deleting...',
+        allowOutsideClick: false,
+        didOpen: () => {
+          Swal.showLoading();
         }
       });
-  }
-  
-  
-  
+      if (result.isConfirmed) {
+        const payload = {
+          ProductId: this.productId,
+          VariantIds: [variantId],
+          deleteType: 'VARIANT' as const
+        };
+        this.productService.deleteProductOrVariants(payload)
+          .subscribe({
+            next: (res) => {
+              this.variantss.removeAt(index);
+              this.rowsPerVariant.splice(index, 1);
+              Swal.fire({
+                icon: 'success',
+                title: 'Deleted!',
+                text: 'Variant has been removed.',
+                timer: 1600,
+                showConfirmButton: false
+              });
+            },
+            error: () => {
+              Swal.fire({
+                icon: 'error',
+                title: 'Error',
+                text: 'Failed to delete variant'
+              });
+            }
+          });
 
+      }
+
+    });
+  }
 
   openCreateVariant() {
     this.showCreateCard = true;
@@ -688,7 +705,6 @@ export class EditProduct {
       this.productId = productId;
       this.productService.getProductsById(productId).subscribe(
         (res: any) => {
-          console.log('edit product response', res);
           if (res.success && res.data.length > 0) {
             const product = res.data[0];
             this.bindProductData(product);
@@ -710,7 +726,6 @@ export class EditProduct {
   }
 
   bindProductData(product: any) {
-    console.log("product.........", product)
     this.selectedBrandId = product.BrandId;
     this.productForm.patchValue({
       ProductName: product.ProductName,
@@ -726,7 +741,6 @@ export class EditProduct {
         BrandId: this.selectedBrandId
       });
     }
-
     this.onHeadCategoryChange({ target: { value: product.HeadCategoryId } });
     this.onSubCategoryChange({ target: { value: product.SubCategoryId } });
     this.loadVariants();
@@ -754,7 +768,6 @@ export class EditProduct {
       );
 
       let specArray: FormArray;
-
       if (v.Specification && Array.isArray(v.Specification) && v.Specification.length > 0) {
         specArray = this.fb.array(
           v.Specification.map((s: any) =>
@@ -783,7 +796,6 @@ export class EditProduct {
           ext: vf.Extension || '',
           valuesList: selectedVariant?.VariantValues || []
         });
-
       });
 
       const variantGroup = this.fb.group({
@@ -812,14 +824,12 @@ export class EditProduct {
         // )
         specifications: specArray
       });
-
       this.applyInventoryLogic(
         variantGroup,
         v.InventoryBaseStock.InventoryBase
       );
       this.variantss.push(variantGroup);
     });
-
     this.cdr.detectChanges();
   }
 
@@ -841,30 +851,27 @@ export class EditProduct {
         })
       }));
     });
-
     this.cdr.detectChanges();
   }
 
-
+  //edit varient only
   updateVariantProducts() {
     this.variantss.controls.forEach((vg: any, index: number) => {
       const variantRows = this.rowsPerVariant[index] || [];
       const formData = new FormData();
       formData.append('ProductId', this.productId);
-      formData.append('Operation', 'add'); 
+      formData.append('Operation', 'add');
       if (vg.value.VariantProductId) {
         formData.append('VariantProductId', vg.value.VariantProductId);
       }
       formData.append('VariantProductName', vg.value.varientProductName);
       formData.append('Price', vg.value.price);
       formData.append('OfferPercentage', vg.value.offerPercentage);
-      formData.append(
-        'InventoryBaseStock',
-        JSON.stringify({
-          InventoryBase: vg.value.inventoryBase,
-          Stock: vg.value.stock,
-          AvailableStock: vg.value.AvailableStock
-        })
+      formData.append('InventoryBaseStock', JSON.stringify({
+        InventoryBase: vg.value.inventoryBase,
+        Stock: vg.value.stock,
+        AvailableStock: vg.value.AvailableStock
+      })
       );
 
       formData.append(
@@ -886,12 +893,9 @@ export class EditProduct {
         )
       );
       const uniqueVariantFields = variantRows.filter(
-        (v, i, arr) =>
-          i === arr.findIndex(t =>
-            t.variantId === v.variantId &&
-            t.value === v.value
-          )
-      );
+        (v, i, arr) => i === arr.findIndex(t =>
+          t.variantId === v.variantId &&
+          t.value === v.value));
 
       formData.append(
         'VariantFields',
@@ -916,9 +920,11 @@ export class EditProduct {
     });
   }
 
-
+  
+  //edit all things api
   OnEditSave() {
     const fv = this.productForm.value;
+    this.isLoading = true;
     const payload = {
       ProductId: this.productId,
       ProductName: fv.ProductName,
@@ -945,7 +951,6 @@ export class EditProduct {
 
     this.addproductservice.updateProductDetail(payload).subscribe({
       next: (res: any) => {
-        console.log("res for main update product.....", res)
         this.isLoading = true;
         if (res.success) {
           this.toastr.success(res.message);

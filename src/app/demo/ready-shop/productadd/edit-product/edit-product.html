@@ -6,7 +6,8 @@
 </div>
 
 
-<div class="container mt-4">
+<div class="product-page">
+    <div class="container mt-4 form-wrapper">
     <div class="card shadow-sm p-3" style="max-width: 1000px; margin: auto;">
         <h5 class="mb-3">Edit Product</h5>
 
@@ -508,12 +509,22 @@
                         </button>
                     </div>
                 </div>
-            </div>
-
-            <div class="text-center mt-2">
-                <button class="btn btn-primary" (click)="OnEditSave()">Edit</button>
-            </div>
-
+            </div>         
         </form>
+
+
+        <div class="save-footer">
+            <button  type="button" class="btn btn-primary save-btn" [disabled]="isLoading"
+                (click)="OnEditSave()">
+                <span *ngIf="!isLoading">
+                    <i class="bi bi-check-circle"></i> Save
+                </span>
+                <span *ngIf="isLoading">
+                    <span class="spinner-border spinner-border-sm"></span>
+                    Saving...
+                </span>
+        
+            </button>
     </div>
+</div>
 </div>

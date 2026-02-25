@@ -1,64 +1,3 @@
-/* ===============================
-   EXPIRY CARD
-================================ */
-
-.expiry-card {
-    padding: 15px;
-    border-radius: 10px;
-}
-
-.expiry-wrapper {
-    display: flex;
-    border: 1px solid #bfbfbf;
-    border-radius: 6px;
-    overflow: hidden;
-}
-
-.expiry-item {
-    flex: 1;
-    text-align: center;
-}
-
-.expiry-item:not(:last-child) {
-    border-right: 1px solid #bfbfbf;
-}
-
-.expiry-item input {
-    width: 55%;
-    border: none;
-    height: 30px;
-    font-size: 13px;
-    outline: none;
-    margin: 0 auto;
-    display: block;
-}
-
-/* 🔹 EXPIRY – MOBILE */
-@media (max-width: 576px) {
-    .expiry-wrapper {
-        flex-wrap: wrap;
-    }
-
-    .expiry-item {
-        flex: 1 1 45%;
-        border-right: none;
-        border-bottom: 1px solid #ccc;
-    }
-
-    .expiry-item:last-child {
-        border-bottom: none;
-    }
-
-    .expiry-item input {
-        width: 85%;
-    }
-}
-
-
-/* ===============================
-   SPECIFICATION TABLE
-================================ */
-
 .specification-table-wrapper {
     width: 100%;
     overflow-x: auto;
@@ -82,7 +21,6 @@
     box-sizing: border-box;
 }
 
-/* 🔥 SPECIFICATION – MOBILE FIX */
 @media (max-width: 768px) {
 
     .specification-table {
@@ -97,9 +35,7 @@
 
     .specification-table input.form-control {
         height: 44px !important;
-        /* iPhone touch size */
         font-size: 16px !important;
-        /* prevent zoom */
         padding: 10px 12px;
         border-radius: 8px;
     }
@@ -111,20 +47,14 @@
     }
 }
 
-
-/* ===============================
-   VARIANT DETAILS – FINAL FIX
-================================ */
-
 .variant-table-wrapper {
     width: 100%;
     overflow-x: auto;
   }
   
-  /* Prevent squeezing */
   .variant-table {
     width: 100%;
-    min-width: 860px;   /* 🔥 key fix */
+    min-width: 860px;   
     table-layout: fixed;
   }
   
@@ -136,27 +66,25 @@
     white-space: nowrap;
   }
   
-  /* Variant value input (Samsung + iPhone fix) */
+
   .variant-table input.form-control {
     width: 100% !important;
     height: 44px !important;
-    font-size: 16px !important;  /* prevents iOS zoom */
+    font-size: 16px !important;  
     padding: 10px 12px !important;
   }
   
-  /* Dropdown */
+
   .variant-table select.form-control,
   .variant-table select.form-select {
     height: 44px !important;
     font-size: 16px !important;
   }
-  
-  /* Action column */
+
   .variant-action-th {
     min-width: 300px;
   }
   
-  /* Action buttons */
   .variant-action-buttons {
     display: flex;
     gap: 8px;
@@ -173,14 +101,10 @@
   /* 📱 Mobile */
   @media (max-width: 576px) {
     .variant-table {
-      min-width: 980px; /* force scroll instead of shrink */
+      min-width: 980px; 
     }
   }
   
-
-/* ===============================
-   VARIANT TABLE
-================================ */
 
 .variant-table-wrapper {
     width: 100%;
@@ -229,7 +153,6 @@
     white-space: nowrap;
 }
 
-/* Inputs */
 .variant-table input.form-control,
 .variant-table select.form-control {
     width: 100% !important;
@@ -242,9 +165,6 @@
     gap: 6px;
     white-space: nowrap;
   }
-  
-
-/* 🔹 VARIANT – MOBILE */
 @media (max-width: 576px) {
 
     .variant-table {
@@ -263,11 +183,6 @@
         padding: 6px 8px;
     }
 }
-
-/* ===============================
-   LOADER
-================================ */
-
 .loader-overlay {
     position: fixed;
     inset: 0;
@@ -316,11 +231,9 @@
 
 /* MOBILE FIX */
 @media (max-width: 768px) {
-
     .save-footer {
         padding: 10px;
     }
-
     .save-btn {
         width: 100%;
         height: 48px;
@@ -328,8 +241,6 @@
     }
 
 }
-
-
 .p-dialog .p-dialog-content {
     height: auto !important;
     overflow: auto !important;
@@ -338,4 +249,123 @@
   .p-dialog {
     max-height: 90vh !important;
   }
+
+  .btn-primary {
+    background: linear-gradient(135deg,#6366f1,#4f46e5);
+    border: none;
+    border-radius: 10px;
+  }
+  
+  .btn-outline-primary {
+    border-radius: 10px;
+  }
+
+  .card {
+    border-radius: 14px;
+  }
+
+  .variant-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  
+  .variant-badge {
+    background: linear-gradient(135deg,#6366f1,#4f46e5);
+    color: white;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .card.p-3.mb-3.border {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 14px;
+    padding: 18px !important;
+  }
+
+  .expiry-box{
+    border:1px solid #e5e7eb;
+    border-radius:12px;
+    padding:18px;
+    background:#fafbff;
+  }
+  
+  .expiry-title{
+    font-weight:600;
+    font-size:15px;
+    color:#2d3748;
+    margin-bottom:12px;
+    display:block;
+  }
+  
+  .expiry-grid{
+    display:grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap:12px;
+  }
+  
+  .expiry-field{
+    display:flex;
+    flex-direction:column;
+  }
+  
+  .expiry-field label{
+    font-size:12px;
+    font-weight:600;
+    color:#6b7280;
+    margin-bottom:4px;
+    text-align:center;
+  }
+  
+  .expiry-field input{
+    width:100%;
+    min-width:0;
+    text-align:center;
+    height:38px;
+    border-radius:8px;
+    border:1px solid #d1d5db;
+    transition:0.2s;
+  }
+  
+  .expiry-field input:focus{
+    border-color:#4f46e5;
+    box-shadow:0 0 0 2px rgba(79,70,229,.15);
+  }
+  
+  .container-fluid{
+    padding-bottom:120px;
+  }
+
+  /* FINAL SUBMIT BUTTON (GREEN) */
+.final-save-btn{
+    background: linear-gradient(135deg,#22c55e,#16a34a);
+    border: none;
+    color: white;
+    border-radius: 12px;
+    font-weight: 600;
+    min-width: 160px;
+    height: 46px;
+    transition: 0.25s;
+  }
+  
+  /* hover effect */
+  .final-save-btn:hover{
+    background: linear-gradient(135deg,#16a34a,#15803d);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 14px rgba(22,163,74,.25);
+  }
+  
+  /* loading disabled state */
+  .final-save-btn:disabled{
+    background:#9ca3af !important;
+    cursor:not-allowed;
+    box-shadow:none;
+    transform:none;
+  }
+  
+  
   

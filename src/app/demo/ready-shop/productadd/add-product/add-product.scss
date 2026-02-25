@@ -218,3 +218,94 @@
     border-radius: 8px;
     text-align: center;
 }
+
+.btn-primary {
+    background: linear-gradient(135deg,#6366f1,#4f46e5);
+    border: none;
+    border-radius: 10px;
+  }
+  
+  .btn-outline-primary {
+    border-radius: 10px;
+  }
+
+  .card {
+    border-radius: 14px;
+  }
+
+  .variant-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  
+  .variant-badge {
+    background: linear-gradient(135deg,#6366f1,#4f46e5);
+    color: white;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .card.p-3.mb-3.border {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 14px;
+    padding: 18px !important;
+  }
+
+  .expiry-box{
+    border:1px solid #e5e7eb;
+    border-radius:12px;
+    padding:18px;
+    background:#fafbff;
+  }
+  
+  .expiry-title{
+    font-weight:600;
+    font-size:15px;
+    color:#2d3748;
+    margin-bottom:12px;
+    display:block;
+  }
+  
+  .expiry-grid{
+    display:grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap:12px;
+  }
+  
+  .expiry-field{
+    display:flex;
+    flex-direction:column;
+  }
+  
+  .expiry-field label{
+    font-size:12px;
+    font-weight:600;
+    color:#6b7280;
+    margin-bottom:4px;
+    text-align:center;
+  }
+  
+  .expiry-field input{
+    width:100%;
+    min-width:0;
+    text-align:center;
+    height:38px;
+    border-radius:8px;
+    border:1px solid #d1d5db;
+    transition:0.2s;
+  }
+  
+  .expiry-field input:focus{
+    border-color:#4f46e5;
+    box-shadow:0 0 0 2px rgba(79,70,229,.15);
+  }
+  
+  .container-fluid{
+    padding-bottom:120px;
+  }
+  

@@ -125,7 +125,7 @@
     overflow: hidden;
 }
 
-/* Column widths */
+
 .variant-table th:nth-child(1),
 .variant-table td:nth-child(1) {
     width: 180px;
@@ -147,7 +147,6 @@
 .variant-table th:nth-child(4),
 .variant-table td:nth-child(4) {
     width: 260px;
-    /* 🔥 IMPORTANT */
     min-width: 260px;
     text-align: center;
     white-space: nowrap;
@@ -200,15 +199,13 @@
     text-align: center;
 }
 
-
-/* page wrapper */
 .product-page {
     position: relative;
     min-height: 100vh;
-    padding-bottom: 90px; /* space for footer */
+    padding-bottom: 90px; 
 }
 
-/* sticky footer aligned to content */
+
 .save-footer {
     position: sticky;
     bottom: 0;
@@ -222,14 +219,13 @@
     z-index: 10;
 }
 
-/* button look */
+
 .save-btn {
     min-width: 140px;
     height: 42px;
     font-weight: 600;
 }
 
-/* MOBILE FIX */
 @media (max-width: 768px) {
     .save-footer {
         padding: 10px;
@@ -339,8 +335,6 @@
   .container-fluid{
     padding-bottom:120px;
   }
-
-  /* FINAL SUBMIT BUTTON (GREEN) */
 .final-save-btn{
     background: linear-gradient(135deg,#22c55e,#16a34a);
     border: none;
@@ -351,15 +345,11 @@
     height: 46px;
     transition: 0.25s;
   }
-  
-  /* hover effect */
   .final-save-btn:hover{
     background: linear-gradient(135deg,#16a34a,#15803d);
     transform: translateY(-1px);
     box-shadow: 0 6px 14px rgba(22,163,74,.25);
   }
-  
-  /* loading disabled state */
   .final-save-btn:disabled{
     background:#9ca3af !important;
     cursor:not-allowed;

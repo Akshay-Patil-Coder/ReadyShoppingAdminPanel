@@ -1,4 +1,4 @@
-<div class="card border-2">
+<!-- <div class="card border-2">
   <div class="card-body">
     <form [formGroup]="brandForm" (ngSubmit)="isEdit ? onUpdate() : onSave()">
 
@@ -6,7 +6,7 @@
         <h5 class="mb-4 text-start">Add New Brand</h5>
 
         <div class="form-group row col-md-12 align-items-end">
-          <!-- Dropdown: Head Category -->
+          Dropdown: Head Category
           <div class="col-md-6">
             <label for="roleSelect" class="form-label fw-semibold">Select Head Category</label>
             <select id="roleSelect" class="form-control" formControlName="HeadCategoryId"
@@ -18,14 +18,14 @@
           </div>
 
 
-          <!-- Brand Name -->
+          Brand Name
           <div class="col-md-6">
             <label for="brandName" class="form-label fw-semibold">Brand Name</label>
             <input type="text" id="brandName" class="form-control" formControlName="BrandName"
               placeholder="Enter brand name" />
           </div>
 
-          <!-- Image Upload -->
+          Image Upload
           <div class="col-md-6 mt-4">
             <label for="brandImage" class="form-label fw-semibold">Upload Image</label>
             <input type="file" id="brandImage" class="form-control" accept="image/*" (change)="onFileChange($event)" />
@@ -51,7 +51,7 @@
 <div class="container mt-4" *ngIf="(alreadyselectsubCategorylist?.length || subCategorylist?.length)">
   <div class="row g-4">
     <h3 class="text-info">Select Category</h3>
-    <!-- Combined Loop -->
+    Combined Loop
     <div class="col-md-3" *ngFor="let leaf of getAllSubCategories()">
       <div class="card product-card shadow-sm border-2">
         <div class="card-img-top position-relative">
@@ -74,32 +74,120 @@
     </div>
 
   </div>
-</div>
+</div> -->
 
 
 
 
-
-
-
-
-
-
-
-
-
-<!-- <div class="container mt-4" *ngIf="subCategorylist?.length">
-  <div class="row">
-    <div class="col-md-3 mb-3" *ngFor="let leaf of subCategorylist">
-      <div class="card p-2" style="cursor:pointer;">
-        <img [src]="getLeafImageUrl(leaf)" [alt]="leaf.categoryName" class="img-fluid mb-2"
-          style="height:120px; object-fit:cover;" (error)="onImgError($event)" />
-
-        <div class="card-body p-2 text-center">
-          <h6 class="mb-1">{{ leaf.categoryName }}</h6>
-          <small class="text-muted">ID: {{ leaf._id }}</small>
+<div class="brand-container">
+  <!-- Sticky Header Card -->
+  <div class="card header-card mb-4">
+    <div class="card-body">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <h5 class="fw-bold mb-1">Brand Management</h5>
+          <p class="text-muted small mb-0">Catalog / <span class="text-primary">Brands</span></p>
+        </div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-outline-secondary" (click)="goBack()">
+            <i class="fa-solid fa-arrow-left me-1"></i>All Brands
+          </button>
         </div>
       </div>
     </div>
   </div>
-</div> -->
+
+  <!-- Rest of the form - exactly as before -->
+  <div class="row">
+    <!-- Left Column - Form -->
+    <div class="col-md-6">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-0 pt-4 pb-0 px-4">
+          <div class="d-flex justify-content-between align-items-center">
+            <h6 class="fw-bold mb-0">Brand Information</h6>
+          </div>
+        </div>
+        <div class="card-body px-4">
+          <form [formGroup]="brandForm">
+            <!-- Head Category Dropdown -->
+            <div class="mb-3">
+              <label class="form-label fw-semibold small text-uppercase text-muted">Head Category</label>
+              <select class="form-select" formControlName="HeadCategoryId" (change)="onHeadCategoryChange($event)">
+                <option value="" selected>-- Choose Head Category --</option>
+                <option *ngFor="let cat of headCategoryList" [value]="cat._id">
+                  {{cat.categoryName}}
+                </option>
+              </select>
+            </div>
+
+            <!-- Brand Name -->
+            <div class="mb-3">
+              <label class="form-label fw-semibold small text-uppercase text-muted">Brand Name</label>
+              <input type="text" class="form-control" formControlName="BrandName" placeholder="e.g. Samsung, Nike..." />
+            </div>
+
+            <!-- Upload Image -->
+            <div class="mb-3">
+              <label class="form-label fw-semibold small text-uppercase text-muted">Upload Brand Logo</label>
+              <div class="upload-area text-center py-4 px-3" (click)="fileInput.click()">
+                <div class="upload-icon mb-2">🖼️</div>
+                <div class="upload-text small fw-medium">Click to upload or drag & drop</div>
+                <div class="upload-hint small text-muted">PNG, JPG, WebP · Max 2MB</div>
+              </div>
+              <input type="file" #fileInput id="brandImage" class="d-none" accept="image/*"
+                (change)="onFileChange($event)" />
+              <div class="preview-wrapper mt-3" *ngIf="imagePreviewSrc">
+                <div class="position-relative d-inline-block">
+                  <img [src]="imagePreviewSrc" alt="Preview" class="img-fluid rounded border"
+                    style="max-height:100px;" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <!-- Action Buttons -->
+            <div class="d-flex gap-2 mt-4">
+              <button type="button" class="btn btn-outline-secondary flex-fill" (click)="goBack()">Cancel</button>
+              <button type="button" class="btn btn-primary flex-fill" (click)="isEdit ? onUpdate() : onSave()">
+                {{ isEdit ? 'Update Brand' : 'Save Brand' }}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column -->
+    <div class="col-md-6">
+      <!-- Sub Categories Panel -->
+      <div class="card border-0 shadow-sm mb-3">
+        <div class="card-header bg-white border-0 pt-4 pb-0 px-4">
+          <div class="d-flex justify-content-between align-items-center">
+            <h6 class="fw-bold mb-0">Link Sub-Categories</h6>
+            <span class="badge bg-light text-primary px-3 py-2">{{selectedSubCategoryIds.length}} selected</span>
+          </div>
+        </div>
+        <div class="card-body px-4 pb-4">
+          <div class="category-grid">
+            <div *ngIf="!subCategorylist.length && !alreadyselectsubCategorylist.length"
+              class="text-center text-muted py-5">
+              <div class="mb-2">📂</div>
+              <div class="small">Select a Sub Category first</div>
+            </div>
+
+            <div *ngFor="let leaf of getAllSubCategories()" class="category-card"
+              [class.selected]="selectedSubCategoryIds.includes(leaf._id)"
+              (click)="toggleLeaf(leaf._id, !selectedSubCategoryIds.includes(leaf._id))">
+              <div class="category-check" *ngIf="selectedSubCategoryIds.includes(leaf._id)">✓</div>
+              <div class="category-image">
+                <img [src]="getLeafImageUrl(leaf)" (error)="onImgError($event)" alt="Sub Category" />
+              </div>
+              <div class="category-name">{{leaf.categoryName}}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>

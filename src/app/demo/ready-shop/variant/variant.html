@@ -3,6 +3,13 @@
 
         <div class="row g-3 align-items-end">
 
+             <!-- Button -->
+            <div class="col-md-12 d-flex justify-content-end mt-3">
+                <button type="button" class="btn btn-primary px-4 rounded-pill" (click)="showupadatemodal()">
+                    <i class="fas fa-plus me-2"></i> Add New Variant
+                </button>
+            </div>
+
             <!-- Head Category -->
             <div class="col-md-4">
                 <label class="form-label fw-semibold">Select Head Category</label>
@@ -33,12 +40,7 @@
                     (input)="onSearchVariant($event.target.value)">
             </div>
 
-            <!-- Button -->
-            <div class="col-md-12 d-flex justify-content-end mt-3">
-                <button type="button" class="btn btn-primary px-4" (click)="showupadatemodal()">
-                    <i class="fas fa-plus me-2"></i> Add New Variant
-                </button>
-            </div>
+           
 
         </div>
 
@@ -157,14 +159,6 @@
         </div>
     </div>
 </p-dialog>
-
-
-
-
-
-
-
-
 
 
 <div class="card mt-3 shadow-sm">

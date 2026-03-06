@@ -29,6 +29,8 @@ export class ProductCategory {
   imageBaseUrl = 'http://localhost:5000/public/ProductCategories/';
   editImageUrl: string | null = null;
   @ViewChild('fileInput') fileInput!: ElementRef;
+  originalCategoryData: any[] = []; 
+  searchText: string = '';
 
   constructor(private fb: FormBuilder, private toastr: ToastrService, private categoryService: Categoryservice) { }
 
@@ -57,17 +59,58 @@ export class ProductCategory {
     this.categoryService.getCategoryTree().subscribe({
       next: (res: any) => {
         if (res.success) {
-          this.categoryData = res.data;
+
+          const data = res.data.map((c: any) => ({
+            ...c,
+            expanded: false
+          }));
+  
+          this.categoryData = data;
+          this.originalCategoryData = JSON.parse(JSON.stringify(data));
+  
         } else {
           this.categoryData = [];
         }
-        this.categoryData = res.data.map((c: any) => ({
-          ...c,
-          expanded: false
-        }));
       },
       error: () => this.toastr.error('Error fetching categories')
     });
+  }
+
+  onSearch(event: any) {
+    const value = event.target.value.toLowerCase();
+    this.searchText = value;
+  
+    if (!value) {
+      this.categoryData = JSON.parse(JSON.stringify(this.originalCategoryData));
+      return;
+    }
+  
+    this.categoryData = this.filterCategories(this.originalCategoryData, value);
+  }
+
+  filterCategories(categories: any[], search: string): any[] {
+    const filtered: any[] = [];
+  
+    for (const cat of categories) {
+  
+      const match = cat.categoryName.toLowerCase().includes(search);
+  
+      let subcategories: any[] = [];
+  
+      if (cat.subcategories?.length) {
+        subcategories = this.filterCategories(cat.subcategories, search);
+      }
+  
+      if (match || subcategories.length) {
+        filtered.push({
+          ...cat,
+          expanded: true,
+          subcategories
+        });
+      }
+    }
+  
+    return filtered;
   }
 
   toggle(cat: any, event: MouseEvent) {

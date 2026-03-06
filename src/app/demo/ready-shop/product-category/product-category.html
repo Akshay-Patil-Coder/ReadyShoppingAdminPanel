@@ -1,9 +1,6 @@
 <div class="layout">
-
-  <!-- TOP BAR -->
   <header class="topbar">
     <div class="brand">Product<span>Category</span></div>
-
     <div class="breadcrumb">
       catalog <i> › </i> <span>{{ breadcrumb }}</span>
     </div>
@@ -14,16 +11,13 @@
         <i class="fa fa-plus-circle me-2 text-success"></i> New Category</button>
     </div>
   </header>
-
   <!-- LEFT -->
   <aside class="sidebar">
     <div class="side-title">
       CATEGORY TREE
       <span>{{ categoryData.length }} items</span>
     </div>
-
-    <input class="search" placeholder="Search categories..." />
-
+    <input class="search" placeholder="Search categories..." (input)="onSearch($event)"/>
     <div class="tree">
       <ng-container *ngFor="let cat of categoryData">
         <ng-container *ngTemplateOutlet="treeTpl; context:{ $implicit: cat, level: 0 }">
@@ -34,14 +28,11 @@
 
   <!-- RIGHT -->
   <main class="content">
-
     <div *ngIf="!selectedCategory" class="empty">
       <h2>Select a category</h2>
       <p>Choose a category from the left to manage it.</p>
     </div>
-
     <div *ngIf="selectedCategory">
-
       <div class="header">
         <div>
           <span class="tag">SUBCATEGORY</span>

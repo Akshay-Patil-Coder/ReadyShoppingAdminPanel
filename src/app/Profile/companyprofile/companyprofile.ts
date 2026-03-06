@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, ElementRef, OnDestroy, OnInit, Renderer2 } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { NgbDropdownModule } from '@ng-bootstrap/ng-bootstrap';
 import { SharedModule } from 'primeng/api';
@@ -9,6 +9,8 @@ import { Company } from 'src/app/demo/MasterCompanyServices/company';
 import { ToastrService } from 'ngx-toastr';
 import { Globalservice } from 'src/app/core/global_service/globalservice';
 import { NavigationService } from 'src/app/theme/layout/admin-layout/navigation/navigation-service';
+import { Subscription } from 'rxjs';
+import { ChangeDetectorRef } from '@angular/core';
 
 @Component({
   selector: 'app-companyprofile',
@@ -23,7 +25,7 @@ import { NavigationService } from 'src/app/theme/layout/admin-layout/navigation/
   templateUrl: './companyprofile.html',
   styleUrl: './companyprofile.scss'
 })
-export class Companyprofile implements OnInit {
+export class Companyprofile implements OnInit, OnDestroy {
   companyForm: FormGroup;
   companyData: any;
   assignedAccess: any;
@@ -38,8 +40,11 @@ export class Companyprofile implements OnInit {
   currentEditingCompanyId: any = '';
   AllReadyFunctionallityName: any = [];
   imageVersion: number = Date.now();
+  stepStatus: boolean[] = [false, false, false, false];
 
-  constructor(private companyprofileservice: Companyprofileservice, private fb: FormBuilder, private CompanyService: Company, private toastr: ToastrService, private globalservice: Globalservice, private navigationService: NavigationService,) {
+  private sub!: Subscription;
+
+  constructor(private cdr: ChangeDetectorRef, private el: ElementRef, private renderer: Renderer2, private companyprofileservice: Companyprofileservice, private fb: FormBuilder, private CompanyService: Company, private toastr: ToastrService, private globalservice: Globalservice, private navigationService: NavigationService,) {
     this.companyForm = this.fb.group({
       CompanyName: ['', Validators.required],
       CompanyLogo: [''],
@@ -70,12 +75,16 @@ export class Companyprofile implements OnInit {
   }
 
   ngOnInit(): void {
+    // this.displayupadte = true;
 
-    this.navigationService.selectedCompany$.subscribe(company => {
+    this.sub = this.navigationService.selectedCompany$.subscribe(company => {
       if (company) {
         this.loadCompanyById(company.CompanyId || company._id);
       }
     });
+
+
+
 
     // page reload case
     const companyId = localStorage.getItem('companyId');
@@ -86,6 +95,55 @@ export class Companyprofile implements OnInit {
     this.getcompanydetails();
     this.loadfunctinaty();
   }
+
+
+
+  ngOnDestroy(): void {
+
+    if (this.sub) {
+      this.sub.unsubscribe();
+    }
+  }
+
+
+
+  isStepComplete(step: number): boolean {
+    switch (step) {
+      case 0: // Identity step
+        return !!(
+          this.companyForm.get('CompanyName')?.valid &&
+          this.companyForm.get('Contact_person_name')?.valid &&
+          this.companyForm.get('Email')?.valid &&
+          this.companyForm.get('Phone')?.valid
+        );
+
+      case 1: // Address step
+        return !!(
+          this.companyForm.get('Street')?.valid &&
+          this.companyForm.get('City')?.valid &&
+          this.companyForm.get('State')?.valid &&
+          this.companyForm.get('Country')?.valid
+        );
+
+      case 2: // Access step
+        // Check if at least one functionality is selected
+        const functionalities = this.functionalities;
+        if (!functionalities || functionalities.length === 0) return false;
+
+        for (let i = 0; i < functionalities.length; i++) {
+          const control = functionalities.at(i);
+          if (control && control.value === true) return true;
+        }
+        return false;
+
+      case 3: // Bank step (optional, always considered complete)
+        return true;
+
+      default:
+        return false;
+    }
+  }
+
 
   loadCompanyById(companyId: any) {
     try {
@@ -141,17 +199,17 @@ export class Companyprofile implements OnInit {
   imageBaseUrl = this.globalservice.baseUrl + "/CompanyLogos/"
 
   onFileSelect(event: any) {
-    const file = event.target.files?.[0] ?? null;
 
     if (this.selectedFilePreview) {
       URL.revokeObjectURL(this.selectedFilePreview);
-      this.selectedFilePreview = null;
     }
 
+    const file = event.target.files?.[0] ?? null;
+
     this.selectedFile = file;
+
     if (file) {
       this.selectedFilePreview = URL.createObjectURL(file);
-
     }
   }
 
@@ -271,7 +329,7 @@ export class Companyprofile implements OnInit {
       BranchName: '',
       MICR: '',
       BankState: '',
-      BankAddress: ''
+      Address: ''
     });
     let IFSC = this.companyForm.get('IFSC')?.value;
     try {
@@ -284,7 +342,7 @@ export class Companyprofile implements OnInit {
               BranchName: res.BRANCH || '',
               MICR: res.MICR || '',
               BankState: res.STATE || '',
-              BankAddress: res.ADDRESS || ''
+              Address: res.ADDRESS || ''
             });
           }
         },
@@ -295,48 +353,49 @@ export class Companyprofile implements OnInit {
     }
   }
 
-  closedialog() {
+  closedialog(): void {
+    console.log("Closing dialog...");
     this.displayupadte = false;
+
+    this.reloadCompanyData();
   }
 
-  onEditCompany(c: any) {
-    this.currentEditingCompanyId = c._id;
-    this.domaininput = !!c.PredifinedDomain;
-    this.msgofnodomain = !this.domaininput;
+  reloadCompanyData() {
+    const companyId = localStorage.getItem('companyId');
+    if (companyId) {
+      this.loadCompanyById(companyId);
+    }
+    this.getcompanyprofile();
+    this.getcompanydetails();
+  }
+
+  onEditCompany(company: any) {
+    console.warn("Edit clicked", company);
+
+    this.currentEditingCompanyId = company._id || company.CompanyId;
 
     this.companyForm.patchValue({
-      CompanyName: c.CompanyName ?? '',
-      PredifinedDomain: c.PredifinedDomain ?? '',
-      Street: c.Street ?? '',
-      City: c.City ?? '',
-      State: c.State ?? '',
-      Country: c.Country ?? '',
-      PostalCode: c.PostalCode ?? '',
-      Phone: c.Phone ?? '',
-      Email: c.Email ?? '',
-      PanCardNo: c.PanCardNo ?? '',
-      GstNo: c.GstNo ?? '',
-      Contact_person_name: c.contact_person_name ?? c.Contact_person_name ?? '',
-      Latitude: c.Latitude ?? '',
-      Longitude: c.Longitude ?? '',
-      IFSC: c.BankDetails?.IFSC ?? '',
-      AccountNumber: c.BankDetails?.AccountNumber ?? '',
-      BankName: c.BankDetails?.BankName ?? '',
-      BranchName: c.BankDetails?.BranchName ?? '',
-      MICR: c.BankDetails?.MICR ?? '',
-      BankState: c.BankDetails?.BankState ?? '',
-      Address: c.BankDetails?.Address ?? ''
+      CompanyName: company.CompanyName,
+      PredifinedDomain: company.PredifinedDomain,
+      Street: company.Street,
+      City: company.City,
+      State: company.State,
+      Country: company.Country,
+      PostalCode: company.PostalCode,
+      Phone: company.Phone,
+      Email: company.Email,
+      PanCardNo: company.PanCardNo,
+      GstNo: company.GstNo,
+      Contact_person_name: company.Contact_person_name,
+      IFSC: company.BankDetails?.IFSC,
+      AccountNumber: company.BankDetails?.AccountNumber,
+      BankName: company.BankDetails?.BankName,
+      BranchName: company.BankDetails?.BranchName,
+      BankState: company.BankDetails?.BankState,
+      Address: company.BankDetails?.Address  
     });
 
-    if (c.CompanyLogo) {
-      this.selectedFilePreview = this.imageBaseUrl + c.CompanyLogo + '?v=' + this.imageVersion;
-    } else {
-      this.selectedFilePreview = null;
-    }
-
-    this.getfunctionlity(c._id).then(() => {
-      this.displayupadte = true;
-    });
+    this.openDialog();
   }
 
 
@@ -550,4 +609,135 @@ export class Companyprofile implements OnInit {
     });
     this.AllReadyHaveAccessFunctionallity = selectedIds;
   }
+
+
+  cur: number = 0;
+  total: number = 4;
+
+
+  closeDialog(): void {
+    const overlay = document.getElementById('overlay');
+    if (overlay) {
+      overlay.classList.remove('open');
+    }
+    document.body.style.overflow = '';
+  }
+
+  handleOv(event: any): void {
+    const overlay = document.getElementById('overlay');
+    if (event.target === overlay) {
+      this.closeDialog();
+    }
+  }
+
+  goStep(n: number): void {
+    this.cur = n;
+    this.cdr.detectChanges();
+  }
+
+
+  setDomain(yes: boolean, btn: HTMLElement): void {
+
+    document.querySelectorAll('.tog-btn').forEach(b => {
+      b.classList.remove('on');
+    });
+
+    btn.classList.add('on');
+
+    const domField = document.getElementById('domField');
+    if (domField) {
+      domField.style.display = yes ? '' : 'none';
+    }
+  }
+
+ 
+  togAcc(el: HTMLElement): void {
+
+    el.classList.toggle('on');
+
+    const checkbox = el.querySelector('input') as HTMLInputElement;
+
+    if (checkbox) {
+      checkbox.checked = el.classList.contains('on');
+    }
+  }
+
+ 
+  previewLogo(event: any): void {
+
+    const file = event.target.files[0];
+
+    if (!file) return;
+
+    const reader = new FileReader();
+
+    reader.onload = (e: any) => {
+
+      const thumb = document.querySelector('.logo-thumb');
+
+      if (thumb) {
+        thumb.innerHTML = `<img src="${e.target.result}" alt="preview"/>`;
+      }
+    };
+
+    reader.readAsDataURL(file);
+  }
+
+
+  openDialog(): void {
+    this.displayupadte = true;
+    this.cur = 0;
+    this.stepStatus = [false, false, false, false];
+  }
+
+
+  nextStep() {
+    if (this.cur === 0) {
+      if (!this.isStepComplete(0)) {
+        this.toastr.warning('Please fill all required fields in Identity step');
+        ['CompanyName', 'Contact_person_name', 'Email', 'Phone'].forEach(field => {
+          this.companyForm.get(field)?.markAsTouched();
+        });
+        return;
+      }
+      this.stepStatus[0] = true;
+    } else if (this.cur === 1) {
+      if (!this.isStepComplete(1)) {
+        this.toastr.warning('Please fill all required address fields');
+        ['Street', 'City', 'State', 'Country'].forEach(field => {
+          this.companyForm.get(field)?.markAsTouched();
+        });
+        return;
+      }
+      this.stepStatus[1] = true;
+    } else if (this.cur === 2) {
+      if (!this.isStepComplete(2)) {
+        this.toastr.warning('Please select at least one module');
+        return;
+      }
+      this.stepStatus[2] = true;
+    }
+
+    if (this.cur < this.total - 1) {
+      this.cur++;
+    } else {
+      this.onUpdateCompany();
+    }
+
+    this.cdr.detectChanges();
+  }
+
+  prevStep() {
+    if (this.cur > 0) {
+      this.stepStatus[this.cur] = false;
+
+      this.cur--;
+
+      this.cdr.detectChanges();
+    }
+  }
+
+
 }
+
+

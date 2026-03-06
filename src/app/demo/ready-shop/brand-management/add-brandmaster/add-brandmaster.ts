@@ -56,6 +56,11 @@ export class AddBrandmaster implements OnInit {
     this.edite()
   }
 
+
+  goBack() {
+    this.router.navigate(['/ready-shop/brand-management']);
+  }
+
   edite = async () => {
     const action = this.route.snapshot.queryParamMap.get('action');
     const brandId = this.route.snapshot.queryParamMap.get('brandId');
@@ -127,6 +132,8 @@ export class AddBrandmaster implements OnInit {
     }
   }
 
+ 
+
   onFileChange(event: any) {
     const file = event.target.files[0];
     if (!file) return;
@@ -135,13 +142,16 @@ export class AddBrandmaster implements OnInit {
 
     const reader = new FileReader();
     reader.onload = () => {
-      const img = document.getElementById('imagePreview') as HTMLImageElement;
-      img.src = reader.result as string;
-      img.style.display = 'block';
+      this.imagePreviewSrc = reader.result as string;
     };
     reader.readAsDataURL(file);
   }
 
+  getSelectedHeadCategoryName(): string {
+    const id = this.brandForm.get('HeadCategoryId')?.value;
+    const cat = this.headCategoryList.find(c => c._id === id);
+    return cat?.categoryName || 'No category selected';
+  }
 
   getLeafImageUrl(leaf: any): string {
     if (leaf?.imageName) {
@@ -150,11 +160,11 @@ export class AddBrandmaster implements OnInit {
     return 'assets/images/Defult/image_not_found.png';
   }
 
+ 
+
   onImgError(event: any) {
-    (event.target as HTMLImageElement).src = 'assets/images/Defult/image_not_found.png';
+    event.target.src = 'assets/images/Defult/image_not_found.png';
   }
-
-
   onHeadCategoryChange(event: any) {
     try {
       this.selectedSubCategoryIds = []
@@ -174,13 +184,26 @@ export class AddBrandmaster implements OnInit {
     }
   }
 
+
+
   toggleLeaf(id: string, checked: boolean) {
-    if (checked) this.selectedSubCategoryIds.push(id);
-    else this.selectedSubCategoryIds = this.selectedSubCategoryIds.filter(x => x !== id);
+    if (checked) {
+      if (!this.selectedSubCategoryIds.includes(id)) {
+        this.selectedSubCategoryIds.push(id);
+      }
+    } else {
+      this.selectedSubCategoryIds =
+        this.selectedSubCategoryIds.filter(x => x !== id);
+    }
   }
 
 
   onSave() {
+    if (this.isEdit) {
+      this.onUpdate();
+      return;
+    }
+
     if (!this.brandForm.value.HeadCategoryId) {
       this.toastr.error('Please select category', 'Validation Error');
       return;
@@ -219,9 +242,7 @@ export class AddBrandmaster implements OnInit {
 
       this.brandservice.addbrands(fd).subscribe({
         next: (res: any) => {
-
           this.toastr.success('Brand saved successfully', 'Success');
-
           this.brandForm.reset();
           this.selectedSubCategoryIds = [];
           this.subCategorylist = [];
@@ -232,7 +253,6 @@ export class AddBrandmaster implements OnInit {
           setTimeout(() => {
             this.router.navigate(['/ready-shop/brand-management']);
           }, 600);
-
         },
         error: (error: any) => {
           this.toastr.error(error.error.message);
@@ -299,8 +319,14 @@ export class AddBrandmaster implements OnInit {
 
 
   onUpdate() {
+
     if (!this.brandForm.value.BrandName || this.brandForm.value.BrandName.trim() === '') {
       this.toastr.error('Please enter brand name', 'Validation Error');
+      return;
+    }
+
+    if (!this.selectedSubCategoryIds || this.selectedSubCategoryIds.length === 0) {
+      this.toastr.error('Please select at least one sub category', 'Validation Error');
       return;
     }
     try {
@@ -345,16 +371,22 @@ export class AddBrandmaster implements OnInit {
 
 
 
+
   getAllSubCategories() {
-    return [
+    const all = [
       ...(this.alreadyselectsubCategorylist || []),
       ...(this.subCategorylist || [])
     ];
 
+    const unique = new Map();
+    all.forEach(item => {
+      if (item?._id) {
+        unique.set(item._id, item);
+      }
+    });
+
+    return Array.from(unique.values());
   }
-
-
-
 
 
 }

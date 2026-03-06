@@ -96,6 +96,7 @@ export class BrandManagement implements OnInit {
         next: (res: any) => {
           try {
             this.allBrands = res?.data || res || [];
+            this.allBrands = this.allBrands.reverse();
             this.displayCards = [...this.allBrands];
 
           } catch (err: any) {
@@ -124,12 +125,12 @@ export class BrandManagement implements OnInit {
 
     if (!headId) return;
 
-   
+
     this.brandservice.getdropodownlisttree(headId).subscribe((res: any) => {
       this.buildCategoryPaths(res.data || []);
     });
 
-   
+
     const filters: any = {};
     filters.HeadCategoryId = headId;
     if (this.searchQuery) filters.BrandName = this.searchQuery;

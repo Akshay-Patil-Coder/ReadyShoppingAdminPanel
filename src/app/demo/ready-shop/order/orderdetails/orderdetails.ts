@@ -47,12 +47,11 @@ showFullJourney: { [key: number]: boolean } = {};
     try {
       this.orderservice.getuserorderdetails(this.productId).subscribe({
         next: (result: any) => {
-          console.log('.......hiii', result)
           this.data = result?.data[0]
         }
       })
     } catch (error: any) {
-      console.log('Excetion error', error)
+      console.error('Excetion error', error)
     }
   }
   getImageUrl(fileName: string): string {

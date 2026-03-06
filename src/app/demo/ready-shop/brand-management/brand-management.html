@@ -1,9 +1,9 @@
-<div class="card border-2">
+<!-- <div class="card border-2">
     <div class="card-body">
         <div class="row">
             <h5 class="mb-4 text-start">Search Brand List</h5>
 
-            <!-- 🔹 First Row: Two dropdowns side by side -->
+            🔹 First Row: Two dropdowns side by side
             <div class="row mb-3">
                 <div class="col-md-6">
                     <label for="headCategory" class="form-label fw-semibold">Select Head Category</label>
@@ -26,7 +26,7 @@
                 </div>
             </div>
 
-            <!-- 🔹 Second Row: Search box & button -->
+            🔹 Second Row: Search box & button
             <div class="row align-items-end">
                 <div class="col-md-8">
                     <label for="searchProduct" class="form-label fw-semibold">Search Brand</label>
@@ -50,16 +50,16 @@
 
 <div class="container mt-4">
     <div class="row g-4">
-        <!-- Card 1 -->
+        Card 1
         <div class="col-md-3" *ngFor="let leaf of displayCards">
             <div class="card product-card shadow-sm border-2">
-                <!-- Image -->
+                Image
                 <div class="card-img-top position-relative">
                     <img [src]="leaf.BrandImage ? (global.BrandImageImagePath+ leaf.BrandImage) : 'assets/images/Defult/image_not_found.png'"
                         [alt]="leaf.BrandName" (error)="onImgError($event)" class="img-fluid" />
 
 
-                    <!-- 3-dot dropdown (top-right) -->
+                    3-dot dropdown (top-right)
                     <div class="position-absolute top-0 end-0 m-2">
                         <div ngbDropdown class="d-inline-block">
                             <button class="btn btn-sm btn-light p-0 border-0" ngbDropdownToggle>
@@ -76,16 +76,148 @@
                         </div>
                     </div>
                 </div>
-                <!-- Card Body -->
+                Card Body
                 <div class="card-body text-center">
                     <h5 class="text-primary mb-1">{{ leaf.BrandName }}</h5>
                 </div>
 
             </div>
         </div>
-        <!-- show message if no cards -->
+        show message if no cards
         <div *ngIf="displayCards.length === 0" class="col-12">
             <p class="text-muted">No Brands to display.</p>
         </div>
 
+    </div> -->
+
+
+
+
+
+<div class="brand-management-container">
+    <!-- Header -->
+   <div class="card header-card mb-4">
+    <div class="card-body">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <h5 class="fw-bold mb-1">Brand Management</h5>
+          <p class="text-muted small mb-0">Catalog / <span class="text-primary">Brands</span></p>
+        </div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-primary" (click)="addBrand()">
+            <i class="fa-solid fa-plus me-1"></i>New Brand
+          </button>
+        </div>
+      </div>
     </div>
+  </div>
+
+    <!-- Stats Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-icon bg-soft-primary">
+                    <i class="fa-solid fa-tag"></i>
+                </div>
+                <div>
+                    <div class="stat-value">{{allBrands.length}}</div>
+                    <div class="stat-label">Total Brands</div>
+                </div>
+            </div>
+        </div>
+       
+        <!-- <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-icon bg-soft-info">
+                    <i class="fa-solid fa-folder"></i>
+                </div>
+                <div>
+                     <div class="stat-value">{{totalCategories}}</div> 
+                    <div class="stat-label">Categories Linked</div>
+                </div>
+            </div>
+        </div> -->
+    </div>
+
+    <!-- Filters Section -->
+    <div class="filters-card mb-4">
+        <div class="filters-header">
+            <h6 class="fw-semibold mb-0">Search Brand List</h6>
+        </div>
+        <div class="filters-body">
+            <div class="row g-3">
+                <!-- First Row: Category Dropdowns -->
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Select Head Category</label>
+                    <select class="form-select" (change)="onHeadCategoryChange($event)">
+                        <option value="" selected>-- Select Head Category --</option>
+                        <option *ngFor="let cat of headCategoryList" [value]="cat._id">
+                            {{cat.categoryName}}
+                        </option>
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Select Sub Category</label>
+                    <select class="form-select" (change)="onSubCategoryChange($event)">
+                        <option value="" selected>-- Choose Sub Category --</option>
+                        <option *ngFor="let option of categoryOptions" [value]="option._id">
+                            {{ option.label }}
+                        </option>
+                    </select>
+                </div>
+
+                <!-- Second Row: Search and Add Button -->
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Search Brand</label>
+                    <div class="search-wrapper">
+                        <i class="fa-solid fa-search search-icon"></i>
+                        <input type="text" class="form-control search-input" placeholder="Search brands..."
+                            (input)="onSearch($event.target.value)" />
+                    </div>
+                </div>
+        
+            </div>
+        </div>
+    </div>
+
+    <!-- Brand Grid -->
+    <div class="row g-3">
+        <div class="col-12"*ngIf="displayCards.length === 0">
+            <div class="text-center py-5">
+                <div class="empty-icon mb-3">🏷️</div>
+                <p class="text-muted">No brands found</p>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-lg-4 col-md-6" *ngFor="let leaf of displayCards">
+            <div class="brand-card">
+                <!-- Brand Image with Actions -->
+                <div class="brand-image-wrapper">
+                    <img [src]="leaf.BrandImage ? (global.BrandImageImagePath + leaf.BrandImage) : 'assets/images/Defult/image_not_found.png'"
+                        [alt]="leaf.BrandName" (error)="onImgError($event)" class="brand-image" />
+
+                    <!-- Three Dots Dropdown -->
+                    <div class="brand-actions" ngbDropdown container="body">
+                        <button class="btn btn-light btn-sm" ngbDropdownToggle>
+                            <i class="fa-solid fa-ellipsis-vertical"></i>
+                        </button>
+                        <div ngbDropdownMenu>
+                            <button class="dropdown-item" (click)="editBrand(leaf._id)">
+                                <i class="fa-regular fa-pen-to-square me-2"></i>Edit
+                            </button>
+                            <button class="dropdown-item text-danger">
+                                <i class="fa-regular fa-trash-can me-2"></i>Delete
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Brand Info -->
+                <div class="brand-info">
+                    <h6 class="brand-name">{{leaf.BrandName}}</h6>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

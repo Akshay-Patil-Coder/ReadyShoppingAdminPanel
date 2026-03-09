@@ -50,6 +50,10 @@ export class Companymanagement implements OnInit {
 
   selectedCompany: any = null;
   displayInfo: boolean = false;
+
+  cur: number = 0;
+  stepStatus: boolean[] = [false, false, false, false];
+
   constructor(private fb: FormBuilder, private global: Globalservice, private toastr: ToastrService, private modalService: NgbModal, private CompanyService: Company) {
     this.imageBaseUrl = this.global.imageBaseUrl
     this.companyForm = this.fb.group({
@@ -60,7 +64,7 @@ export class Companymanagement implements OnInit {
       City: ['', Validators.required],
       State: ['', Validators.required],
       Country: ['', Validators.required],
-      PostalCode: [''],
+      PostalCode: ['', Validators.required],
       Phone: ['', Validators.required],
       Email: ['', [Validators.required, Validators.email]],
       PanCardNo: [''],
@@ -87,6 +91,24 @@ export class Companymanagement implements OnInit {
   }
 
 
+  goStep(step: number) {
+    if (step <= this.cur || this.stepStatus[step - 1]) {
+      this.cur = step;
+    }
+  }
+
+  nextStep() {
+    if (this.cur < 3) {
+      this.stepStatus[this.cur] = true;
+      this.cur++;
+    }
+  }
+  prevStep() {
+    if (this.cur > 0) {
+      this.stepStatus[this.cur] = false;
+      this.cur--;
+    }
+  }
 
   togglePassword() {
     this.showPassword = !this.showPassword;
@@ -103,6 +125,8 @@ export class Companymanagement implements OnInit {
   closedialog = async () => {
 
     await this.ResetDataOnAddCompany();
+    this.cur = 0;
+    this.stepStatus = [false, false, false, false];
     this.displayupadte = false;
   }
 
@@ -268,6 +292,12 @@ export class Companymanagement implements OnInit {
   showupadatemodal() {
     this.isEditing = false;
     this.currentEditingCompanyId = null;
+    this.cur = 0;
+    this.stepStatus = [false, false, false, false];
+
+    this.domaininput = false;
+    this.msgofnodomain = false;
+
     this.displayupadte = true;
     this.ResetDataOnAddCompany()
     this.companyForm.get('PredifinedDomain')?.disable();
@@ -315,6 +345,9 @@ export class Companymanagement implements OnInit {
     this.domaininput = false
     this.msgofnodomain = false
     this.selectedCompany = null;
+
+    this.cur = 0;
+    this.stepStatus = [false, false, false, false];
   }
 
   loadCompanies() {

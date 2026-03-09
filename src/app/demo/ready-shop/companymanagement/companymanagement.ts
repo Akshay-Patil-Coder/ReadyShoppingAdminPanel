@@ -54,6 +54,9 @@ export class Companymanagement implements OnInit {
   cur: number = 0;
   stepStatus: boolean[] = [false, false, false, false];
 
+  searchTimer: any;
+  searchText: string = '';
+
   constructor(private fb: FormBuilder, private global: Globalservice, private toastr: ToastrService, private modalService: NgbModal, private CompanyService: Company) {
     this.imageBaseUrl = this.global.imageBaseUrl
     this.companyForm = this.fb.group({
@@ -738,5 +741,35 @@ export class Companymanagement implements OnInit {
   }
 
 
+  onSearchCompany(query: string) {
 
+    const searchText = query?.trim() || '';
+    clearTimeout(this.searchTimer);
+
+    this.searchTimer = setTimeout(() => {
+
+      if (!searchText) {
+        this.loadCompanies();
+        return;
+      }
+
+      this.CompanyService.searchCompanies(searchText).subscribe({
+        next: (res: any) => {
+
+          this.companies = res?.data?.filter((c: any) =>
+            c.CompanyName?.toLowerCase().includes(searchText.toLowerCase())
+          ) || [];
+
+          this.first = 0;
+          this.updateDisplayedCompanies();
+
+        },
+        error: () => {
+          this.companies = [];
+          this.updateDisplayedCompanies();
+        }
+      });
+
+    }, 200);
+  }
 }

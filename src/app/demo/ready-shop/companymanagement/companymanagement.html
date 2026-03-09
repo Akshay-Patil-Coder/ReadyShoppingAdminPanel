@@ -7,7 +7,7 @@
         <div class="form-group d-flex col-md-12 justify-content-end">
           <button type="button" class="btn btn-primary genrate-button"
             (click)="isEditing = false; currentEditingCompanyId = null; showupadatemodal()">
-            <i class="fas fa-plus me-2"></i> Add New Company Management
+            <i class="fas fa-plus me-2"></i> Add New Company
           </button>
         </div>
       </div>
@@ -22,7 +22,8 @@
         <span class="records-count">{{ companies.length }} records</span>
         <div class="search-wrapper">
           <i class="fas fa-search search-icon"></i>
-          <input type="text" class="search-input" placeholder="Search Company Name.." />
+          <input type="text" class="search-input" placeholder="Search Company Name.."
+            (input)="onSearchCompany($event.target.value)" />
         </div>
       </div>
     </div>
@@ -611,8 +612,3 @@
 
   </div>
 </p-dialog>
-
-
-
-
-

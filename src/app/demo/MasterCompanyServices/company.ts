@@ -125,4 +125,13 @@ export class Company {
     );
   }
 
+
+
+  searchCompanies(companyName: string): Observable<any> {
+    return this.http.get(
+      `${this.baseUrl}/companies/getcompanies?search=${companyName}`,
+      this.globalservice.gettoken()
+    );
+  }
+
 }

@@ -152,6 +152,7 @@ export class ProductCategory {
   }
 
   editCategory(id: string) {
+    console.log("edit id.........",id)
     this.isEditMode = true;
     this.imagePreviewUrl = '';
     const category = this.findCategoryById(this.categoryData, id);
@@ -209,10 +210,12 @@ export class ProductCategory {
     const formData = new FormData();
     const data = this.categoryForm.value;
 
-    if (this.file) formData.append('image', this.file);
+    if (this.file) {
+      formData.append('image', this.file);
+    }
     formData.append('companyId', this.companyId);
     formData.append('categoryName', data.categoryName);
-    formData.append('Description', data.categoryDescription);
+    formData.append('Description', data.categoryDescription || '');
     formData.append('categoryLevel', data.categoryLevel);
     if (data.parentId) {
       formData.append('parentCategoryId', data.parentId);
@@ -228,9 +231,10 @@ export class ProductCategory {
             this.loadCategories();
             setTimeout(() => {
               const updatedCategory = this.findCategoryById(this.categoryData, updatedId);
-              this.selectedCategory = updatedCategory;
+              if (updatedCategory) {
+                this.selectedCategory = updatedCategory;
+              }
             }, 300);
-
             this.resetImageState();
           }
         },

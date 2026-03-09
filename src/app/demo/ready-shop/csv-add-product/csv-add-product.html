@@ -445,18 +445,14 @@
 
                         <!-- CSV VARIANT IMAGES -->
                         <div class="d-flex gap-2 flex-wrap mt-2">
-
                             <div class="position-relative"
                                 *ngFor="let img of getMatchedVariantImages(fi,i); let vi=index">
-
                                 <img [src]="getFileUrl(img)" width="80" height="80" class="border rounded"
                                     (error)="onImageError($event)">
-
                                 <button type="button" class="btn btn-danger btn-sm position-absolute top-0 end-0"
                                     (click)="removeVariantCsvImage(fi,i,img)">
                                     ×
                                 </button>
-
                             </div>
 
                         </div>
@@ -464,7 +460,6 @@
                         <!-- UPLOADED EXTRA VARIANT IMAGES -->
                         <div *ngIf="extraVariantImagePreviews[fi + '_' + i]?.length"
                             class="d-flex gap-2 flex-wrap mt-2">
-
                             <div class="position-relative"
                                 *ngFor="let img of extraVariantImagePreviews[fi + '_' + i]; let vi=index">
                                 <img [src]="img" width="80" height="80" class="border rounded">
@@ -511,17 +506,13 @@
                                             {{ v.VariantName }}
                                         </option>
                                     </select>
-
                                     <input class="form-control" style="width:40%" formControlName="variantValue"
                                         placeholder="Variant Value" />
-
                                     <button type="button" class="btn btn-danger btn-sm"
                                         (click)="removeVariantField(form, i, vi)">
                                         X
                                     </button>
-
                                 </div>
-
                             </ng-container>
 
                         </div>

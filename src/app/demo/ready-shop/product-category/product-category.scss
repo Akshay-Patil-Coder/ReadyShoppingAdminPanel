@@ -1,4 +1,3 @@
-/* ================= ROOT ================= */
 * {
   box-sizing: border-box;
 }
@@ -55,7 +54,7 @@
   font-size: 16px;
 
   span {
-    color: #4f46e5;
+    color: #1677FF;
   }
 }
 
@@ -64,7 +63,7 @@
   color: #9ca3af;
 
   span {
-    color: #4f46e5;
+    color: #1677FF;
     font-weight: 600;
     margin-left: 6px;
   }
@@ -79,14 +78,14 @@
 .pill {
   font-size: 12px;
   font-weight: 600;
-  color: #4f46e5;
+  color: #1677FF;
   background: #eef2ff;
   padding: 4px 12px;
   border-radius: 999px;
 }
 
 .primary {
-  background: linear-gradient(135deg, #4f46e5, #6366f1);
+  background: linear-gradient(135deg, #1677FF, #1680FF);
   color: #fff;
   border: none;
   border-radius: 10px;
@@ -146,7 +145,7 @@
 
   &.active {
     background: #eef2ff;
-    color: #4f46e5;
+    color: #1677FF;
     font-weight: 600;
   }
 }
@@ -164,7 +163,7 @@
   font-weight: 600;
   padding: 2px 6px;
   background: #eef2ff;
-  color: #4f46e5;
+  color: #1677FF;
   border-radius: 6px;
 }
 
@@ -202,7 +201,7 @@
 .tag {
   font-size: 11px;
   font-weight: 700;
-  color: #4f46e5;
+  color: #1677FF;
   background: #eef2ff;
   padding: 4px 10px;
   border-radius: 999px;
@@ -252,7 +251,7 @@
 }
 
 .tree-row.active .dot {
-  background: #4f46e5; 
+  background: #1677FF; 
   box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.18); 
 }
 
@@ -262,7 +261,7 @@
 }
 
 .tree-row.active:hover .dot {
-  background: #4f46e5;
+  background: #1677FF;
 }
 .arrow {
   width: 14px;
@@ -420,7 +419,7 @@
         width: 10px;
         height: 10px;
         border-radius: 50%;
-        background: linear-gradient(135deg, #4f46e5, #6366f1);
+        background: linear-gradient(135deg, #1677FF, #1680FF);
       }
     }
 
@@ -454,7 +453,7 @@
     transition: all 0.2s;
 
     &:focus {
-      border-color: #4f46e5;
+      border-color: #1677FF;
       box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.12);
     }
 
@@ -518,7 +517,7 @@
   }
 
   .btn-primary {
-    background: linear-gradient(135deg, #4f46e5, #6366f1);
+    background: linear-gradient(135deg, #1677FF, #1680FF);
     border: none;
     font-weight: 800;
     padding: 8px 22px;

@@ -372,7 +372,7 @@
                                 Valid Email is required
                             </div>
                         </div>
-                        
+
                         <div class="fd">
                             <label>Phone <span class="req">*</span></label>
                             <input type="text" formControlName="Phone" placeholder="+91 98765 43210">
@@ -442,15 +442,19 @@
                             </div>
                         </div>
                         <div class="fd">
-                            <label>Postal Code</label>
+                            <label>Postal Code <span class="req">*</span></label>
                             <input type="text" formControlName="PostalCode" placeholder="411001">
+                            <div class="error-msg"
+                                *ngIf="companyForm.get('PostalCode')?.invalid && companyForm.get('PostalCode')?.touched">
+                                PostalCode is required
+                            </div>
                         </div>
                     </div>
                 </div>
 
                 <!-- STEP 3: Access -->
                 <div class="form-step" [class.active]="cur===2">
-                    <div class="fh" >
+                    <div class="fh">
                         <i class="fas fa-key"></i> Module Access
                     </div>
                     <div class="note">Select at least one module to grant access to this company.</div>
@@ -504,7 +508,8 @@
                     <div class="fr c2">
                         <div class="fd">
                             <label>MICR Code</label>
-                            <input type="text" formControlName="MICR" placeholder="Enter 9 Digit MICR Code (e.g. 411240009)">
+                            <input type="text" formControlName="MICR"
+                                placeholder="Enter 9 Digit MICR Code (e.g. 411240009)">
                         </div>
                         <div class="fd">
                             <label>Bank State</label>

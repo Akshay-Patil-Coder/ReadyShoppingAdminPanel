@@ -1,430 +1,618 @@
+<div class="cc-wrap">
 
-<div class="card border-2">
-  <div class="card-body">
-    <div class="row">
-      <div class="form-group d-flex col-md-12 justify-content-end">
-        <!-- reset editing flags when opening modal for a new company -->
-        <button type="button" class="btn btn-primary genrate-button"
-          (click)="isEditing = false; currentEditingCompanyId = null; showupadatemodal()">
-          <i class="fas fa-plus me-2"></i> Add New Company Management
-        </button>
-      </div>
-    </div>
-  </div>
-</div>
-
-
-
-<div class="card mt-3">
-  <div class="card-header">
-    Company List
-  </div>
-  <div class="table-responsive-custom">
+  <!-- Card 1: Add New Company Button -->
+  <div class="card border-2">
     <div class="card-body">
-      <table class="table table-hover align-middle">
-        <thead class="table-light">
-          <tr>
-            <th>#</th>
-            <th>Logo</th>
-            <th>Company Name</th>
-            <th>Phone</th>
-            <th>Email</th>
-            <th class="text-center">Actions</th>
-          </tr>
-        </thead>
-
-        <tbody>
-          <tr *ngFor="let c of displayedCompanies; let i = index" (click)="viewCompany(c)">
-            <td>{{ first + i + 1 }}</td>
-
-            <!-- ✅ Company Logo in Circle -->
-            <td class="text-center">
-              <img [src]="imageBaseUrl + c.CompanyLogo" alt="Logo" class="company-logo" />
-            </td>
-
-            <td>{{ c.CompanyName }}</td>
-            <td>{{ c.Phone }}</td>
-            <td>{{ c.Email }}</td>
-
-            <!-- ✅ 3-dot dropdown -->
-            <td>
-              <div ngbDropdown class="d-inline-block" (click)="$event.stopPropagation()">
-                <button class="btn btn-light btn-sm p-1" ngbDropdownToggle [class.dropdown-toggle]="false">
-                  <i class="fa-solid fa-ellipsis-vertical"></i>
-                </button>
-                <div ngbDropdownMenu class="dropdown-menu-end">
-                  <!-- call onEditCompany (note: function name in TS should match) -->
-                  <button class="dropdown-item" (click)="onEditCompany(c)">
-                    <i class="fa-solid fa-edit me-2"></i>Edit
-                  </button>
-                  <button class="dropdown-item" (click)="onDeleteCompany(c)">
-                    <i class="fa-solid fa-trash me-2"></i>Delete
-                  </button>
-                </div>
-              </div>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-
-      <div *ngIf="companies.length === 0" class="text-center text-muted py-3">
-        No companies found.
+      <div class="row">
+        <div class="form-group d-flex col-md-12 justify-content-end">
+          <button type="button" class="btn btn-primary genrate-button"
+            (click)="isEditing = false; currentEditingCompanyId = null; showupadatemodal()">
+            <i class="fas fa-plus me-2"></i> Add New Company Management
+          </button>
+        </div>
       </div>
-
     </div>
   </div>
 
-  <div class="card flex justify-center">
-    <p-paginator (onPageChange)="onPageChange($event)" [first]="first" [rows]="rows" [rowsPerPageOptions]="[10]"
-      [totalRecords]="companies.length" />
+
+  <div class="card mt-3">
+    <div class="card-header">
+      <span>Company List</span>
+      <div class="header-actions">
+        <span class="records-count">{{ companies.length }} records</span>
+        <div class="search-wrapper">
+          <i class="fas fa-search search-icon"></i>
+          <input type="text" class="search-input" placeholder="Search Company Name.." />
+        </div>
+      </div>
+    </div>
+
+    <div class="table-responsive-custom">
+      <div class="card-body p-0">
+        <table class="table table-hover align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>#</th>
+              <th>LOGO</th>
+              <th>COMPANY</th>
+              <th>PHONE</th>
+              <th>EMAIL</th>
+              <th class="text-center">ACTIONS</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr *ngFor="let c of displayedCompanies; let i = index" (click)="viewCompany(c)">
+              <td>{{ first + i + 1 }}</td>
+              <td>
+                <div class="logo-wrapper">
+                  <img [src]="imageBaseUrl + c.CompanyLogo" [alt]="Logo" class="company-logo"
+                    (onerror)="this.src='assets/default-logo.png'" />
+                  <span *ngIf="!c.CompanyLogo" class="company-initial" [style.background]="'#4a6cf7'">
+                    {{ c.CompanyName?.charAt(0) || 'C' }}
+                  </span>
+                </div>
+              </td>
+
+              <td>
+                <div class="company-info">
+                  <span class="company-name">{{ c.CompanyName }}</span>
+                  <span class="location-text">
+                    <i class="fas fa-map-marker-alt"></i>
+                    {{ c.City || 'Mumbai' }}, {{ c.Country || 'India' }}
+                  </span>
+                </div>
+              </td>
+
+              <td>
+                <div class="contact-item">
+                  <i class="fas fa-phone-alt"></i>
+                  <span>{{ c.Phone || '+91 98765 00001' }}</span>
+                </div>
+              </td>
+
+              <td>
+                <div class="contact-item">
+                  <i class="fas fa-envelope"></i>
+                  <span>{{ c.Email || 'info@company.com' }}</span>
+                </div>
+              </td>
+
+              <td class="text-center">
+                <div ngbDropdown class="d-inline-block" (click)="$event.stopPropagation()">
+                  <button class="btn btn-icon" ngbDropdownToggle [class.dropdown-toggle]="false">
+                    <i class="fa-solid fa-ellipsis-vertical"></i>
+                  </button>
+                  <div ngbDropdownMenu class="dropdown-menu-end">
+                    <button class="dropdown-item" (click)="onEditCompany(c)">
+                      <i class="fa-regular fa-pen-to-square me-2"></i>Edit
+                    </button>
+                    <button class="dropdown-item" (click)="onDeleteCompany(c)">
+                      <i class="fa-regular fa-trash-can me-2"></i>Delete
+                    </button>
+                  </div>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div *ngIf="companies.length === 0" class="empty-state">
+          <i class="fas fa-building empty-icon"></i>
+          <h4>No companies found</h4>
+          <p>Get started by adding your first company</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="pagination-footer">
+      <div class="showing-info">
+        <!-- Showing <span class="fw-semibold">{{ first + 1 }}-{{ Math.min(first + rows, companies.length) }}</span>  -->
+        of <span class="fw-semibold">{{ companies.length }}</span> companies
+      </div>
+      <p-paginator (onPageChange)="onPageChange($event)" [first]="first" [rows]="rows"
+        [rowsPerPageOptions]="[5, 10, 20]" [totalRecords]="companies.length" />
+    </div>
+  </div>
+
+
+</div>
+
+
+<!-- EDIT DIALOG -->
+<div class="overlay" *ngIf="displayupadte" (click)="handleOv($event)">
+  <div class="dialog" (click)="$event.stopPropagation()">
+    <!-- HEADER -->
+    <div class="dialog-top">
+      <span class="dialog-title">{{ isEditing ? 'Edit Company' : 'Add New Company' }}</span>
+      <button class="close-btn" (click)="closedialog()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+
+    <!-- STEPPER WITH COMPLETION INDICATORS -->
+    <div class="stepper">
+      <div class="st-item" [class.active]="cur===0" [class.done]="stepStatus[0]" (click)="goStep(0)">
+        <span class="st-num">
+          <span *ngIf="!stepStatus[0]">1</span>
+          <i *ngIf="stepStatus[0]" class="fas fa-check"></i>
+        </span>
+        <span class="st-label">Identity</span>
+      </div>
+      <div class="st-line" [class.done]="stepStatus[0]"></div>
+
+      <div class="st-item" [class.active]="cur===1" [class.done]="stepStatus[1]" (click)="goStep(1)">
+        <span class="st-num">
+          <span *ngIf="!stepStatus[1]">2</span>
+          <i *ngIf="stepStatus[1]" class="fas fa-check"></i>
+        </span>
+        <span class="st-label">Address</span>
+      </div>
+      <div class="st-line" [class.done]="stepStatus[1]"></div>
+
+      <div class="st-item" [class.active]="cur===2" [class.done]="stepStatus[2]" (click)="goStep(2)">
+        <span class="st-num">
+          <span *ngIf="!stepStatus[2]">3</span>
+          <i *ngIf="stepStatus[2]" class="fas fa-check"></i>
+        </span>
+        <span class="st-label">Access</span>
+      </div>
+      <div class="st-line" [class.done]="stepStatus[2]"></div>
+
+      <div class="st-item" [class.active]="cur===3" [class.done]="stepStatus[3]" (click)="goStep(3)">
+        <span class="st-num">
+          <span *ngIf="!stepStatus[3]">4</span>
+          <i *ngIf="stepStatus[3]" class="fas fa-check"></i>
+        </span>
+        <span class="st-label">Bank</span>
+      </div>
+    </div>
+
+    <!-- FORM -->
+    <form [formGroup]="companyForm" (ngSubmit)="isEditing ? onUpdateCompany() : onSubmit()">
+      <div class="dialog-body">
+        <!-- STEP 1: Identity -->
+        <div class="form-step" [class.active]="cur===0">
+          <!-- Logo upload -->
+          <div class="logo-strip" (click)="fileInput.click()">
+            <div class="logo-thumb">
+              <img *ngIf="selectedFilePreview" [src]="selectedFilePreview" alt="preview">
+              <img *ngIf="!selectedFilePreview && existingLogoUrl" [src]="existingLogoUrl + '?v=' + imageVersion"
+                alt="Current Logo">
+              <i *ngIf="!selectedFilePreview && !existingLogoUrl" class="fas fa-building"></i>
+            </div>
+            <div class="logo-txt">
+              <strong>Company Logo</strong>
+              <span>Click to upload (optional)</span>
+            </div>
+            <input #fileInput type="file" hidden (change)="onFileSelect($event)" accept="image/*">
+          </div>
+
+          <div class="fr">
+            <div class="fd">
+              <label>Company Name <span class="req">*</span></label>
+              <input type="text" formControlName="CompanyName" placeholder="Enter Company Name">
+              <div class="error-msg"
+                *ngIf="companyForm.get('CompanyName')?.invalid && companyForm.get('CompanyName')?.touched">
+                Company Name is required
+              </div>
+            </div>
+          </div>
+
+          <!-- Domain Toggle -->
+          <div class="tog-group">
+            <button type="button" class="tog-btn" [class.on]="domaininput" (click)="yesdomain()">
+              Yes, I have domain
+            </button>
+            <button type="button" class="tog-btn" [class.on]="msgofnodomain" (click)="nodomain()">
+              No domain
+            </button>
+          </div>
+
+          <!-- Domain Input (shown only if yesdomain) -->
+          <div class="fr" *ngIf="domaininput">
+            <div class="fd">
+              <label>Your Personal Company Domain <span class="req">*</span></label>
+              <input type="text" formControlName="PredifinedDomain" placeholder="http://companyname.in">
+            </div>
+          </div>
+
+          <div class="info-message" *ngIf="msgofnodomain">
+            Don't have a domain yet? No problem!
+          </div>
+        </div>
+
+        <!-- STEP 2: Address - FIXED UI -->
+        <div class="form-step" [class.active]="cur===1">
+          <div class="address-header">
+            <h4 class="section-title">Address / Personal Info</h4>
+            <button type="button" class="location-btn" (click)="useCurrentLocation()">
+              <i class="fas fa-map-marker-alt"></i>
+              Get Location
+            </button>
+          </div>
+
+          <div class="fr">
+            <div class="fd">
+              <label>Street <span class="req">*</span></label>
+              <input type="text" formControlName="Street" placeholder="Enter Street">
+              <div class="error-msg" *ngIf="companyForm.get('Street')?.invalid && companyForm.get('Street')?.touched">
+                Street is required
+              </div>
+            </div>
+          </div>
+
+          <div class="fr">
+            <div class="fd">
+              <label>City <span class="req">*</span></label>
+              <input type="text" formControlName="City" placeholder="Enter City">
+              <div class="error-msg" *ngIf="companyForm.get('City')?.invalid && companyForm.get('City')?.touched">
+                City is required
+              </div>
+            </div>
+          </div>
+
+          <div class="fr">
+            <div class="fd">
+              <label>State <span class="req">*</span></label>
+              <input type="text" formControlName="State" placeholder="Enter State">
+              <div class="error-msg" *ngIf="companyForm.get('State')?.invalid && companyForm.get('State')?.touched">
+                State is required
+              </div>
+            </div>
+          </div>
+
+          <div class="fr">
+            <div class="fd">
+              <label>Country <span class="req">*</span></label>
+              <input type="text" formControlName="Country" placeholder="Enter Country">
+              <div class="error-msg" *ngIf="companyForm.get('Country')?.invalid && companyForm.get('Country')?.touched">
+                Country is required
+              </div>
+            </div>
+          </div>
+
+          <div class="fr">
+            <div class="fd">
+              <label>Postal Code <span class="req">*</span></label>
+              <input type="text" formControlName="PostalCode" placeholder="Enter Postal Code">
+              <div class="error-msg"
+                *ngIf="companyForm.get('PostalCode')?.invalid && companyForm.get('PostalCode')?.touched">
+                Postal Code is required
+              </div>
+            </div>
+          </div>
+
+          <!-- Manual Address -->
+          <div class="fr">
+            <div class="fd">
+              <label>Manual Address</label>
+              <textarea formControlName="ManualAddress" placeholder="Enter Manual Address" rows="3"></textarea>
+            </div>
+          </div>
+
+          <div class="fr">
+            <div class="fd">
+              <label>Contact Person Name <span class="req">*</span></label>
+              <input type="text" formControlName="Contact_person_name" placeholder="Enter Contact Person Name">
+              <div class="error-msg"
+                *ngIf="companyForm.get('Contact_person_name')?.invalid && companyForm.get('Contact_person_name')?.touched">
+                Contact Person Name is required
+              </div>
+            </div>
+          </div>
+
+          <div class="fr">
+            <div class="fd">
+              <label>Phone No <span class="req">*</span></label>
+              <input type="text" formControlName="Phone" placeholder="Enter Phone Number">
+              <div class="error-msg" *ngIf="companyForm.get('Phone')?.invalid && companyForm.get('Phone')?.touched">
+                Phone is required
+              </div>
+            </div>
+          </div>
+
+          <div class="fr">
+            <div class="fd">
+              <label>Email <span class="req">*</span></label>
+              <input type="email" formControlName="Email" placeholder="Enter Email">
+              <div class="error-msg" *ngIf="companyForm.get('Email')?.invalid && companyForm.get('Email')?.touched">
+                Valid Email is required
+              </div>
+            </div>
+          </div>
+
+          <div class="fr">
+            <div class="fd">
+              <label>Pan Card Number</label>
+              <input type="text" formControlName="PanCardNo" placeholder="Enter PAN Card Number">
+            </div>
+          </div>
+
+          <div class="fr">
+            <div class="fd">
+              <label>GST No</label>
+              <input type="text" formControlName="GstNo" placeholder="Enter GST Number">
+            </div>
+          </div>
+
+
+
+          <!-- Password Field - FIXED UI -->
+          <div class="fr" *ngIf="!isEditing">
+            <div class="fd">
+              <label>Password <span class="req">*</span></label>
+              <div class="password-field">
+                <input [type]="showPassword ? 'text' : 'password'" class="form-control" formControlName="Password"
+                  placeholder="Enter Password">
+                <span class="password-toggle" (click)="togglePassword()">
+                  <i class="fa" [ngClass]="showPassword ? 'fa-eye-slash' : 'fa-eye'"></i>
+                </span>
+              </div>
+              <div class="error-msg"
+                *ngIf="companyForm.get('Password')?.invalid && companyForm.get('Password')?.touched">
+                Password is required
+              </div>
+            </div>
+          </div>
+
+
+        </div>
+
+        <!-- STEP 3: Access - FIXED UI -->
+        <div class="form-step" [class.active]="cur===2">
+          <div class="fh">
+            <i class="fas fa-key"></i> Module Access
+          </div>
+
+          <div class="note">Select at least one module to grant access to this company.</div>
+
+          <div class="access-modules">
+            <div *ngFor="let f of functionallityDetailList; let i = index" class="module-item">
+              <label class="module-label">
+                <input type="checkbox" [formControlName]="i"
+                  [checked]="AllReadyHaveAccessFunctionallity.includes(f._id)"
+                  (change)="OnChangeFunctionallity($event, f._id)">
+                <span class="module-name">{{ f.FunctionallityName }}</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="warning-message" *ngIf="AllReadyHaveAccessFunctionallity.length === 0">
+            ⚠️ Please select at least one Access. (You can still proceed)
+          </div>
+        </div>
+
+        <!-- STEP 4: Bank - FIXED UI -->
+        <div class="form-step" [class.active]="cur===3">
+          <div class="fh">
+            <i class="fas fa-university"></i> Bank Details — Optional
+          </div>
+
+          <div class="fr">
+            <div class="fd">
+              <label>IFSC Code</label>
+              <div class="ifsc-container">
+                <input type="text" formControlName="IFSC" placeholder="Enter IFSC code" class="ifsc-input">
+                <button type="button" class="ifsc-check-btn" (click)="checkIFSC()">Check IFSC</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="fr">
+            <div class="fd">
+              <label>Account Number</label>
+              <input type="text" formControlName="AccountNumber" placeholder="Enter Account Number">
+            </div>
+          </div>
+
+          <div class="fr">
+            <div class="fd">
+              <label>Bank Name</label>
+              <input type="text" formControlName="BankName" placeholder="Enter Bank Name">
+            </div>
+          </div>
+
+          <div class="fr">
+            <div class="fd">
+              <label>MICR Code</label>
+              <input type="text" formControlName="MICR" placeholder="Enter 9 Digit MICR Code (e.g. 411240009)">
+            </div>
+          </div>
+
+          <div class="fr">
+            <div class="fd">
+              <label>Branch Name</label>
+              <input type="text" formControlName="BranchName" placeholder="Enter Branch Name">
+            </div>
+          </div>
+
+          <div class="fr">
+            <div class="fd">
+              <label>Bank State</label>
+              <input type="text" formControlName="BankState" placeholder="Enter Bank State">
+            </div>
+          </div>
+
+          <div class="fr">
+            <div class="fd">
+              <label>Bank Address</label>
+              <textarea formControlName="BankAddress" placeholder="Enter Bank Address" rows="3"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FOOTER -->
+      <!-- FOOTER -->
+      <div class="dialog-foot">
+        <span class="step-ind">Step {{cur + 1}} of 4</span>
+        <div class="foot-btns">
+          <button type="button" class="btn btn-ghost" (click)="closedialog()">Cancel</button>
+          <button type="button" class="btn btn-primary" (click)="prevStep()" *ngIf="cur > 0">← Back</button>
+          <button type="button" class="btn btn-primary" (click)="nextStep()" *ngIf="cur < 3">Next →</button>
+          <button type="submit" class="btn btn-primary" *ngIf="cur === 3">{{ isEditing ? 'Update' : 'Save' }}</button>
+        </div>
+      </div>
+    </form>
   </div>
 </div>
 
 
-<!-- Info Popup for selected company -->
+
+
 <p-dialog header="Company Details" [draggable]="true" [styleClass]="'responsive-company-dialog'"
-  [(visible)]="displayInfo" [modal]="true" [style]="{ width: '90vw', maxWidth: '900px' }" (onHide)="closeInfo()"
+  [(visible)]="displayInfo" [modal]="true" [style]="{ width: '90vw', maxWidth: '860px' }" (onHide)="closeInfo()"
   [dismissableMask]="true" [breakpoints]="{'1024px':'70vw','768px':'90vw','480px':'98vw'}">
 
-  <div *ngIf="selectedCompany" class="p-3">
-    <div class="d-flex align-items-start gap-3 image-container">
-      <img [src]="imageBaseUrl + selectedCompany.CompanyLogo" alt="Logo"
-        style="width:96px;height:96px;object-fit:contain;border-radius:8px;" />
-      <div class="flex-grow-1">
-        <h5 class="mb-1">{{ selectedCompany.CompanyName }}</h5>
-        <div class="row">
-          <div class="col-6">
-            <p><strong>Street:</strong> {{ selectedCompany.Street || '—' }}</p>
-            <p><strong>City:</strong> {{ selectedCompany.City || '—' }}</p>
-            <p><strong>State:</strong> {{ selectedCompany.State || '—' }}</p>
-            <p><strong>Country:</strong> {{ selectedCompany.Country || '—' }}</p>
-            <p><strong>Postal Code:</strong> {{ selectedCompany.PostalCode || '—' }}</p>
-            <p *ngIf="selectedCompany.ManualAddress">
-              <strong>Manual Address:</strong> {{ selectedCompany.ManualAddress }}
-            </p>
+  <div *ngIf="selectedCompany" class="ci-wrap">
 
-          </div>
-          <div class="col-6">
-            <p><strong>Phone:</strong> {{ selectedCompany.Phone || '—' }}</p>
-            <p><strong>Email:</strong> {{ selectedCompany.Email || '—' }}</p>
-            <p><strong>GST No:</strong> {{ selectedCompany.GstNo || '—' }}</p>
-            <p><strong>Contact Person:</strong> {{ selectedCompany.Contact_person_name || '—' }}</p>
-          </div>
+    <!-- ── HERO ── -->
+    <div class="ci-hero">
+      <div class="ci-logo">
+        <img [src]="imageBaseUrl + selectedCompany.CompanyLogo" alt="Logo" />
+      </div>
+      <div class="ci-hero-body">
+        <h3 class="ci-name">{{ selectedCompany.CompanyName }}</h3>
+        <span class="ci-badge">Active</span>
+      </div>
+    </div>
+
+    <!-- ── INFO GRID ── -->
+    <div class="ci-grid">
+
+      <!-- ADDRESS -->
+      <div class="ci-card">
+        <div class="ci-card-title">
+          <i class="fas fa-map-marker-alt"></i> Address
         </div>
-
-        <div *ngIf="selectedCompany.BankDetails || selectedCompany.AccountNumber" class="mt-3">
-          <h6 class="mb-2">Bank Details</h6>
-          <div class="row">
-            <div class="col-6">
-              <p><strong>Bank Name:</strong> {{ selectedCompany.BankDetails?.BankName || selectedCompany.BankName || '—'
-                }}</p>
-              <p><strong>Branch Name:</strong> {{ selectedCompany.BankDetails?.BranchName || selectedCompany.BranchName
-                || '—' }}</p>
-              <p><strong>Account Number:</strong> {{ selectedCompany.BankDetails?.AccountNumber ||
-                selectedCompany.AccountNumber || '—' }}</p>
-              <p><strong>IFSC Code:</strong> {{ selectedCompany.BankDetails?.IFSC || selectedCompany.IFSC || '—' }}</p>
-            </div>
-            <div class="col-6">
-              <p><strong>MICR Code:</strong> {{ selectedCompany.BankDetails?.MICR || selectedCompany.MICR || '—' }}</p>
-              <p><strong>Bank State:</strong> {{ selectedCompany.BankDetails?.BankState || selectedCompany.BankState ||
-                '—' }}</p>
-              <p *ngIf="selectedCompany.BankDetails?.Address || selectedCompany.Address">
-                <strong>Bank Address:</strong>
-                {{ selectedCompany.BankDetails?.Address || selectedCompany.Address }}
-              </p>
-
-            </div>
+        <div class="ci-rows">
+          <div class="ci-row">
+            <span class="ci-label">Street</span>
+            <span class="ci-value">{{ selectedCompany.Street || '—' }}</span>
+          </div>
+          <div class="ci-row">
+            <span class="ci-label">City</span>
+            <span class="ci-value">{{ selectedCompany.City || '—' }}</span>
+          </div>
+          <div class="ci-row">
+            <span class="ci-label">State</span>
+            <span class="ci-value">{{ selectedCompany.State || '—' }}</span>
+          </div>
+          <div class="ci-row">
+            <span class="ci-label">Country</span>
+            <span class="ci-value">{{ selectedCompany.Country || '—' }}</span>
+          </div>
+          <div class="ci-row">
+            <span class="ci-label">Postal Code</span>
+            <span class="ci-value">{{ selectedCompany.PostalCode || '—' }}</span>
+          </div>
+          <div class="ci-row" *ngIf="selectedCompany.ManualAddress">
+            <span class="ci-label">Manual Address</span>
+            <span class="ci-value">{{ selectedCompany.ManualAddress }}</span>
           </div>
         </div>
+      </div>
 
-        <!-- Functionalities / Access -->
-        <div class="mb-3">
-          <h6 class="mb-2">Access / Functionalities</h6>
-
-          <ng-container *ngIf="AllReadyFunctionallityName?.length > 0; else noAccess">
-            <div class="d-flex flex-wrap gap-2">
-              <span *ngFor="let name of AllReadyFunctionallityName" class="badge bg-light text-dark border-2">
-                {{ name?.FunctionallityName }}
-              </span>
-            </div>
-          </ng-container>
-
-          <ng-template #noAccess>
-            <div class="text-muted">No access assigned.</div>
-          </ng-template>
+      <!-- CONTACT -->
+      <div class="ci-card">
+        <div class="ci-card-title">
+          <i class="fas fa-address-card"></i> Contact
         </div>
-        <div class="mt-3 d-flex gap-2">
-          <button type="button" class="btn btn-sm btn-secondary" (click)="closeInfo()">Close</button>
+        <div class="ci-rows">
+          <div class="ci-row">
+            <span class="ci-label">Phone</span>
+            <span class="ci-value">{{ selectedCompany.Phone || '—' }}</span>
+          </div>
+          <div class="ci-row">
+            <span class="ci-label">Email</span>
+            <span class="ci-value">{{ selectedCompany.Email || '—' }}</span>
+          </div>
+          <div class="ci-row">
+            <span class="ci-label">GST No</span>
+            <span class="ci-value">{{ selectedCompany.GstNo || '—' }}</span>
+          </div>
+          <div class="ci-row">
+            <span class="ci-label">PAN</span>
+            <span class="ci-value">{{ selectedCompany.PanCardNo || '—' }}</span>
+          </div>
+          <div class="ci-row">
+            <span class="ci-label">Contact Person</span>
+            <span class="ci-value">{{ selectedCompany.Contact_person_name || '—' }}</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ── BANK DETAILS ── -->
+    <div class="ci-card" *ngIf="selectedCompany.BankDetails || selectedCompany.AccountNumber">
+      <div class="ci-card-title">
+        <i class="fas fa-university"></i> Bank Details
+      </div>
+      <div class="ci-grid ci-grid--bank">
+        <div class="ci-rows">
+          <div class="ci-row">
+            <span class="ci-label">Bank Name</span>
+            <span class="ci-value">{{ selectedCompany.BankDetails?.BankName || selectedCompany.BankName || '—' }}</span>
+          </div>
+          <div class="ci-row">
+            <span class="ci-label">Branch</span>
+            <span class="ci-value">{{ selectedCompany.BankDetails?.BranchName || selectedCompany.BranchName || '—'
+              }}</span>
+          </div>
+          <div class="ci-row">
+            <span class="ci-label">Account No</span>
+            <span class="ci-value mono">{{ selectedCompany.BankDetails?.AccountNumber || selectedCompany.AccountNumber
+              || '—' }}</span>
+          </div>
+          <div class="ci-row">
+            <span class="ci-label">IFSC Code</span>
+            <span class="ci-value mono">{{ selectedCompany.BankDetails?.IFSC || selectedCompany.IFSC || '—' }}</span>
+          </div>
+        </div>
+        <div class="ci-rows">
+          <div class="ci-row">
+            <span class="ci-label">MICR Code</span>
+            <span class="ci-value mono">{{ selectedCompany.BankDetails?.MICR || selectedCompany.MICR || '—' }}</span>
+          </div>
+          <div class="ci-row">
+            <span class="ci-label">Bank State</span>
+            <span class="ci-value">{{ selectedCompany.BankDetails?.BankState || selectedCompany.BankState || '—'
+              }}</span>
+          </div>
+          <div class="ci-row" *ngIf="selectedCompany.BankDetails?.Address || selectedCompany.Address">
+            <span class="ci-label">Bank Address</span>
+            <span class="ci-value">{{ selectedCompany.BankDetails?.Address || selectedCompany.Address }}</span>
+          </div>
         </div>
       </div>
     </div>
+
+    <!-- ── ACCESS ── -->
+    <div class="ci-card">
+      <div class="ci-card-title">
+        <i class="fas fa-shield-alt"></i> Access & Functionalities
+      </div>
+      <div class="ci-chips" *ngIf="AllReadyFunctionallityName?.length > 0; else noAccess">
+        <span class="ci-chip" *ngFor="let name of AllReadyFunctionallityName">
+          {{ name?.FunctionallityName }}
+        </span>
+      </div>
+      <ng-template #noAccess>
+        <span class="ci-empty">No access assigned.</span>
+      </ng-template>
+    </div>
+
+    <!-- ── FOOTER ── -->
+    <div class="ci-footer">
+      <button class="ci-btn ci-btn--ghost" (click)="closeInfo()">Close</button>
+    </div>
+
   </div>
 </p-dialog>
 
 
-<p-dialog [(visible)]="displayupadte" [styleClass]="'responsive-company-dialog'"
-  [style]="{ width: '90vw', maxWidth: '900px' }" [modal]="true" [draggable]="true" (onHide)="closedialog()">
-  <ng-template pTemplate="header">
-    <span style="font-weight: bold; font-size: 1.2rem;">
-      {{ isEditing ? 'Edit Company' : 'Add New Company' }}
-    </span>
-  </ng-template>
-
-  <div class="card shadow-sm border-0">
-    <div class="card-body p-4">
-      <!-- choose submit handler based on isEditing flag -->
-      <form [formGroup]="companyForm" (ngSubmit)="isEditing ? onUpdateCompany() : onSubmit()">
-        <div class="row g-3">
-
-          <!-- Company Name -->
-          <div class="col-md-6">
-            <label class="form-label fw-semibold">Company Name<span class="text-danger">*</span></label>
-            <input type="text" class="form-control" formControlName="CompanyName" placeholder="Enter Company Name" />
-          </div>
-
-          <!-- Company Image -->
-
-          <!-- <div class="col-md-6">
-            <label class="form-label fw-semibold">Company Image<span class="text-danger">*</span></label>
-
-            <div class="d-flex align-items-center">
-              <input type="file" class="form-control" #fileInput (change)="onFileSelect($event)" />
-
-              <i class="pi pi-upload text-primary fs-4 ms-2" style="cursor:pointer" (click)="fileInput.click()"></i>
-
-              Image Preview
-              <img *ngIf="selectedFilePreview" [src]="selectedFilePreview" alt="Preview" width="50" height="50"
-                class="ms-3 border rounded" style="object-fit: contain;" />
-            </div>
-          </div> -->
-
-          <div class="col-md-6">
-            <label class="form-label fw-semibold">
-              Company Image <span class="text-danger">*</span>
-            </label>
-
-            <div class="d-flex align-items-center gap-2">
-
-              <!-- file input -->
-              <input type="file" accept="image/*" class="form-control" #fileInput (change)="onFileSelect($event)" />
-
-              <!-- Preview container -->
-              <ng-container>
-
-                <!-- New selected image preview -->
-                <img *ngIf="selectedFilePreview" [src]="selectedFilePreview" alt="logo preview" width="44" height="44"
-                  class="preview-img ms-2" (click)="fileInput.click()" style="cursor:pointer;" />
-
-                <!-- Existing server image preview -->
-                <img *ngIf="!selectedFilePreview && existingLogoUrl" [src]="existingLogoUrl + '?v=' + imageVersion"
-                  alt="server logo" width="44" height="44" class="preview-img ms-2" (click)="fileInput.click()"
-                  style="cursor:pointer;" />
-
-                <!-- Upload icon fallback -->
-                <i *ngIf="!selectedFilePreview && !existingLogoUrl" class="pi pi-upload text-primary fs-4 ms-2"
-                  (click)="fileInput.click()" style="cursor:pointer;"></i>
-
-              </ng-container>
-
-            </div>
-          </div>
-
-          <!-- Domain Options -->
-          <div class="col-12">
-            <div class="form-group domain-option">
-              <label>Do you have your own website domain?</label>
-              <div class="d-flex gap-2 mt-2">
-                <button type="button" class="btn btn-outline-primary btn-sm" (click)="yesdomain()">Yes</button>
-                <button type="button" class="btn btn-outline-secondary btn-sm" (click)="nodomain()">No</button>
-              </div>
-            </div>
-
-            <div class="form-group mt-3" *ngIf="domaininput">
-              <label>Your Personal Company Domain <span class="text-danger">*</span></label>
-              <input type="text" class="form-control" formControlName="PredifinedDomain"
-                placeholder="http://companyname.in" />
-            </div>
-
-            <div class="msg-nodomain mt-2" *ngIf="msgofnodomain">
-              Don't have a domain yet? No problem!
-            </div>
-          </div>
-
-          <!-- Address / Personal Info header full width -->
-          <div class="col-md-8 d-flex justify-content-between align-items-center mt-4">
-            <h6 class="fw-bold mb-0">Address / Personal Info</h6>
-            <button type="button" class="btn btn-outline-success px-4" (click)="useCurrentLocation()">
-              <i class="pi pi-map-marker me-2"></i>
-              {{ locationEnabled ? 'Clear Location' : 'Get Location' }}
-            </button>
-          </div>
-
-          <!-- Address Fields -->
-          <div class="col-md-6">
-            <label class="form-label">Street<span class="text-danger">*</span></label>
-            <input type="text" class="form-control" formControlName="Street" placeholder="Enter Street" />
-          </div>
-
-          <div class="col-md-6">
-            <label class="form-label">City<span class="text-danger">*</span></label>
-            <input type="text" class="form-control" formControlName="City" placeholder="Enter City" />
-          </div>
-
-          <div class="col-md-6">
-            <label class="form-label">State<span class="text-danger">*</span></label>
-            <input type="text" class="form-control" formControlName="State" placeholder="Enter State" />
-          </div>
-
-          <div class="col-md-6">
-            <label class="form-label">Country<span class="text-danger">*</span></label>
-            <input type="text" class="form-control" formControlName="Country" placeholder="Enter Country" />
-          </div>
-
-          <div class="col-md-6">
-            <label class="form-label">Postal Code<span class="text-danger">*</span></label>
-            <input type="text" class="form-control" formControlName="PostalCode" placeholder="Enter Postal Code" />
-          </div>
-
-          <div class="col-md-6">
-            <label class="form-label">Phone No<span class="text-danger">*</span></label>
-            <input type="text" class="form-control" formControlName="Phone" placeholder="Enter Phone Number" />
-          </div>
-
-          <div class="col-md-6">
-            <label class="form-label">Email<span class="text-danger">*</span></label>
-            <input type="email" class="form-control" formControlName="Email" placeholder="Enter Email" />
-          </div>
-
-          <div class="col-md-6">
-            <label class="form-label">Pan Card Number<span class="text-danger">*</span></label>
-            <input type="text" class="form-control" formControlName="PanCardNo" placeholder="Enter PAN Card Number" />
-          </div>
-
-          <div class="col-md-6">
-            <label class="form-label">GST No<span class="text-danger">*</span></label>
-            <input type="text" class="form-control" formControlName="GstNo" placeholder="Enter GST Number" />
-          </div>
-
-          <div class="col-md-6">
-            <label class="form-label">Contact Person Name<span class="text-danger">*</span></label>
-            <input type="text" class="form-control" formControlName="Contact_person_name"
-              placeholder="Enter Contact Person Name" />
-          </div>
-
-          <!-- Password: show only when adding (not when editing) -->
-          <!-- <div class="col-md-6" *ngIf="!isEditing">
-            <label class="form-label">Password<span class="text-danger">*</span></label>
-            <input type="password" class="form-control" formControlName="Password" placeholder="Enter Password" />
-          </div> -->
-
-          <div class="col-md-6" *ngIf="!isEditing">
-            <label class="form-label">
-              Password <span class="text-danger">*</span>
-            </label>
-
-            <div class="input-group">
-              <input [type]="showPassword ? 'text' : 'password'" class="form-control" formControlName="Password"
-                placeholder="Enter Password" />
-
-              <span class="input-group-text cursor-pointer" (click)="togglePassword()">
-                <i class="fa" [ngClass]="showPassword ? 'fa-eye-slash' : 'fa-eye'">
-                </i>
-              </span>
-            </div>
-          </div>
-
-          <div class="col-md-6">
-            <label class="form-label">Manual Address
-            </label>
-            <textarea class="form-control" formControlName="ManualAddress" placeholder="Enter Manual Address"
-              rows="3"></textarea>
-          </div>
 
 
 
-          <!-- Access checkboxes -->
-          <div class="col-md-12">
-            <label>Which Access You Want </label>
-
-            <div>
-              <div *ngFor="let f of functionallityDetailList; let i = index" class="form-check">
-                <input class="form-check-input" type="checkbox" [formControlName]="i" id="{{ f._id }}"
-                  [checked]="AllReadyHaveAccessFunctionallity.includes(f._id)"
-                  (change)="OnChangeFunctionallity($event, f._id)" />
-                <label class="form-check-label" for="{{ f._id }}">{{ f.FunctionallityName }}</label>
-              </div>
-
-            </div>
-
-            <div class="note-msg mt-2" *ngIf="AllReadyHaveAccessFunctionallity.length === 0">Please select at least one Access.</div>
-          </div>
-
-          <!-- Bank Details header -->
-          <div class="col-12">
-            <h6 class="mt-3 fw-bold">Bank Details (Optional)</h6>
-          </div>
-
-          <!-- IFSC with Check button (with gap) -->
-          <div class="col-md-8">
-            <label class="form-label">IFSC Code</label>
-            <div class="d-flex align-items-center">
-              <input type="text" class="form-control me-2" formControlName="IFSC" placeholder="Enter IFSC code" />
-              <button type="button" class="btn btn-outline-primary" (click)="checkIFSC()">
-                Check
-              </button>
-            </div>
-          </div>
-
-          <!-- Account Number -->
-          <div class="col-md-6">
-            <label class="form-label">Account Number</label>
-            <input type="text" class="form-control" formControlName="AccountNumber"
-              placeholder="Enter Account Number" />
-          </div>
-
-          <!-- Bank Name -->
-          <div class="col-md-6">
-            <label class="form-label">Bank Name</label>
-            <input type="text" class="form-control" formControlName="BankName" placeholder="Enter Bank Name" />
-          </div>
-
-          <!-- Branch Name -->
-          <div class="col-md-6">
-            <label class="form-label">Branch Name</label>
-            <input type="text" class="form-control" formControlName="BranchName" placeholder="Enter Branch Name" />
-          </div>
-
-          <!-- MICR -->
-          <div class="col-md-6">
-            <label class="form-label">MICR</label>
-            <input type="text" class="form-control" formControlName="MICR" placeholder="Enter MICR" />
-          </div>
-
-          <!-- Bank State -->
-          <div class="col-md-6">
-            <label class="form-label">Bank State</label>
-            <input type="text" class="form-control" formControlName="BankState" placeholder="Enter Bank State" />
-          </div>
-
-          <!-- Bank Address (full width) -->
-          <div class="col-md-6">
-            <label class="form-label">Bank Address</label>
-            <textarea class="form-control" formControlName="BankAddress" rows="3"
-              placeholder="Enter Bank Address"></textarea>
-          </div>
-
-          <!-- Buttons (full width row) -->
-          <div class="col-12 d-flex justify-content-center gap-3 mt-4">
-            <button type="button" class="btn btn-secondary px-4" (click)="closedialog()">Cancel</button>
-
-            <!-- Save / Update button controlled by isEditing -->
-            <button type="submit" class="btn btn-primary px-4">
-              {{ isEditing ? 'Update' : 'Save' }}
-            </button>
-          </div>
-
-        </div> <!-- end .row -->
-      </form>
-    </div> <!-- end .card-body -->
-  </div> <!-- end .card -->
-</p-dialog>

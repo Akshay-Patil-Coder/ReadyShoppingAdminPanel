@@ -11,7 +11,7 @@
 .header-card {
   position: sticky;
   top: 80px;
-  z-index: 9999;
+  z-index:1000  !important;
   border: 1px solid #e9ecef !important;
   border-radius: 16px !important;
   background: white !important;

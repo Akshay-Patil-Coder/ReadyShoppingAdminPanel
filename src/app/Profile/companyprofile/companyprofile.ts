@@ -53,7 +53,7 @@ export class Companyprofile implements OnInit, OnDestroy {
       City: ['', Validators.required],
       State: ['', Validators.required],
       Country: ['', Validators.required],
-      PostalCode: [''],
+      PostalCode: ['', Validators.required],
       Phone: ['', Validators.required],
       Email: ['', [Validators.required, Validators.email]],
       PanCardNo: [''],
@@ -122,7 +122,8 @@ export class Companyprofile implements OnInit, OnDestroy {
           this.companyForm.get('Street')?.valid &&
           this.companyForm.get('City')?.valid &&
           this.companyForm.get('State')?.valid &&
-          this.companyForm.get('Country')?.valid
+          this.companyForm.get('Country')?.valid &&
+          this.companyForm.get('PostalCode')?.valid
         );
 
       case 2: // Access step
@@ -370,7 +371,6 @@ export class Companyprofile implements OnInit, OnDestroy {
   }
 
   onEditCompany(company: any) {
-    console.warn("Edit clicked", company);
 
     this.currentEditingCompanyId = company._id || company.CompanyId;
 
@@ -392,7 +392,7 @@ export class Companyprofile implements OnInit, OnDestroy {
       BankName: company.BankDetails?.BankName,
       BranchName: company.BankDetails?.BranchName,
       BankState: company.BankDetails?.BankState,
-      Address: company.BankDetails?.Address  
+      Address: company.BankDetails?.Address
     });
 
     this.openDialog();
@@ -650,7 +650,7 @@ export class Companyprofile implements OnInit, OnDestroy {
     }
   }
 
- 
+
   togAcc(el: HTMLElement): void {
 
     el.classList.toggle('on');
@@ -662,7 +662,7 @@ export class Companyprofile implements OnInit, OnDestroy {
     }
   }
 
- 
+
   previewLogo(event: any): void {
 
     const file = event.target.files[0];

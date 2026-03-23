@@ -17,9 +17,9 @@
                     {{companyData?.CompanyName}}
                 </div>
 
-                <div class="hero-domain" *ngIf="companyData">
+                <div class="hero-domain" *ngIf="companyData?.CompanyDomain || companyData?.PredifinedDomain">
                     <i class="fas fa-globe"></i>
-                    {{companyData?.CompanyDomain}}
+                    {{ companyData?.CompanyDomain || companyData?.PredifinedDomain }}
                 </div>
 
                 <div class="hero-badges">
@@ -110,7 +110,7 @@
                     <div class="info-row" *ngIf="companyData?.Contact_person_name">
                         <div class="info-ico"><i class="fas fa-user"></i></div>
                         <div class="info-body">
-                            <div class="info-label">Contact Person</div>
+                            <div class="info-label">Contact Person Name</div>
                             <div class="info-value">{{companyData?.Contact_person_name}}</div>
                         </div>
                     </div>
@@ -318,9 +318,13 @@
                         </div>
                         <div class="logo-txt">
                             <strong>Company Logo</strong>
-                            <span>Click to upload (optional)</span>
+                            <span>Click to upload</span>
                         </div>
                         <input #fileInput type="file" hidden (change)="onFileSelect($event)" accept="image/*">
+                    </div>
+                    <div class="error-msg" style="margin:-13px 5px 6px;"
+                        *ngIf="cur === 0 && !selectedFilePreview && !companyData?.CompanyLogo">
+                        Image is required
                     </div>
 
                     <!-- Domain Toggle -->
@@ -346,7 +350,7 @@
                     <div class="fr c2">
                         <div class="fd">
                             <label>Company Name <span class="req">*</span></label>
-                            <input type="text" formControlName="CompanyName" placeholder="Acme Technologies">
+                            <input type="text" formControlName="CompanyName" placeholder="Acme Technologies" (keydown)="allowOnlyLetters($event)">
                             <div class="error-msg"
                                 *ngIf="companyForm.get('CompanyName')?.invalid && companyForm.get('CompanyName')?.touched">
                                 Company Name is required
@@ -354,11 +358,12 @@
                         </div>
 
                         <div class="fd">
-                            <label>Contact Person <span class="req">*</span></label>
-                            <input type="text" formControlName="Contact_person_name" placeholder="John Doe">
+                            <label>Contact Person Name <span class="req">*</span></label>
+                            <input type="text" formControlName="Contact_person_name" placeholder="John Doe"
+                                (keydown)="allowOnlyLetters($event)">
                             <div class="error-msg"
                                 *ngIf="companyForm.get('Contact_person_name')?.invalid && companyForm.get('Contact_person_name')?.touched">
-                                Contact Person is required
+                                Contact Person Name is required
                             </div>
                         </div>
                     </div>
@@ -367,30 +372,55 @@
                         <div class="fd">
                             <label>Email <span class="req">*</span></label>
                             <input type="email" formControlName="Email" placeholder="contact@company.com">
-                            <div class="error-msg"
-                                *ngIf="companyForm.get('Email')?.invalid && companyForm.get('Email')?.touched">
-                                Valid Email is required
+                            <div class="error-msg" *ngIf="companyForm.get('Email')?.touched">
+
+                                <span *ngIf="companyForm.get('Email')?.errors?.['required']">
+                                    Email is required
+                                </span>
+
+                                <span *ngIf="companyForm.get('Email')?.errors?.['pattern']">
+                                    Enter valid email 
+                                </span>
                             </div>
                         </div>
 
                         <div class="fd">
                             <label>Phone <span class="req">*</span></label>
-                            <input type="text" formControlName="Phone" placeholder="+91 98765 43210">
+                            <input type="text" formControlName="Phone" placeholder="+91 98765 43210" minlength="10"
+                                maxlength="10" (keydown)="allowOnlyNumbers($event)">
                             <div class="error-msg"
                                 *ngIf="companyForm.get('Phone')?.invalid && companyForm.get('Phone')?.touched">
                                 Phone is required
+                            </div>
+                            <div class="error-msg" *ngIf="companyForm.get('Phone')?.errors?.['pattern']">
+                                Enter valid 10 digit Indian number (starts with 6-9)
                             </div>
                         </div>
                     </div>
 
                     <div class="fr c2">
                         <div class="fd">
-                            <label>PAN Card No</label>
+                            <label>PAN Card No<span class="req">*</span></label>
                             <input type="text" formControlName="PanCardNo" placeholder="AAACM1234F">
+                            <div class="error-msg"
+                                *ngIf="companyForm.get('PanCardNo')?.errors?.['required'] && companyForm.get('PanCardNo')?.touched">
+                                PanCardNo is required
+                            </div>
+                            <div class="error-msg" *ngIf="companyForm.get('PanCardNo')?.errors?.['pattern']">
+                                Invalid PAN (ABCDE1234F format)
+                            </div>
                         </div>
+
                         <div class="fd">
-                            <label>GST No</label>
+                            <label>GST No<span class="req">*</span></label>
                             <input type="text" formControlName="GstNo" placeholder="27AAACM1234F125">
+                            <div class="error-msg"
+                                *ngIf="companyForm.get('GstNo')?.errors?.['required'] && companyForm.get('GstNo')?.touched">
+                                GstNo is required
+                            </div>
+                            <div class="error-msg" *ngIf="companyForm.get('GstNo')?.errors?.['pattern']">
+                                Invalid GST number
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -416,15 +446,25 @@
                     <div class="fr c2">
                         <div class="fd">
                             <label>City <span class="req">*</span></label>
-                            <input type="text" formControlName="City" placeholder="Pune">
+                            <input type="text" formControlName="City" placeholder="Pune"
+                                (keydown)="allowOnlyLetters($event)">
                             <div class="error-msg"
-                                *ngIf="companyForm.get('City')?.invalid && companyForm.get('City')?.touched">
-                                City is required
+                                *ngIf="companyForm.get('City')?.touched && companyForm.get('City')?.errors">
+
+                                <span *ngIf="companyForm.get('City')?.errors?.['required']">
+                                    City is required
+                                </span>
+
+                                <span *ngIf="companyForm.get('City')?.errors?.['pattern']">
+                                    Only alphabets allowed, no starting space
+                                </span>
                             </div>
                         </div>
+
                         <div class="fd">
                             <label>State <span class="req">*</span></label>
-                            <input type="text" formControlName="State" placeholder="Maharashtra">
+                            <input type="text" formControlName="State" placeholder="Maharashtra"
+                                (keydown)="allowOnlyLetters($event)">
                             <div class="error-msg"
                                 *ngIf="companyForm.get('State')?.invalid && companyForm.get('State')?.touched">
                                 State is required
@@ -435,7 +475,8 @@
                     <div class="fr c2">
                         <div class="fd">
                             <label>Country <span class="req">*</span></label>
-                            <input type="text" formControlName="Country" placeholder="India">
+                            <input type="text" formControlName="Country" placeholder="India"
+                                (keydown)="allowOnlyLetters($event)">
                             <div class="error-msg"
                                 *ngIf="companyForm.get('Country')?.invalid && companyForm.get('Country')?.touched">
                                 Country is required
@@ -443,10 +484,18 @@
                         </div>
                         <div class="fd">
                             <label>Postal Code <span class="req">*</span></label>
-                            <input type="text" formControlName="PostalCode" placeholder="411001">
+                            <input type="text" formControlName="PostalCode" placeholder="411001" maxlength="6"
+                                (keydown)="allowOnlyNumbers($event)">
                             <div class="error-msg"
-                                *ngIf="companyForm.get('PostalCode')?.invalid && companyForm.get('PostalCode')?.touched">
-                                PostalCode is required
+                                *ngIf="companyForm.get('PostalCode')?.touched && companyForm.get('PostalCode')?.errors">
+
+                                <span *ngIf="companyForm.get('PostalCode')?.errors?.['required']">
+                                    Postal Code is required
+                                </span>
+
+                                <span *ngIf="companyForm.get('PostalCode')?.errors?.['pattern']">
+                                    Enter valid 6 digit PIN code
+                                </span>
                             </div>
                         </div>
                     </div>
@@ -461,12 +510,18 @@
 
                     <div class="acc-grid" formArrayName="functionalities">
                         <div class="acc-item" *ngFor="let func of functionallityDetailList; let i=index"
-                            [class.on]="functionalities?.at(i)?.value" (click)="togAcc($event.currentTarget)">
+                            [class.on]="functionalities?.at(i)?.value"
+                            (click)="togAcc($event.currentTarget, i, func._id)">
                             <input type="checkbox" [formControlName]="i" [id]="'func_' + i"
                                 (change)="onFunctionalityToggled(i, func._id)">
                             <label [for]="'func_' + i">{{func.FunctionallityName}}</label>
                         </div>
                     </div>
+
+                    <div class="warning-message" *ngIf="AllReadyHaveAccessFunctionallity.length === 0">
+                        ⚠️ Please select at least one Access. (You can still proceed)
+                    </div>
+
                 </div>
 
                 <!-- STEP 4: Bank -->
@@ -534,7 +589,7 @@
             <div class="foot-btns">
                 <button class="btn btn-ghost" (click)="closedialog()">Cancel</button>
                 <button class="btn btn-ghost" (click)="prevStep()" *ngIf="cur > 0">← Back</button>
-                <button class="btn btn-primary" (click)="nextStep()">
+                <button class="btn btn-primary" (click)="nextStep()" [disabled]="!isCurrentStepValid()">
                     {{ cur === total-1 ? 'Update' : 'Next →' }}
                 </button>
             </div>

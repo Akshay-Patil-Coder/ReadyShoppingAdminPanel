@@ -979,3 +979,21 @@ body::before {
     padding-bottom: max(0.8rem, env(safe-area-inset-bottom));
   }
 }
+
+.warning-message {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  background: #fff3cd;       
+  color: #856404;             
+  border: 1px solid #ffeeba;  
+  
+  padding: 10px 14px;
+  border-radius: 8px;
+
+  font-size: 0.85rem;
+  font-weight: 500;
+
+  margin-top: 10px;
+}

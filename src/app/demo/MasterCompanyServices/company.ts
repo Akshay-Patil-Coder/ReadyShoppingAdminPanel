@@ -49,8 +49,8 @@ export class Company {
     return this.http.post(`${this.baseUrl}/adminUser/addadminusers`, data, this.globalservice.gettoken())
   }
 
-  getadminusersformultiple(_id: any) {
-    return this.http.get(`${this.baseUrl}/adminUser/getadminusers?companyId=${_id}`, this.globalservice.gettoken())
+  getadminusersformultiple(_id: any):Observable<any> {
+    return this.http.get(`${this.baseUrl}/adminUser/getadminusers?companyId=${_id}`,this.globalservice.gettoken())
   }
   getadminusers() {
     return this.http.get(`${this.baseUrl}/adminUser/getadminusers?companyId=${this.globalservice.companyId}`, this.globalservice.gettoken())

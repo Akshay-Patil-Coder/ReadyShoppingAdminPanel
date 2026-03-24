@@ -77,16 +77,28 @@ export class AppManagment implements OnInit {
 
 
   onImageChange(event: any) {
-    const file = event.target.files[0];
-    if (file) {
-      this.selectedImage = file;
+    const file: File | null = event.target.files?.[0] ?? null;
 
-      const reader = new FileReader();
-      reader.onload = () => {
-        this.imagePreview = reader.result;
-      };
-      reader.readAsDataURL(file);
+    if (!file) return;
+
+    const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'];
+
+    if (!allowedTypes.includes(file.type)) {
+      this.toastr.error('Only JPG, JPEG, PNG files are allowed');
+
+      this.selectedImage = null;
+      this.imagePreview = null;
+      event.target.value = '';
+      return;
     }
+
+    this.selectedImage = file;
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      this.imagePreview = reader.result;
+    };
+    reader.readAsDataURL(file);
   }
 
   loadallFunctionallity() {
@@ -165,17 +177,17 @@ export class AppManagment implements OnInit {
       }
 
       this.AppFunctionallityService.updateAppFunctionallity(this.editingFunctionallityId!, formData).subscribe({
-          next: (res: any) => {
-            if (res.success) {
-              this.toastr.success(res.message);
-              this.closedialog();
-              this.loadallFunctionallity();
-            }
-          },
-          error: (error: any) => {
-            this.toastr.error(error.error?.message || 'Failed to update');
+        next: (res: any) => {
+          if (res.success) {
+            this.toastr.success(res.message);
+            this.closedialog();
+            this.loadallFunctionallity();
           }
-        });
+        },
+        error: (error: any) => {
+          this.toastr.error(error.error?.message || 'Failed to update');
+        }
+      });
 
     } catch (error: any) {
       console.error('Exception error:', error);

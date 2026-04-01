@@ -1,0 +1,90 @@
+<div class="sec-label"><span>Search Configuration</span></div>
+
+<form [formGroup]="Scraperform">
+    <div class="grid-3">
+
+        <!-- Head Category -->
+        <div class="card">
+            <div class="card-title">Head Category</div>
+            <select formControlName="HeadCategoryId" (change)="onHeadCategoryChange($event)">
+
+                <option value="">-- Select Head Category --</option>
+
+                <option *ngFor="let item of headCategoryList" [value]="item._id">
+                    {{ item.categoryName }}
+                </option>
+
+            </select>
+        </div>
+
+        <!-- Sub Category -->
+        <div class="card">
+            <div class="card-title">Sub Category</div>
+            <select formControlName="SubCategoryId">
+
+                <option value="">-- Select Sub Category --</option>
+
+                <option *ngFor="let sub of subCategorylist" [value]="sub._id">
+                    {{ sub.categoryName }}
+                </option>
+
+            </select>
+        </div>
+
+        <div class="card" *ngIf="Scraperform.get('SubCategoryId')?.value">
+            <div class="card-title">Add keyword</div>
+            <input type="text" placeholder="Add keyword" formControlName="keyword">
+        </div>
+
+        <!-- Search Pages -->
+        <div class="card">
+            <div class="card-title">Search Pages</div>
+            <input type="number" placeholder="Add pages No" formControlName="Pages">
+        </div>
+
+    </div>
+</form>
+
+<!-- Actions -->
+<div class="actions">
+    <button class="btn btn-primary" (click)="onStart()">Start Scraper</button>
+    <button class="btn btn-ghost">Reset</button>
+    <button class="btn btn-danger" (click)="onStop()">Stop Scraper</button>
+
+</div>
+
+<!-- Session Stats -->
+<div class="sec-label"><span>Session Stats</span></div>
+
+<div class="stats-grid">
+    <div class="stat-cell">
+        <div class="stat-label">Products Saved</div>
+        <div class="stat-val orange">{{ stats?.saved }}</div>
+    </div>
+    <div class="stat-cell">
+        <div class="stat-label">Links Found</div>
+        <div class="stat-val ink">{{ stats?.links }}</div>
+    </div>
+    <div class="stat-cell">
+        <div class="stat-label">Variants</div>
+        <div class="stat-val green">{{ stats?.variants}}</div>
+    </div>
+    <div class="stat-cell">
+        <div class="stat-label">Errors</div>
+        <div class="stat-val red">{{ stats?.errors }}</div>
+    </div>
+</div>
+
+<!-- Console Output -->
+<div class="console-wrap">
+    <div class="console-header">
+        <span>Console Output</span>
+        <button class="btn-clear">Clear</button>
+    </div>
+    <div class="console-body">
+        <div *ngFor="let log of logs">
+            {{log.ts}} - {{log.msg}}
+        </div>
+    </div>
+</div>
+

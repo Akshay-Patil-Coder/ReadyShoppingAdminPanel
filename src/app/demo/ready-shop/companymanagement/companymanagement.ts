@@ -149,6 +149,7 @@ export class Companymanagement implements OnInit {
       this.cur++;
     }
   }
+
   prevStep() {
     if (this.cur > 0) {
       this.stepStatus[this.cur] = false;
@@ -598,7 +599,6 @@ export class Companymanagement implements OnInit {
   }
 
   onEditCompany = async (c: any) => {
-    console.log("Edit clicked", c);
     this.isEditing = true;
     this.currentEditingCompanyId = c._id;
     this.domaininput = !!c.PredifinedDomain;

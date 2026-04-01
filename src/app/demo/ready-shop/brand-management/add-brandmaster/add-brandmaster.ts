@@ -132,7 +132,7 @@ export class AddBrandmaster implements OnInit {
     }
   }
 
- 
+
 
   onFileChange(event: any) {
     const file = event.target.files[0];
@@ -160,7 +160,7 @@ export class AddBrandmaster implements OnInit {
     return 'assets/images/Defult/image_not_found.png';
   }
 
- 
+
 
   onImgError(event: any) {
     event.target.src = 'assets/images/Defult/image_not_found.png';
@@ -300,7 +300,6 @@ export class AddBrandmaster implements OnInit {
               ? brand.SubCategoryId.map((s: any) => s._id ?? s)
               : (brand.SubCategoryId ? [brand.SubCategoryId._id ?? brand.SubCategoryId] : []);
             this.selectedSubCategoryIds = subs;
-            // console.log("eeeeeee", this.alreadyselectsubCategorylist, this.subCategorylist);
 
           } catch (innerErr: any) {
             console.error("Error inside loadBrandForEdit subscribe:", innerErr);

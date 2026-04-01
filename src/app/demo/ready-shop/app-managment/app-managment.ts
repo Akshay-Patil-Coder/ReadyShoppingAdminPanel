@@ -81,7 +81,7 @@ export class AppManagment implements OnInit {
 
     if (!file) return;
 
-    const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'];
+    const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png'];
 
     if (!allowedTypes.includes(file.type)) {
       this.toastr.error('Only JPG, JPEG, PNG files are allowed');
@@ -110,7 +110,7 @@ export class AppManagment implements OnInit {
       })
 
     } catch (error: any) {
-      console.log("loadfFunctionSubCatError", error.error.message)
+      console.error("loadfFunctionSubCatError", error.error.message)
     }
   }
 

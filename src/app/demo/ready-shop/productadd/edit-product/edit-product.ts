@@ -716,7 +716,7 @@ export class EditProduct {
   }
 
   getFileUrl(fileName: string): string {
-    return `${this.productService['baseUrl']}/uploads/${fileName}`;
+    return `${this.productService['ImageUrl']}/${fileName}`;
   }
 
   lockCategoryFields() {

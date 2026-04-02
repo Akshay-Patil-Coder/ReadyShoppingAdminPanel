@@ -55,6 +55,11 @@ export class AddProduct implements OnInit {
   @ViewChildren('variantFileInput')
   variantFileInputs!: QueryList<ElementRef<HTMLInputElement>>;
   isLoading = false;
+  batchList: any[] = [];
+  selectedBatches: any[] = [];
+  selectedBatchIds: string[] = [];
+  isDropdownOpen = false;
+  selectedBatchNames: string[] = [];
 
   constructor(private fb: FormBuilder, private route: ActivatedRoute,
     private categoryService: Categoryservice, private toastr: ToastrService, private bannerService: Bannerservice,
@@ -85,9 +90,11 @@ export class AddProduct implements OnInit {
       // ]),
       extraCards: this.fb.array([]),
       variants: this.fb.array([]),
+      BatchIds: [[]]
     });
     // const action = this.route.snapshot.queryParamMap.get('action');
     this.loadMainCategories();
+    this.loadBatches();
     this.companyId = localStorage.getItem('companyId');
   }
 
@@ -207,6 +214,54 @@ export class AddProduct implements OnInit {
     });
   }
 
+ loadBatches() {
+  this.addproductservice.getBatch().subscribe({
+    next: (res: any) => {
+      console.log("loadbatch...", res);
+
+      if (res.success && Array.isArray(res.data)) {
+        // ✅ FLATTEN DATA (IMPORTANT FIX)
+       this.batchList = JSON.parse(JSON.stringify(res.data));
+       console.log("FINAL:", this.batchList);
+      } else {
+        this.batchList = [];
+      }
+    },
+    error: (err) => {
+      console.error('Batch fetch error:', err);
+      this.toastr.error('Failed to load batches');
+    }
+  });
+}
+
+toggleDropdown() {
+  this.isDropdownOpen = !this.isDropdownOpen;
+}
+
+onBatchChange(event: any, batch: any, variantIndex: number) {
+  const variant = this.variantss.at(variantIndex);
+
+  let batchIds = variant.get('BatchIds')?.value || [];
+
+  if (event.target.checked) {
+    batchIds.push(batch._id);
+  } else {
+    batchIds = batchIds.filter((id: string) => id !== batch._id);
+  }
+
+  variant.get('BatchIds')?.setValue(batchIds);
+
+  console.log("Variant BatchIds:", batchIds);
+}
+onSelectChange(event: any) {
+  const selectedOptions = Array.from(event.target.selectedOptions);
+  
+  this.selectedBatchIds = selectedOptions.map((o: any) => o.value);
+  this.selectedBatchNames = selectedOptions.map((o: any) => o.text);
+
+  this.productForm.get('BatchIds')?.setValue(this.selectedBatchIds);
+}
+
   get extraCards(): FormArray {
     return this.productForm.get('extraCards') as FormArray;
   }
@@ -322,6 +377,7 @@ export class AddProduct implements OnInit {
       varientProductName: ['', Validators.required],
       price: ['', Validators.required],
       offerPercentage: [''],
+      BatchIds: [[]],
       descriptionHead1: [''],
       descriptionText1: [''],
       inventoryBase: [true],
@@ -582,6 +638,7 @@ export class AddProduct implements OnInit {
       OfferPercentage: v.offerPercentage,
       VariantProductName: v.varientProductName,
       VariantProductImage: variantImageMap[index] ?? [],
+      BatchIds: v.BatchIds,
       InventoryBaseStock: {
         InventoryBase: v.inventoryBase,
         Stock: v.stock,
@@ -602,6 +659,7 @@ export class AddProduct implements OnInit {
         TextDescription: v.descriptionText1
       }
     }));
+    formData.append("BatchIds", JSON.stringify(this.selectedBatchIds));
     formData.append("VariantProductDatas", JSON.stringify(variantArray));
     this.CommonImagesFiles.forEach(file => {
       formData.append("ProductImages", file);

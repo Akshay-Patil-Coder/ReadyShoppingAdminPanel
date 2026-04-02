@@ -17,7 +17,7 @@ const routes: Routes = [
         }
       },
       {
-        path: 'error-500',
+        path: 'network-error',
         loadComponent: () => import('./error-two/error-two.component').then((c) => c.ErrorTwoComponent),
         data: {
           roles: [Role.Admin, Role.User]

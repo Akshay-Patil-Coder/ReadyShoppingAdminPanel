@@ -91,7 +91,7 @@ export class roleGuard implements CanActivate {
         console.error('Error in Guard:', error);
         this.toaster.error('Error validating user access');
         // this.router.navigate(['/error']);
-        this.router.navigate(['/maintenance/error-500']);
+        this.router.navigate(['/maintenance/network-error']);
 
         return of(false);
       })

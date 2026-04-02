@@ -1,20 +1,19 @@
-<div *ngIf="isSubmitting" class="loader-overlay">
-    <div class="spinner-border text-light"></div>
-</div>
-
-<div *ngIf="isSubmittingProduct" class="loader-overlay">
+<div *ngIf="isSubmitting || isSubmittingProduct" class="loader-overlay">
     <div class="text-center text-white">
         <div class="spinner-border"></div>
-        <div class="mt-2">Products are saving, please wait...</div>
+        <div class="mt-2">
+            {{ isSubmitting ? 'Uploading xlsx...' : 'Saving Products...' }}
+        </div>
     </div>
 </div>
+
 
 
 <div class="container-fluid mt-4">
 
     <div class="card shadow-sm">
         <div class="card-header fw-semibold">
-            Product CSV Upload
+            Product xlsx Upload
         </div>
 
         <div class="card-body">
@@ -56,13 +55,13 @@
             <div class="row g-3 mb-3">
                 <div class="col-12 col-sm-6 col-lg-3">
                     <button class="btn btn-outline-primary w-100" (click)="downloadCsvTemplate()">
-                        <i class="bi bi-download"></i> CSV Format
+                        <i class="bi bi-download"></i> xlsx Format
                     </button>
                 </div>
 
                 <div class="col-12 col-sm-6 col-lg-3">
                     <label class="btn btn-outline-secondary w-100">
-                        <i class="bi bi-upload"></i> Upload CSV
+                        <i class="bi bi-upload"></i> Upload xlsx
                         <input type="file" hidden accept=".csv,.xlsx,.xls" (change)="onCsvUpload($event)" />
                     </label>
                 </div>
@@ -132,23 +131,36 @@
     <!-- ================= CSV PREVIEW ================= -->
     <div *ngIf="previewProductForms.length" class="mt-4">
         <h5 class="fw-semibold mb-3">Preview Products</h5>
-
+        <div class="page-wrapper">
         <div class="final-submit-bar">
-            <button class="btn btn-success" [disabled]="isSubmittingProduct" (click)="submitFinalProducts()">
-
-                <span *ngIf="!isSubmittingProduct">Submit All Products</span>
-
-                <span *ngIf="isSubmittingProduct">
-                    <span class="spinner-border spinner-border-sm"></span>
-                    Saving All The Products...
-                </span>
-
-            </button>
+            <div class="action-buttons d-flex align-items-center flex-wrap w-100">
+                <button type="button" class="btn btn-outline-primary" (click)="addNewProduct()">
+                    + Add New Product
+                </button>
+        
+                <button type="button" class="btn btn-success" [disabled]="isSubmittingProduct"
+                        (click)="submitFinalProducts()">
+                    <span *ngIf="!isSubmittingProduct">
+                        Submit All Products
+                    </span>
+                    <span *ngIf="isSubmittingProduct">
+                        <span class="spinner-border spinner-border-sm"></span>
+                        Saving Products...
+                    </span>
+                </button>
+            </div>
+        
         </div>
+       </div>
 
         <form *ngFor="let form of previewProductForms; let fi = index" [formGroup]="form" class="card shadow-sm mb-4">
-
             <div class="card-body">
+                <div class="product-title">
+                    Product #{{fi+1}}
+                </div>
+                <button type="button" class="btn btn-danger btn-sm" (click)="removeProduct(fi)">
+                    Cancel Product
+                </button>
 
                 <!-- PRODUCT NAME -->
                 <div class="mb-3">
@@ -200,17 +212,13 @@
 
                     <!-- Extra Uploaded Images -->
                     <div class="position-relative" *ngFor="let img of extraCommonImagePreviews[fi]; let ei = index">
-
                         <img [src]="img" width="100" height="100" class="border rounded"
                             (error)="onImageError($event)" />
-
                         <button type="button" class="btn btn-danger btn-sm position-absolute top-0 end-0"
                             (click)="removeExtraCommonImage(fi, ei)">
                             ×
                         </button>
-
                     </div>
-
                 </div>
 
                 <div class="mt-2">
@@ -224,19 +232,18 @@
 
                 <div class="d-flex flex-wrap gap-3 mt-2">
                     <ng-container *ngFor="let vid of previewProducts[fi]?.CommonVideos; let vi=index">
-                      <div class="position-relative" *ngIf="isVideoMatched(vid)">
-                        <video width="160" height="120" controls>
-                          <source [src]="getVideoUrl(vid)" type="video/mp4">
-                        </video>
-                        <button type="button"
-                                class="btn btn-danger btn-sm position-absolute top-0 end-0"
+                        <div class="position-relative" *ngIf="isVideoMatched(vid)">
+                            <video width="160" height="120" controls>
+                                <source [src]="getVideoUrl(vid)" type="video/mp4">
+                            </video>
+                            <button type="button" class="btn btn-danger btn-sm position-absolute top-0 end-0"
                                 (click)="removeUploadedCommonVideo(fi, vi)">
-                            ×
-                        </button>
-                      </div>
+                                ×
+                            </button>
+                        </div>
                     </ng-container>
-                  </div>
-                  
+                </div>
+
                 <!-- extra uploaded videos -->
                 <div class="d-flex flex-wrap gap-3 mt-2" *ngIf="extraCommonVideos[fi]?.length">
                     <div class="position-relative" *ngFor="let v of extraCommonVideos[fi]; let vi=index">
@@ -251,13 +258,124 @@
                 </div>
 
 
+                <div class="row mt-4">
+                    <div class="col-md-12 d-flex justify-content-end">
+                        <button type="button" class="btn btn-primary" (click)="AddProductService(form)">
+                            + Add Product Service
+                        </button>
+                    </div>
+                </div>
+                <!-- Extra Card: show only when button clicked -->
+
+                <div [formArrayName]="'extraCards'">
+
+                    <div *ngFor="let card of getExtraCards(form).controls; let i = index" [formGroupName]="i"
+                        class="card shadow-sm p-3 mt-3">
+                        <h5 class="mb-3">Extra Product Details #{{i + 1}}</h5>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Paid</label>
+                                <div class="d-flex gap-3">
+                                    <label class="me-2">
+                                        <input type="radio" formControlName="isPaid" [value]="true" /> True
+                                    </label>
+
+                                    <label>
+                                        <input type="radio" formControlName="isPaid" [value]="false" /> False
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Product Service Dropdown -->
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Product Service</label>
+                                <select class="form-select" formControlName="ProductServiceId">
+                                    <option value="">Select Service</option>
+                                    <option *ngFor="let s of productServices" [value]="s._id">
+                                        {{ s.ServiceName }}
+                                    </option>
+                                </select>
+                            </div>
+
+                            <!-- Amount -->
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Amount</label>
+                                <input type="number" class="form-control" formControlName="amount"
+                                    [ngClass]="{'is-invalid': card.get('amount')?.invalid && card.get('amount')?.touched}" />
+                            </div>
+
+                            <div class="expiry-box mt-3">
+                                <label class="expiry-title">Expiry Date</label>
+                                <div class="expiry-grid" formGroupName="expiry">
+                                    <div class="expiry-field">
+                                        <label>Hr</label>
+                                        <input type="number" class="form-control" formControlName="hour">
+                                    </div>
+
+                                    <div class="expiry-field">
+                                        <label>Min</label>
+                                        <input type="number" class="form-control" formControlName="minute">
+                                    </div>
+
+                                    <div class="expiry-field">
+                                        <label>Sec</label>
+                                        <input type="number" class="form-control" formControlName="second">
+                                    </div>
+
+                                    <div class="expiry-field">
+                                        <label>Day</label>
+                                        <input type="number" class="form-control" formControlName="day">
+                                    </div>
+
+                                    <div class="expiry-field">
+                                        <label>Week</label>
+                                        <input type="number" class="form-control" formControlName="week">
+                                    </div>
+
+                                    <div class="expiry-field">
+                                        <label>Month</label>
+                                        <input type="number" class="form-control" formControlName="month">
+                                    </div>
+
+                                    <div class="expiry-field">
+                                        <label>Year</label>
+                                        <input type="number" class="form-control" formControlName="year">
+                                    </div>
+
+                                </div>
+                            </div>
+
+
+                        </div>
+                        <div class="d-flex justify-content-start mt-2">
+                            <button type="button" class="btn btn-outline-primary btn-sm"
+                                (click)="AddProductService(form)"> + Add
+                                more Product Service</button>
+                            <button type="button" class="btn btn-outline-secondary btn-sm"
+                                (click)="RemoveProductService(form,i)">Cancel</button>
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="row mt-4">
+                    <div class="col-md-12 d-flex justify-content-end mb-3">
+                        <button class="btn btn-primary" (click)="addVariant(form)">
+                            + Add Variant Product
+                        </button>
+                    </div>
+                </div>
                 <!-- VARIANTS -->
                 <div formArrayName="VariantProductDatas">
                     <div *ngFor="let variant of getVariants(form).controls; let i = index" [formGroupName]="i"
                         class="card p-3 mb-3 border">
 
                         <div class="row g-2">
-                            <h6>Variant #{{ i + 1 }}</h6>
+                            <div class="variant-header">
+                                <span class="variant-badge">Variant {{ i + 1 }}</span>
+                            </div>
                             <div class="col-12 col-md-6">
                                 <input class="form-control mb-2" placeholder="Variant Name"
                                     formControlName="varientProductName">
@@ -277,8 +395,8 @@
                             <div class="col-4">
                                 <label>Inventory Based</label>
                                 <select class="form-select" formControlName="inventoryBase">
-                                    <option [value]="true">Yes</option>
-                                    <option [value]="false">No</option>
+                                    <option  [ngValue]="true">Yes</option>
+                                    <option [ngValue]="false">No</option>
                                 </select>
                             </div>
 
@@ -327,30 +445,21 @@
 
                         <!-- CSV VARIANT IMAGES -->
                         <div class="d-flex gap-2 flex-wrap mt-2">
-
                             <div class="position-relative"
-                                 *ngFor="let img of getMatchedVariantImages(fi,i); let vi=index">
-                          
-                              <img [src]="getFileUrl(img)"
-                                   width="80"
-                                   height="80"
-                                   class="border rounded"
-                                   (error)="onImageError($event)">
-                          
-                              <button type="button"
-                                      class="btn btn-danger btn-sm position-absolute top-0 end-0"
-                                      (click)="removeVariantCsvImage(fi,i,img)">
-                                  ×
-                              </button>
-                          
+                                *ngFor="let img of getMatchedVariantImages(fi,i); let vi=index">
+                                <img [src]="getFileUrl(img)" width="80" height="80" class="border rounded"
+                                    (error)="onImageError($event)">
+                                <button type="button" class="btn btn-danger btn-sm position-absolute top-0 end-0"
+                                    (click)="removeVariantCsvImage(fi,i,img)">
+                                    ×
+                                </button>
                             </div>
-                          
-                          </div>
-                          
+
+                        </div>
+
                         <!-- UPLOADED EXTRA VARIANT IMAGES -->
                         <div *ngIf="extraVariantImagePreviews[fi + '_' + i]?.length"
                             class="d-flex gap-2 flex-wrap mt-2">
-
                             <div class="position-relative"
                                 *ngFor="let img of extraVariantImagePreviews[fi + '_' + i]; let vi=index">
                                 <img [src]="img" width="80" height="80" class="border rounded">
@@ -383,7 +492,7 @@
                         <hr />
                         <h6 class="mt-3 d-flex justify-content-between align-items-center"> Variant Details
                             <button type="button" class="btn btn-primary btn-sm" (click)="addVariantField(form, i)">
-                                +
+                                + Varient Field
                             </button>
                         </h6>
                         <div formArrayName="variantFields">
@@ -397,24 +506,29 @@
                                             {{ v.VariantName }}
                                         </option>
                                     </select>
-
                                     <input class="form-control" style="width:40%" formControlName="variantValue"
                                         placeholder="Variant Value" />
-
                                     <button type="button" class="btn btn-danger btn-sm"
                                         (click)="removeVariantField(form, i, vi)">
                                         X
                                     </button>
-
                                 </div>
-
                             </ng-container>
 
                         </div>
 
-
+                        <div class="d-flex justify-content-start gap-2 mt-2">
+                            <button class="btn btn-primary" (click)="addVariant(form)">
+                                + Add More Variant Product
+                            </button>
+                            <button type="button" class="btn btn-outline-danger btn-sm"
+                                *ngIf="getVariants(form).length > 1" (click)="removeVariant(form, i)">
+                                Remove Variant Product
+                            </button>
+                        </div>
 
                     </div>
+
                 </div>
 
             </div>

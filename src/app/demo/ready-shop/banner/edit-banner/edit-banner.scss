@@ -75,30 +75,6 @@
   width: 100%;
 }
 
-// select.form-select,
-// input.form-control {
-//   width: 100% !important;
-//   max-width: 100% !important;
-//   height: 44px !important;  /* SAME HEIGHT */
-//   padding: 0.5rem 0.75rem !important; /* SAME PADDING */
-//   border-radius: 8px !important;
-//   box-sizing: border-box !important;
-// }
-
-/* Remove extra padding of select arrow (Bootstrap adds extra) */
-/* FIX Bootstrap dropdown width */
-// select.form-select {
-//   appearance: none;
-// }
-
-// select.form-select:focus {
-//   width: inherit;
-// }
-
-// select.form-select {
-//   text-overflow: ellipsis;
-// }
-
 /* This stops the dropdown from stretching */
 select.form-select {
   width: 100%;
@@ -106,7 +82,6 @@ select.form-select {
   display: block;
 }
 
-/* Keep dropdown item width inside select limit */
 select.form-select option {
   max-width: 100%;
   overflow: hidden;
@@ -114,15 +89,11 @@ select.form-select option {
   white-space: nowrap;
 }
 
-
-
-/* Ensure column never expands */
 .col-md-6,
 .col-12 {
   max-width: 100% !important;
 }
 
-/* Mobile view optimization */
 @media (max-width: 576px) {
   select.form-select,
   input.form-control {
@@ -131,4 +102,18 @@ select.form-select option {
   }
 }
 
+}
+
+.modal-body {
+  max-height: 65vh;
+  overflow-y: auto;
+}
+
+
+.modal-footer {
+  position: sticky;
+  bottom: 0;
+  background: #fff;
+  z-index: 10;
+  border-top: 1px solid #eee;
 }

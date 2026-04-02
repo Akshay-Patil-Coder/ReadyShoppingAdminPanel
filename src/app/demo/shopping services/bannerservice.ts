@@ -37,6 +37,21 @@ export class Bannerservice {
     return this.http.put(`${this.baseUrl}/updateProductsById`, payload, this.globalservice.gettoken());
   }
 
+  updateBannerProducts(data: any, operation: string) {
+    const token = localStorage.getItem('access_token');
+  
+    const headers = new HttpHeaders({
+      Authorization: `Bearer ${token}`
+    });
+  
+    return this.http.put(
+      `${this.baseUrl}/updateProductsById?operation=${operation}`,
+      data,
+      { headers }
+    );
+  }
+  
+
   // ✅ 4. Update banner details
   updateBannerDetails(data: FormData): Observable<any> {
     const params = { companyId: this.companyId };
@@ -76,7 +91,6 @@ export class Bannerservice {
   // ✅ 6. Get categories (for brand dropdown)
   getCategories(headId: string, subId: string, companyId: string): Observable<any> {
     const url = `${this.baseUrl}/getCategories/${headId}/${subId}/${companyId}`;
-
     return this.http.get(url, {
       headers: this.globalservice.gettoken()
     });
@@ -100,6 +114,21 @@ export class Bannerservice {
       params
     });
   }
+
+  getProductsInEdit(payload: any): Observable<any> {
+    const url = `${environment.apiUrl}/products/getProductsById`;
+    const params = new HttpParams()
+      .set('companyId', payload.companyId)
+      .set('SubCategoryId', payload.SubCategoryId)
+      .set('HeadCategoryId', payload.HeadCategoryId)
+      .set('ListType', 'ProductList');
+  
+    return this.http.post(url, payload, {
+      params,
+      headers: this.globalservice.gettoken().headers
+    });
+  }
+  
 
 
   getBannersById(params: any): Observable<any> {

@@ -56,9 +56,6 @@ export class AddProduct implements OnInit {
   variantFileInputs!: QueryList<ElementRef<HTMLInputElement>>;
   isLoading = false;
 
-
-
-
   constructor(private fb: FormBuilder, private route: ActivatedRoute,
     private categoryService: Categoryservice, private toastr: ToastrService, private bannerService: Bannerservice,
     private addproductservice: Addproductservice, private VarintsService: Variantservice,
@@ -93,13 +90,10 @@ export class AddProduct implements OnInit {
     this.loadMainCategories();
     this.companyId = localStorage.getItem('companyId');
   }
-  
-
 
   loadMainCategories() {
     this.categoryService.getCategoryWithLeafNodes(this.companyId).subscribe({
       next: (res: any) => {
-        console.log("load categrory res..", res)
         if (res.success && Array.isArray(res.data)) {
           this.MainCategories = res.data;
           this.cdr.detectChanges();
@@ -145,18 +139,14 @@ export class AddProduct implements OnInit {
     });
   }
 
-
   onSubCategoryChange(event: any) {
     const subId = event.target.value;
     const headId = this.productForm.value.HeadCategoryId;
     this.brandList = [];
     this.productForm.patchValue({ BrandId: '' });
-
     this.variants = [];
     this.rowsPerVariant = [];
     this.productServices = [];
-    // (this.productForm.get('variants') as FormArray).clear();
-
     if (!headId || !subId) return;
     this.bannerService.getBrandsByCategory({
       HeadCategoryId: headId,
@@ -191,7 +181,6 @@ export class AddProduct implements OnInit {
     const subId = this.productForm.get('SubCategoryId')?.value;
     this.addproductservice.getProductServiceLists(headId, subId).subscribe({
       next: (res: any) => {
-        console.log("load servcideee.....0", res)
         this.productServices = res?.data || [];
       },
       error: () => this.toastr.error("Failed to load services")
@@ -205,7 +194,6 @@ export class AddProduct implements OnInit {
     const subId = this.productForm.get('SubCategoryId')?.value;
     this.VarintsService.getVariantsByIdCategory(companyId, headId, subId).subscribe({
       next: (res: any) => {
-        console.log("res varient load....", res)
         if (res?.success && Array.isArray(res.data)) {
           this.variants = res.data;
           this.cdr.detectChanges();
@@ -218,8 +206,6 @@ export class AddProduct implements OnInit {
       }
     });
   }
-
-
 
   get extraCards(): FormArray {
     return this.productForm.get('extraCards') as FormArray;
@@ -242,15 +228,12 @@ export class AddProduct implements OnInit {
 
   addPoint() {
     const lastPoint = this.points.at(this.points.length - 1);
-
     const value = lastPoint.get('point')?.value?.trim();
-  
     if (!value) {
       this.toastr.warning(
         'Please fill the previous point before adding a new one!',
         'Warning'
       );
-  
       lastPoint.get('point')?.markAsTouched();
       return;
     }
@@ -273,7 +256,6 @@ export class AddProduct implements OnInit {
       reader.readAsDataURL(file);
     });
   }
-
 
   onVideoSelect(event: any) {
     this.CommonVideosFiles = Array.from(event.target.files);
@@ -333,7 +315,6 @@ export class AddProduct implements OnInit {
     }
     variantsArray.push(this.createVariantForm());
     this.rowsPerVariant.push([]);
-    // this.cdr.detectChanges();
   }
 
   createVariantForm(): FormGroup {
@@ -361,7 +342,6 @@ export class AddProduct implements OnInit {
       if (value === false) {
         variantForm.get('stock')?.disable({ emitEvent: false });
         variantForm.get('AvailableStock')?.disable({ emitEvent: false });
-    
         variantForm.patchValue(
           {
             stock: 0,
@@ -374,7 +354,6 @@ export class AddProduct implements OnInit {
         variantForm.get('AvailableStock')?.enable({ emitEvent: false });
       }
     });
-  
     return variantForm;
   }
 
@@ -396,21 +375,15 @@ export class AddProduct implements OnInit {
         'Please fill the previous point before adding a new one!',
         'Warning'
       );
-  
-      // mark only this field as touched
       lastPointGroup.get('point')?.markAsTouched();
       return;
     }
-  
-    // Add new empty point
     arr.push(
       this.fb.group({
         point: ['']
       })
     );
-    // arr.push(this.fb.group({ point: ['', Validators.required] }));
   }
-
 
   removePoint1(vIndex: number, pIndex: number) {
     const arr = this.variantss.at(vIndex).get('points1') as FormArray;
@@ -479,15 +452,12 @@ export class AddProduct implements OnInit {
       row.valuesList = selectedVariant.VariantValues || [];
       row.value = '';
     }
-    // this.cdr.detectChanges();
   }
 
 
   getInputType(row: any): string {
     const variant = this.variants.find(v => v._id === row.variantId);
-
     if (!variant) return 'text';
-
     switch (variant.VariantType) {
       case 'Number':
         return 'number';
@@ -506,11 +476,9 @@ export class AddProduct implements OnInit {
     if (!this.rowsPerVariant[variantIndex]) {
       this.rowsPerVariant[variantIndex] = [];
     }
-
     const rows = this.rowsPerVariant[variantIndex];
     if (rows.length > 0) {
       const lastRow = rows[rows.length - 1];
-  
       if (!lastRow.variantId || !lastRow.value?.toString().trim()) {
         this.toastr.warning(
           'Please fill the previous variant and value before adding a new one!',
@@ -519,14 +487,12 @@ export class AddProduct implements OnInit {
         return;
       }
     }
-
     this.rowsPerVariant[variantIndex].push({
       variantId: '',
       value: '',
       ext: '',
       valuesList: []
     });
-    // this.cdr.detectChanges();
   }
 
   removeRow(variantIndex: number, rowIndex: number) {
@@ -555,31 +521,22 @@ export class AddProduct implements OnInit {
     this.cdr.detectChanges();
   }
 
-
   handleResponseWithDelay(callback: () => void, startTime: number) {
     const elapsed = Date.now() - startTime;
     const remainingTime = Math.max(2000 - elapsed, 0);
-  
     setTimeout(() => {
       this.isLoading = false;
       callback();
     }, remainingTime);
   }
-
   
   submit() {
-    console.log('FORM STATUS:', this.productForm.status);
-    console.log('FORM ERRORS:', this.productForm.errors);
-    console.log('FORM VALUE:', this.productForm.value);
      if (this.productForm.invalid) {
     this.productForm.markAllAsTouched();
     this.toastr.error(
-      'Please fill all required fields before saving the product',
-      'Validation Error'
-    );
-    return; 
+      'Please fill all required fields before saving the product', 'Validation Error');
+       return; 
   }
-
     this.isLoading = true;
     const startTime = Date.now();
     const formValue = this.productForm.value;
@@ -589,7 +546,6 @@ export class AddProduct implements OnInit {
     formData.append("SubCategoryId", formValue.SubCategoryId);
     formData.append("BrandId", formValue.BrandId);
     formData.append("ProductName", formValue.ProductName);
-
 
     formData.append("CommonDescription", JSON.stringify({
       Head: formValue.descriptionHead,
@@ -663,7 +619,6 @@ export class AddProduct implements OnInit {
 
     this.addproductservice.addProduct(formData).subscribe({
       next: (res: any) => {
-        // console.log("add res.....",res)
         this.handleResponseWithDelay(() => {
         if (res.success) {
           this.toastr.success(res.message);

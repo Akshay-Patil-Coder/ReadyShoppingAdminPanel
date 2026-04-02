@@ -6,7 +6,6 @@
     </div>
 
     <div class="card-body">
-      <!-- Category Selection -->
       <div class="row g-3">
         <div class="col-md-6">
           <label class="form-label">Select Head Category</label>
@@ -76,7 +75,7 @@
 
 <!--  Popup Modal -->
 <div class="modal fade" id="editBannerModal" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog modal-lg modal-dialog-centered">
+  <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
     <div class="modal-content border-0 shadow-lg">
       <div class="modal-header bg-light">
         <h5 class="modal-title fw-semibold">Update Banner</h5>
@@ -109,66 +108,37 @@
         <div *ngIf="selectedBanner?.BannerType === 'Offer'" class="mt-4">
           <h5 class="fw-semibold mb-3">Manage Offer Products</h5>
 
-          <!-- Product List -->
-          <div *ngIf="selectedBanner?.ProductData?.length > 0; else noProducts">
+   
+          <div *ngIf="allProductsForOffer?.length > 0; else noProducts">
             <div class="row g-3">
-              <div *ngFor="let product of selectedBanner.ProductData" class="col-12 col-md-6 col-lg-4">
+              <div *ngFor="let product of allProductsForOffer" class="col-12 col-md-6 col-lg-4">
                 <div class="card shadow-sm h-100 border-0 position-relative">
-                  <!-- Checkbox -->
-                  <input type="checkbox" class="form-check-input position-absolute top-0 end-0 m-2"
-                    [checked]="selectedProducts.includes(product._id)" (change)="toggleProductSelection(product)" />
+                  <div class="form-check mb-2">
+                    <input class="form-check-input" type="checkbox" [checked]="isVariantChecked(product._id)"
+                      (change)="toggleProductSelection(product)" />
+
+                    <label class="form-check-label">
+                      <strong>{{ product.VariantProductName }}</strong>
+                      - ₹{{ product.Price }}
+                    </label>
+                  </div>
 
                   <div class="card-body">
                     <!-- Product Image -->
                     <div class="text-center mb-2">
-                      <img *ngIf="product.CommonImages?.length > 0; else noImage"
-                        [src]="ProductImagePath + product.CommonImages[0]" class="img-fluid rounded shadow-sm border"
+                      <img *ngIf="product.VariantProductImage?.length > 0; else noImage"
+                        [src]="ProductImagePath + product.VariantProductImage[0]" class="img-fluid rounded shadow-sm border"
                         style="height: 120px; object-fit: cover;" />
                       <ng-template #noImage>
-                        <img src="../../../assets/default/image-not-found.jpg"
-                          class="img-fluid rounded shadow-sm border" style="height: 120px; object-fit: cover;" />
+                        <img src="assets/default/image-not-found.jpg" class="img-fluid rounded shadow-sm border"
+                          style="height: 120px; object-fit: cover;" />
                       </ng-template>
                     </div>
-
-                    <!-- Product Info -->
-                    <h6 class="fw-semibold text-center">{{ product.ProductName }}</h6>
-                    <p class="text-center text-muted small mb-1">
-                      {{ selectedBanner.HeadCategory[0]?.categoryName }} >
-                      {{ selectedBanner.SubCategory[0]?.categoryName }}
-                    </p>
-
-                    <!-- <p class="text-center fw-semibold small mb-1">
-                      Brand: {{ selectedBanner.Brands[0]?.BrandName || 'No Brand' }}
-                    </p> -->
-
-                    <!-- Variants -->
-                    <div *ngIf="product.VariantProducts?.length > 0">
-                      <h6 class="fw-semibold small mt-2">Variants:</h6>
-                      <ul class="list-unstyled small text-muted">
-                        <li *ngFor="let v of product.VariantProducts">
-                          <strong>{{ v.VariantProductName }}</strong> - ₹{{ v.Price }}
-                        </li>
-                      </ul>
-                    </div>
-
-                    <!-- Price -->
-                    <!-- <h6 class="text-success mt-2 fw-bold text-center">
-                      ₹{{ product.VariantProducts[0]?.Price || 0 }}
-                    </h6> -->
                   </div>
                 </div>
               </div>
             </div>
 
-            <!-- Action Buttons -->
-            <div class="text-end mt-3">
-              <button class="btn btn-outline-primary me-2" (click)="addSelectedProducts()">
-                <i class="bi bi-plus-circle"></i> Add Selected
-              </button>
-              <button class="btn btn-outline-danger" (click)="removeSelectedProducts()">
-                <i class="bi bi-trash"></i> Delete Selected
-              </button>
-            </div>
           </div>
 
           <ng-template #noProducts>
@@ -181,9 +151,18 @@
       </div>
 
       <div class="modal-footer bg-light">
-        <button class="btn btn-success" [disabled]="!UpdateBannerName" (click)="updateFormOfBannerDetailUpdate()">
-          <i class="bi bi-check-circle"></i> Update Banner
+        <button class="btn btn-success d-flex align-items-center gap-2" [disabled]="!UpdateBannerName || isUpdating"
+          (click)="updateFormOfBannerDetailUpdate()">
+          <span *ngIf="!isUpdating">
+            <i class="bi bi-check-circle"></i> Update Banner
+          </span>
+
+          <span *ngIf="isUpdating" class="d-flex align-items-center gap-2">
+            <span class="spinner-border spinner-border-sm"></span>
+            Updating...
+          </span>
         </button>
+
       </div>
     </div>
   </div>

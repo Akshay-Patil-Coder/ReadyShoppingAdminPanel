@@ -1,0 +1,11 @@
+/* Fix mobile card overflow */
+.card-body {
+    overflow-x: hidden;
+  }
+  
+  /* Allow tables to scroll instead of breaking layout */
+  .table-responsive {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  

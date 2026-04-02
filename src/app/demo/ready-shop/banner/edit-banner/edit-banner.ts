@@ -22,9 +22,7 @@ export class EditBanner {
   ProductImagePath = `${environment.apiUrl}/ProductImage/`;
 
   MainCategories: any[] = [];
-  allSubCatForDetailUpdate: any[] = [];
   allBannersListForUpdate: any[] = [];
-
   HeadIdForUpdateDetail = '';
   SubIdForUpdateDetail = '';
   UpdateBannerName = '';
@@ -33,24 +31,19 @@ export class EditBanner {
   UpdateImagePreviewUrl: string | null = null;
   fileToUpload: File | null = null;
   isLoading = false;
-
-
-  selectedProducts: string[] = [];
+  selectedVariants: string[] = [];
+  allProductsForOffer: any[] = [];
   @Input() selectedBanner: any;
-
-
   categoryOptions: Array<{ _id: string; label: string }> = [];
+  isUpdating = false;
 
   constructor(
-    private bannerService: Bannerservice,
-    private categoryService: Categoryservice,
-    private toastr: ToastrService
+    private bannerService: Bannerservice, private categoryService: Categoryservice, private toastr: ToastrService
   ) { }
 
   ngOnInit() {
     this.loadMainCategories();
     this.companyId = localStorage.getItem('companyId');
-    console.log("company id in bannnerssss......", this.companyId)
   }
 
   loadMainCategories() {
@@ -63,15 +56,10 @@ export class EditBanner {
     });
   }
 
-  SubCategoryListForDetailUpdate() {
-    const selected = this.MainCategories.find(c => c._id === this.HeadIdForUpdateDetail);
-    this.allSubCatForDetailUpdate = selected?.subcategories || [];
-  }
 
   getAllBanners() {
     this.allBannersListForUpdate = [];
     this.isLoading = true;
-
     const params: any = {
       companyId: this.companyId
     };
@@ -93,23 +81,48 @@ export class EditBanner {
       },
       error: () => {
         this.allBannersListForUpdate = [];
-        // this.toastr.error('Failed to fetch banners');
         this.isLoading = false;
       }
     });
   }
 
   openEditModal(banner: any) {
-    console.log("banner....", banner)
     this.selectedBanner = banner;
     this.UpdateBannerName = banner.BannerName;
     this.updatedId = banner._id;
     this.UpdateImagePreviewUrl = banner.BannerImage ? this.BannerImagePath + banner.BannerImage : null;
-    console.log("this.UpdateImagePreviewUrl..........", this.UpdateImagePreviewUrl)
-
+    this.selectedVariants = banner?.VariantsProductsIds ? banner.VariantsProductsIds.map((id: any) => id.toString()): [];
+    console.log("existing", this.selectedVariants);
+    this.loadAllCategoryProducts(banner);
     const modal = new bootstrap.Modal(document.getElementById('editBannerModal'));
     modal.show();
   }
+
+  loadAllCategoryProducts(banner: any) {
+    const headCategoryId = banner.HeadCategory[0]?._id;
+    const subCategoryId = banner.SubCategory[0]?._id;
+    const payload = {
+      companyId: this.companyId,
+      HeadCategoryId: headCategoryId,
+      SubCategoryId: subCategoryId
+    };
+
+    this.bannerService.getProductsInEdit(payload).subscribe({
+      next: (res: any) => {
+        this.allProductsForOffer = res.data || [];
+        console.log("ALL PRODUCTS", this.allProductsForOffer);
+        this.allProductsForOffer.sort((a: any, b: any) => {
+          const aSelected = this.selectedVariants.includes(a._id.toString());
+          const bSelected = this.selectedVariants.includes(b._id.toString());
+          return Number(bSelected) - Number(aSelected);
+        });
+      },
+      error: () => {
+        this.toastr.error('Failed to load products');
+      }
+    });
+  }
+
 
   uploadUpdatedBannnerimage(event: any) {
     const file = event.target.files[0];
@@ -135,59 +148,53 @@ export class EditBanner {
       this.toastr.error('Banner name is required');
       return;
     }
-
+    this.isUpdating = true;
     const formData = new FormData();
     formData.append('BannerId', this.updatedId);
     formData.append('BannerName', this.UpdateBannerName);
-    formData.append('companyId', this.companyId);
-    if (this.fileToUpload) formData.append('BannerImage', this.fileToUpload);
+    formData.append('BannerType', this.selectedBanner.BannerType);
+    this.selectedVariants.forEach(id => {
+      formData.append('VariantsProductsId', id);
+    });
+  
+    if (this.fileToUpload) {
+      formData.append('BannerImage', this.fileToUpload);
+    }
 
     this.bannerService.updateBannerDetails(formData).subscribe({
       next: (res) => {
         console.log("resupdatedddd....", res)
+        this.isUpdating = false;
         this.toastr.success('Banner updated successfully');
         this.getAllBanners();
         const modal = bootstrap.Modal.getInstance(document.getElementById('editBannerModal'));
         modal.hide();
       },
-      error: () => this.toastr.error('Failed to update banner')
+      error: () => {
+        this.isUpdating = false;
+        this.toastr.error('Failed to update banner');
+      }
     });
   }
 
   toggleProductSelection(product: any) {
-    const index = this.selectedProducts.indexOf(product._id);
+    const id = product._id.toString();
+    const index = this.selectedVariants.indexOf(id);
+
     if (index > -1) {
-      this.selectedProducts.splice(index, 1);
+      this.selectedVariants.splice(index, 1);
     } else {
-      this.selectedProducts.push(product._id);
+      this.selectedVariants.push(id);
     }
   }
 
-  addSelectedProducts() {
-    if (this.selectedProducts.length === 0) {
-      this.toastr.warning('Please select at least one product to add!');
-      return;
-    }
-    this.toastr.success(`${this.selectedProducts.length} product(s) added successfully!`);
-    this.selectedProducts = [];
-  }
-
-  removeSelectedProducts() {
-    if (this.selectedProducts.length === 0) {
-      this.toastr.warning('Please select at least one product to delete!');
-      return;
-    }
-    this.selectedBanner.ProductData = this.selectedBanner.ProductData.filter(
-      (p: any) => !this.selectedProducts.includes(p._id)
-    );
-    this.toastr.success(`${this.selectedProducts.length} product(s) remove successfully!`);
-    this.selectedProducts = [];
+  isVariantChecked(id: any): boolean {
+    return this.selectedVariants.includes(id.toString());
   }
 
   DeleteBanner(bannerId: string) {
     console.log("delete banner....id", bannerId)
     if (!bannerId) return;
-
     Swal.fire({
       title: 'Are you sure?',
       text: 'Do you really want to delete this banner?',
@@ -222,26 +229,19 @@ export class EditBanner {
 
   onHeadCategoryChange(event: any) {
     const headId = event.target.value;
-
     this.HeadIdForUpdateDetail = headId;
     this.SubIdForUpdateDetail = '';
     this.categoryOptions = [];
     this.allBannersListForUpdate = [];
 
     if (!headId) return;
-
-    // 🔹 load sub categories
     this.bannerService.getdropodownlisttree(headId).subscribe({
       next: (res: any) => {
         this.buildCategoryPaths(res.data || []);
       }
     });
-
-    // 🔹 load ALL banners of head category
     this.getAllBanners();
   }
-
-
 
 
   buildCategoryPaths(categories: any[], parentPath: string = '') {
@@ -249,16 +249,12 @@ export class EditBanner {
       const currentPath = parentPath
         ? `${parentPath} / ${cat.categoryName}`
         : cat.categoryName;
-
-      // ✅ leaf node only
       if (!cat.subcategories || cat.subcategories.length === 0) {
         this.categoryOptions.push({
           _id: cat._id,
           label: currentPath
         });
       }
-
-      // 🔁 recursive
       if (cat.subcategories?.length) {
         this.buildCategoryPaths(cat.subcategories, currentPath);
       }

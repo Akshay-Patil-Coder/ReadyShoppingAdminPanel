@@ -150,13 +150,17 @@ export class CSVAddProduct {
       },
     });
     this.loadVariants();
+    this.loadServices();
   }
 
   loadServices() {
-    const headId = this.productForm.get('HeadCategoryId')?.value;
-    const subId = this.productForm.get('SubCategoryId')?.value;
-    if (!headId || !subId) {
-      console.warn('Skipping service load due to missing category');
+    const companyId = this.companyId;
+    const headId = this.headCategoryId;
+    const subId = this.subCategoryId;
+    if (!companyId || !headId || !subId) {
+      console.warn('Skipping Services due to missing params', {
+        companyId, headId, subId
+      });
       return;
     }
     this.addproductservice.getProductServiceLists(headId, subId).subscribe({
@@ -256,15 +260,15 @@ export class CSVAddProduct {
     const files = Array.from(event.target.files) as File[];
 
     files.forEach(file => {
-  
+
       this.videos.push(file);
       this.videoNames.push(file.name);
-  
+
       // 🔥 create playable preview URL
       const url = URL.createObjectURL(file);
-  
+
       this.videoPreviewMap[file.name] = url;
-  
+
     });
   }
 
@@ -287,8 +291,8 @@ export class CSVAddProduct {
     }
     this.previewProducts[pIndex].CommonVideos.splice(vIndex, 1);
   }
-  
-  
+
+
 
   removeImage(index: number) {
     this.images.splice(index, 1);
@@ -316,13 +320,13 @@ export class CSVAddProduct {
   getLocalVideoUrl(file: File): string {
     return URL.createObjectURL(file);
   }
-  
+
 
   removeExtraCommonVideo(pIndex: number, vIndex: number) {
     this.extraCommonVideos[pIndex].splice(vIndex, 1);
     this.extraCommonVideoNames[pIndex].splice(vIndex, 1);
   }
-  
+
 
 
   onExtraCommonImageUpload(event: any, pIndex: number) {
@@ -347,15 +351,12 @@ export class CSVAddProduct {
   onExtraVariantImageUpload(event: any, pIndex: number, vIndex: number) {
     const key = `${pIndex}_${vIndex}`;
     const files = Array.from(event.target.files) as File[];
-
     if (!this.extraVariantImages[key]) {
       this.extraVariantImages[key] = [];
       this.extraVariantImagePreviews[key] = [];
     }
-
     files.forEach(file => {
       this.extraVariantImages[key].push(file);
-
       const reader = new FileReader();
       reader.onload = () => {
         this.extraVariantImagePreviews[key].push(reader.result as string);
@@ -363,11 +364,11 @@ export class CSVAddProduct {
       reader.readAsDataURL(file);
     });
   }
-  removeVariantCsvImage(pIndex:number,vIndex:number,imgName:string){
+
+  removeVariantCsvImage(pIndex: number, vIndex: number, imgName: string) {
     const arr = this.previewProducts[pIndex].VariantProductDatas[vIndex].VariantProductImage;
     this.previewProducts[pIndex].VariantProductDatas[vIndex].VariantProductImage =
-    arr.filter((x:any)=>x!==imgName);
-  
+      arr.filter((x: any) => x !== imgName);
   }
 
   removeExtraCommonImage(pIndex: number, imgIndex: number) {
@@ -380,6 +381,60 @@ export class CSVAddProduct {
     this.extraVariantImages[key].splice(imgIndex, 1);
     this.extraVariantImagePreviews[key].splice(imgIndex, 1);
   }
+
+  createEmptyProductForm(): FormGroup {
+    return this.fb.group({
+      ProductName: ['', Validators.required],
+      CommonDescription: this.fb.group({
+        Head: [''],
+        TextDescription: [''],
+        Points: this.fb.array([])
+      }),
+      extraCards: this.fb.array([]),
+      VariantProductDatas: this.fb.array([
+        this.createVariantForm()
+      ])
+    });
+
+  }
+  addNewProduct() {
+    const newForm = this.createEmptyProductForm();
+    this.previewProductForms.push(newForm);
+    this.previewProducts.push({
+      CommonImages: [],
+      CommonVideos: [],
+      VariantProductDatas: []
+    });
+    this.rowsPerVariant.push([[]]);
+  }
+
+  removeProduct(index: number) {
+    if (this.previewProductForms.length === 1) {
+      this.toastr.warning("At least one product is required");
+      return;
+    }
+    this.previewProductForms.splice(index, 1);
+    this.previewProducts.splice(index, 1);
+    this.toastr.info("Product removed");
+  }
+  
+  rowsPerVariant: { variantId: string; value: any; ext: string; valuesList: any[]; }[][][] = [];
+
+  addVariant(form: FormGroup) {
+    const variants = form.get('VariantProductDatas') as FormArray;
+    variants.push(this.createVariantForm());
+  }
+
+  removeVariant(form: FormGroup, index: number) {
+    const variants = form.get('VariantProductDatas') as FormArray;
+    if (!variants) return;
+    if (variants.length === 1) {
+      alert('At least one variant is required');
+      return;
+    }
+    variants.removeAt(index);
+  }
+
 
   createVariantForm(): FormGroup {
     const form = this.fb.group({
@@ -400,14 +455,53 @@ export class CSVAddProduct {
           value: ['', Validators.required]
         })
       ]),
-      variantFields: this.fb.array([])
+      variantFields: this.fb.array([]),
     });
 
     form.get('inventoryBase')?.valueChanges.subscribe(v =>
-      this.applyInventoryLogic(form, v)
+      this.applyInventoryLogic(form, v ?? false)
     );
-
     return form;
+  }
+
+  getExtraCards(form: FormGroup): FormArray {
+    return form.get('extraCards') as FormArray;
+  }
+
+  AddProductService(form: FormGroup) {
+    const extraCards = this.getExtraCards(form);
+    if (extraCards.length > 0) {
+      const lastCard = extraCards.at(extraCards.length - 1);
+      if (lastCard.invalid) {
+        this.toastr.warning("Please fill all fields before adding another service");
+        lastCard.markAllAsTouched();
+        return;
+      }
+    }
+    extraCards.push(this.createExtraCard());
+  }
+
+  RemoveProductService(form: FormGroup, index: number) {
+    this.getExtraCards(form).removeAt(index);
+    this.toastr.info('Product Service removed');
+  }
+
+  createExtraCard(): FormGroup {
+    return this.fb.group({
+      isPaid: [true, Validators.required],
+      ProductServiceId: ['',],
+      selectedService: [''],
+      amount: ['', Validators.required],
+      expiry: this.fb.group({
+        hour: ['',],
+        minute: ['',],
+        second: [''],
+        day: [''],
+        week: [''],
+        month: [''],
+        year: ['']
+      })
+    });
   }
 
   buildVariantFromCsv(v: any): FormGroup {
@@ -417,7 +511,7 @@ export class CSVAddProduct {
       varientProductName: v.VariantProductName,
       Price: v.Price,
       OfferPercentage: v.OfferPercentage || 0,
-      inventoryBase: v.InventoryBaseStock?.InventoryBase === true,
+      inventoryBase: v.InventoryBaseStock?.InventoryBase,
       stock: v.InventoryBaseStock?.Stock ?? 0,
       AvailableStock: v.InventoryBaseStock?.AvailableStock ?? 0,
       descriptionHead1: v.AboutProduct?.Head || '',
@@ -457,9 +551,7 @@ export class CSVAddProduct {
         fg.get('variantId')?.disable();
         // fg.get('variantValue')?.disable();
       }
-
       variantFields.push(fg);
-
     });
 
     this.applyInventoryLogic(form,
@@ -476,7 +568,6 @@ export class CSVAddProduct {
   isVariantRowFilled(vf: FormGroup): boolean {
     const isNew = vf.get('isNew')?.value;
     if (isNew) return true;
-
     const id = vf.get('variantId')?.value;
     return this.variants.some(v => v._id === id);
   }
@@ -484,15 +575,14 @@ export class CSVAddProduct {
   private isVariantRowValid(vf: FormGroup): boolean {
     const id = vf.get('variantId')?.value;
     if (!id) return false;
-
     return this.variants.some(v => v._id === id);
   }
 
-  applyInventoryLogic(form: FormGroup, inventoryBase: any) {
+  applyInventoryLogic(form: FormGroup, inventoryBase: boolean) {
     const stock = form.get('stock');
     const available = form.get('AvailableStock');
-
-    if (!inventoryBase) {
+  
+    if (inventoryBase === false) {
       stock?.disable({ emitEvent: false });
       available?.disable({ emitEvent: false });
       form.patchValue({ stock: 0, AvailableStock: 0 }, { emitEvent: false });
@@ -501,6 +591,7 @@ export class CSVAddProduct {
       available?.enable({ emitEvent: false });
     }
   }
+  
 
   createVariantField(data?: any): FormGroup {
     return this.fb.group({
@@ -740,7 +831,7 @@ export class CSVAddProduct {
   getFileUrl(name: string): string {
     const localImage = this.imagePreviews.find(img => img.name === name);
     if (localImage) {
-      return localImage.url;   
+      return localImage.url;
     }
     return `${this.baseUrl}/uploads/products/${name}`;
   }
@@ -822,7 +913,7 @@ export class CSVAddProduct {
       uploadedNames.includes(img.toLowerCase())
     );
   }
-  
+
 
   getVariantImagesFromPreview(productIndex: number, variantIndex: number): string[] {
     const v = this.previewProducts?.[productIndex]?.VariantProductDatas?.[variantIndex];
@@ -841,6 +932,23 @@ export class CSVAddProduct {
     const videoNames = this.videos.map(f => f.name);
     const ProductsData = this.previewProductForms.map((form, pIndex) => {
       const raw = form.getRawValue();
+      const ProductServices = (raw.extraCards || [])
+        .filter((s: any) => s.ProductServiceId) 
+        .map((s: any) => ({
+          ProductServiceId: s.ProductServiceId,
+          Paid: s.isPaid === true,
+          ProductServiceAmount: Number(s.amount) || 0,
+          ExpiryDate: {
+            Hour: Number(s.expiry?.hour) || 0,
+            Minute: Number(s.expiry?.minute) || 0,
+            Second: Number(s.expiry?.second) || 0,
+            Day: Number(s.expiry?.day) || 0,
+            Week: Number(s.expiry?.week) || 0,
+            Month: Number(s.expiry?.month) || 0,
+            Year: Number(s.expiry?.year) || 0
+          }
+        }));
+
 
       const csvCommonImgs =
         this.previewProducts?.[pIndex]?.CommonImages || [];
@@ -866,6 +974,7 @@ export class CSVAddProduct {
       return {
         ProductName: raw.ProductName,
         CommonDescription: raw.CommonDescription,
+        ProductServices: ProductServices,
         CommonImages: [
           ...matchedCommonImages,
           ...(this.extraCommonImages[pIndex]?.map(f => f.name) || [])
@@ -917,13 +1026,13 @@ export class CSVAddProduct {
                 VariantId: f.variantId,
                 VariantValue: f.variantValue
               })),
-
             VariantProductImage: finalVariantImages
           };
 
         })
       };
     });
+
 
     const payload = {
       companyId: this.companyId,

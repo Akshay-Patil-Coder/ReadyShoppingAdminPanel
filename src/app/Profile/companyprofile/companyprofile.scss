@@ -388,7 +388,7 @@ body::before {
   display: flex; align-items: center; justify-content: center;
   font-size: 1.3rem; color: var(--accent); flex-shrink: 0; overflow: hidden;
 }
-.logo-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.logo-thumb img { width: 100%; height: 100%; object-fit: contain; }
 .logo-txt { flex: 1; }
 .logo-txt strong { font-size: .87rem; display: block; }
 .logo-txt span { font-size: .73rem; color: var(--muted); }

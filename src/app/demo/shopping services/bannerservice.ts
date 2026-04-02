@@ -27,7 +27,7 @@ export class Bannerservice {
   // ✅ 2. Get banner by ID
   getBrandsByCategory(params: any): Observable<any> {
     const companyId = this.getCompanyId();
-    const query = `?HeadCategoryId=${params.HeadCategoryId}&SubCategoryId=${params.SubCategoryId}&companyId=${params.companyId}`;
+    const query = `?SubCategoryId=${params.SubCategoryId}&companyId=${params.companyId}`;
     return this.http.get(`${environment.apiUrl}/brands/getBrandsById${query}`, this.globalservice.gettoken());
   }
 

@@ -133,7 +133,7 @@
             <div formArrayName="extraCards">
 
                 <div *ngFor="let card of extraCards.controls; let i = index" [formGroupName]="i"
-                class="card shadow-sm p-3 mt-3">
+                    class="card shadow-sm p-3 mt-3">
 
                     <h5 class="mb-3">Extra Product Details #{{i + 1}}</h5>
 
@@ -168,7 +168,7 @@
                             </select>
                             <div class="invalid-feedback">
                                 Product Service is required
-                              </div>
+                            </div>
                         </div>
 
                         <!-- Amount -->
@@ -243,7 +243,7 @@
             <!-- Variant Product Cards -->
             <div formArrayName="variants">
                 <div *ngFor="let variant of variantss.controls; let i = index" [formGroupName]="i"
-                class="card p-3 mb-3 border">
+                    class="card p-3 mb-3 border">
                     <div class="variant-header">
                         <span class="variant-badge">Variant {{ i + 1 }}</span>
                     </div>
@@ -267,6 +267,33 @@
                         <div class="col-md-12 mb-3">
                             <label class="form-label">Offer Percentage</label>
                             <input type="number" class="form-control" formControlName="offerPercentage" />
+                        </div>
+
+                        <div class="col-md-12 mb-3 position-relative batch-dropdown">
+                            <label class="form-label">Select Batches</label>
+
+                            <!-- Dropdown Button -->
+                            <div class="dropdown-box" (click)="toggleDropdown()">
+                                <span>
+                                    {{ selectedBatchNames.length
+                                    ? selectedBatchNames.join(', ')
+                                    : 'Select Batches' }}
+                                </span>
+                                <span class="arrow">▼</span>
+                            </div>
+
+                            <!-- Dropdown List -->
+                            <div *ngIf="isDropdownOpen" class="dropdown-list">
+
+                                <div *ngFor="let b of batchList" class="dropdown-item">
+                                    <label>
+                                        <input type="checkbox" (change)="onBatchChange($event, b)"
+                                            [checked]="selectedBatchIds.includes(b._id)">
+                                        <span>{{ b.BatchName }}</span>
+                                    </label>
+                                </div>
+
+                            </div>
                         </div>
 
                         <div class="row">

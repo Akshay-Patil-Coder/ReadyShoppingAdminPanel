@@ -187,18 +187,34 @@ export class ProductCategory {
 
   uploadCategoryImage(event: any) {
     const file = <File>event.target.files[0];
-    if (!file) return;
+  if (!file) return;
 
-    const ext = file.name.split('.').pop()?.toLowerCase();
-    if (!['jpg', 'jpeg', 'png'].includes(ext || '')) {
-      this.toastr.error('Only JPG, JPEG, PNG allowed');
-      return;
+  const ext = file.name.split('.').pop()?.toLowerCase();
+
+  // ❌ Invalid file type
+  if (!['jpg', 'jpeg', 'png'].includes(ext || '')) {
+    this.toastr.error('Only JPG, JPEG, PNG allowed');
+
+    // 🔥 IMPORTANT FIXES
+    this.file = null;
+    this.imagePreviewUrl = null;
+    this.imageName = 'Upload Category Image';
+
+    // 🔥 Clear input field
+    if (this.fileInput) {
+      this.fileInput.nativeElement.value = '';
     }
-    const reader = new FileReader();
-    reader.onload = () => (this.imagePreviewUrl = reader.result);
-    reader.readAsDataURL(file);
-    this.file = file;
-    this.imageName = file.name;
+
+    return;
+  }
+
+  // ✅ Valid file
+  const reader = new FileReader();
+  reader.onload = () => (this.imagePreviewUrl = reader.result);
+  reader.readAsDataURL(file);
+
+  this.file = file;
+  this.imageName = file.name;
   }
 
   onSubmit() {

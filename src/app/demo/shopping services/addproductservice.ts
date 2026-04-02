@@ -9,6 +9,7 @@ import { environment } from 'src/environments/environment';
 })
 export class Addproductservice {
   private baseUrl = `${environment.apiUrl}/products`;
+  private ImageUrl = `${environment.apiUrl}/ProductImage`;
   private baseUrls = `${environment.apiUrl}/productservices`;
   companyId: any;
 
@@ -118,6 +119,26 @@ export class Addproductservice {
     );
   }
 
+
+  getBatch(BatchId?: string, BatchName?: string): Observable<any> {
+  let params: any = {};
+
+  if (BatchId) {
+    params.BatchId = BatchId;
+  }
+
+  if (BatchName) {
+    params.BatchName = BatchName;
+  }
+
+  return this.http.get(
+    `${this.baseUrl}/getBatch`,
+    {
+      params: params,
+      headers: this.globalservice.gettoken().headers
+    }
+  );
+}
 
 
 }

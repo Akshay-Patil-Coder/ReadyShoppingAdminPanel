@@ -8,16 +8,16 @@
             <div class="error-image-block">
               <div class="row justify-content-center">
                 <div class="col-10">
-                  <img class="img-fluid" src="assets/images/pages/Error500.png" alt="error img" />
+                  <img class="img-fluid" src="assets/images/pages/servererror.png" style="max-height: 600px;" alt="error img" />
                 </div>
               </div>
             </div>
             <div class="text-center">
-              <h1 class="mt-4"><b>Internal Server Error</b></h1>
-              <p class="mt-2 mb-4 text-sm text-muted">
-                Server error 500. we fixing the problem. please
+              <h1 class="mt-4"><b>Connection Problem</b></h1>
+              <p class="mt-2 mb-4 text-l text-muted">
+                It seems your internet connection is lost or the server is not reachable.
                 <br />
-                try again at a later stage.
+                Please check your connection and try again.
               </p>
               <a [routerLink]="[dashboard_link]" type="button" class="btn btn-primary mb-3">Back To Home</a>
             </div>
@@ -28,3 +28,4 @@
   </div>
 </div>
 <!-- [ Main Content ] end -->
+

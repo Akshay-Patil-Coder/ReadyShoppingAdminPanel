@@ -23,11 +23,11 @@ export class AuthCheckerInterceptor implements HttpInterceptor {
         if (!navigator.onLine) {
           this.showAlert('error', 'Network Error', 'No Internet Connection');
           // this.router.navigate(['/network-error']);
-           this.router.navigate(['/maintenance/error-500']);
+           this.router.navigate(['/maintenance/network-error']);
         }
         else if (error.status == 0) {
-          this.showAlert('error', 'Server Unreachable', 'Please try again later.');
-           this.router.navigate(['/maintenance/error-500']);;
+          this.showAlert('error', 'Connection Problem', 'Please check your connection or try again later.');
+           this.router.navigate(['/maintenance/network-error']);;
         }
         else if (error.status == 401 || error.status == 403) {
           this.showAlert('warning', 'Session Expired', 'Please login again.', true)

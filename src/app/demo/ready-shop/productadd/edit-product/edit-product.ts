@@ -74,14 +74,15 @@ export class EditProduct {
   }
 
   ngOnInit(): void {
+    this.companyId = localStorage.getItem('companyId');
     this.loadMainCategories();
     this.ProductFetchById();
-    this.companyId = localStorage.getItem('companyId');
+    
   }
 
 
   loadMainCategories() {
-    this.categoryService.getCategoryWithLeafNodes(this.companyId).subscribe({
+    this.categoryService.getCategoryWithLeafNodes().subscribe({
       next: (res: any) => {
         if (res.success && Array.isArray(res.data)) {
           this.MainCategories = res.data;
@@ -119,7 +120,7 @@ export class EditProduct {
     });
   }
 
-  onSubCategoryChange(event: any) {
+ async onSubCategoryChange(event: any) {
     const subId = event.target.value;
     const headId = this.productForm.value.HeadCategoryId;
     this.brandList = [];
@@ -152,7 +153,7 @@ export class EditProduct {
         this.toastr.error('Failed to fetch brands');
       },
     });
-    this.loadVariants();
+    await this.loadVariants();
     this.loadServices();
     this.cdr.detectChanges();
   }
@@ -173,7 +174,7 @@ export class EditProduct {
   }
 
 
-  loadVariants() {
+  async loadVariants() {
     const companyId = this.companyId;
     const headId = this.productForm.get('HeadCategoryId')?.value;
     const subId = this.productForm.get('SubCategoryId')?.value;
@@ -788,7 +789,7 @@ export class EditProduct {
       this.rowsPerVariant.push([]);
       (v.VariantFields || []).forEach((vf: any) => {
         const selectedVariant = this.variants.find(
-          (v: any) => v._id === vf.VariantId
+          (v: any) => v._id == vf.VariantId
         );
         this.rowsPerVariant[index].push({
           variantId: vf.VariantId,

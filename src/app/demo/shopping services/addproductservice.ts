@@ -37,7 +37,7 @@ export class Addproductservice {
     );
   }
 
-  getProductsById(productId: any) {
+  getProductsById(productId: any):Observable<any> {
     const companyId = this.getCompanyId();
 
     return this.http.post(

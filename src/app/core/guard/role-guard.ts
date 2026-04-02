@@ -9,7 +9,7 @@ import { Company } from 'src/app/demo/MasterCompanyServices/company';
 const Roles = {
   Admin: 'Admin',
   Company: 'Company',
-  ServiceProvider:'ServiceProvider'
+  ServiceProvider: 'ServiceProvider'
 };
 
 @Injectable({
@@ -20,7 +20,7 @@ export class roleGuard implements CanActivate {
 
   constructor(
     private global: Globalservice,
-    private company:Company,
+    private company: Company,
     private router: Router,
     private toaster: ToastrService,
 
@@ -49,6 +49,7 @@ export class roleGuard implements CanActivate {
   canActivate(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): Observable<boolean> {
     if (!localStorage.getItem('access_token')) {
       this.router.navigate(['/login']);
+      // this.router.navigate(['/maintenance/error-401']);
       return of(false);
     }
 
@@ -58,6 +59,8 @@ export class roleGuard implements CanActivate {
         if (!result?.data) {
           this.toaster.error('Token not verified');
           this.router.navigate(['/login']);
+          // this.router.navigate(['/maintenance/error-401']);
+
           return of(false);
         }
 
@@ -87,16 +90,18 @@ export class roleGuard implements CanActivate {
       catchError((error) => {
         console.error('Error in Guard:', error);
         this.toaster.error('Error validating user access');
-        this.router.navigate(['/error']);
+        // this.router.navigate(['/error']);
+        this.router.navigate(['/maintenance/error-500']);
+
         return of(false);
       })
     );
   }
 
   private checkRolePermission(route: ActivatedRouteSnapshot): boolean {
-    this. global.assignCompanyIdValues();
-    this. global.assignServiceProviderIdValues();
-    const userRole = this. global.UserData.Role;
+    this.global.assignCompanyIdValues();
+    this.global.assignServiceProviderIdValues();
+    const userRole = this.global.UserData.Role;
     const requiredPermission = route.data['permission'];
 
     switch (userRole) {
@@ -111,13 +116,14 @@ export class roleGuard implements CanActivate {
   }
 
   private handleCompanyPermission(permission: string): boolean {
-    if(permission == 'company'){
+    if (permission == 'company') {
       return true;
     }
     const hasPermission = this.company.hasPermission(permission);
     if (hasPermission) return true;
     this.toaster.error('Access Denied: No Permission');
-    this.router.navigate(['/not-found']);
+    // this.router.navigate(['/not-found']);
+    this.router.navigate(['/maintenance/error-401']); // or error-403
     return false;
   }
 

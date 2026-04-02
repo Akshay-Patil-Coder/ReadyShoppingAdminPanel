@@ -64,7 +64,8 @@ export class NavigationService implements OnInit {
               role: [Role.Admin, Role.User]
             }
           ]
-        }
+        },
+     
       ]
     }
   ];
@@ -183,6 +184,14 @@ export class NavigationService implements OnInit {
               breadcrumbs: false,
               role: [Role.Admin]
             },
+            {
+              id: 'product-scraper',
+              title: 'Product Scraper',
+              type: 'item',
+              url: '/ready-shop/product-scraper',
+              breadcrumbs: false,
+              role: [Role.Admin]
+            }
           ],
         },
       ]

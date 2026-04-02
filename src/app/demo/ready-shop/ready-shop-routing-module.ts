@@ -75,14 +75,18 @@ const routes: Routes = [
       },
 
       {
-        path : 'csv-add-product',
+        path: 'csv-add-product',
         loadComponent: () => import('./csv-add-product/csv-add-product').then((c) => c.CSVAddProduct)
       },
       {
-        path : 'csv-product-list',
+        path: 'csv-product-list',
         loadComponent: () => import('./csv-add-product/csv-product-list/csv-product-list').then((c) => c.CsvProductList)
-      }
+      },
 
+       {
+        path: 'product-scraper',
+        loadComponent: () => import('./product-scraper/product-scraper').then((c) => c.ProductScraper)
+      }
     ]
   }
 ];

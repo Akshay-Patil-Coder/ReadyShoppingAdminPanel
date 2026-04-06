@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, BehaviorSubject } from 'rxjs';
 import { io } from 'socket.io-client';
 import { Globalservice } from 'src/app/core/global_service/globalservice';
-
+import { environment } from 'src/environments/environment';
 
 @Injectable({
   providedIn: 'root'
@@ -12,9 +12,8 @@ export class Scraperservice {
 
   companyId: any;
 
-
-  api = 'http://localhost:5296';
-  socket = io(this.api);
+  // api = 'http://localhost:5296';
+  socket = io('https://shopapi.readytechnologies.in');
 
   stats$ = new BehaviorSubject<any>({
     saved: 0,
@@ -78,11 +77,11 @@ export class Scraperservice {
   }
 
   startScraper(config: any): Observable<any> {
-    return this.http.post(`${this.api}/api/v1/scraper/start-scraper`, config, this.globalservice.gettoken());
+    return this.http.post(`${environment.apiUrl}/scraper/start-scraper`, config, this.globalservice.gettoken());
   }
 
   stopScraper(): Observable<any> {
-    return this.http.get(`${this.api}/api/v1/scraper/stop-scraper`);
+    return this.http.get(`${environment.apiUrl}/scraper/stop-scraper`);
   }
 
 

@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, BehaviorSubject } from 'rxjs';
 import { io } from 'socket.io-client';
 import { Globalservice } from 'src/app/core/global_service/globalservice';
+import { environment } from 'src/environments/environment';
 
 
 @Injectable({
@@ -13,7 +14,7 @@ export class Scraperservice {
   companyId: any;
 
 
-  api = 'http://localhost:5296';
+  api = environment.apiUrl;
   socket = io(this.api);
 
   stats$ = new BehaviorSubject<any>({

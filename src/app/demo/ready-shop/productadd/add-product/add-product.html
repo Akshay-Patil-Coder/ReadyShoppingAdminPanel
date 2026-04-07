@@ -272,27 +272,25 @@
                         <div class="col-md-12 mb-3 position-relative batch-dropdown">
                             <label class="form-label">Select Batches</label>
 
-                            <!-- Dropdown Button -->
-                            <div class="dropdown-box" (click)="toggleDropdown()">
-                                <span>
-                                    {{ selectedBatchNames.length
-                                    ? selectedBatchNames.join(', ')
-                                    : 'Select Batches' }}
-                                </span>
-                                <span class="arrow">▼</span>
+                            <!-- Dropdown Trigger with display text -->
+                            <!-- Stop click from bubbling to document -->
+                            <div class="dropdown-box form-control" (click)="toggleDropdown(i); $event.stopPropagation()"
+                                style="cursor:pointer;">
+                                {{ getVariantBatchIds(i).length > 0
+                                ? getVariantBatchIds(i).length + ' batch(es) selected'
+                                : 'Select Batches' }}
                             </div>
 
-                            <!-- Dropdown List -->
-                            <div *ngIf="isDropdownOpen" class="dropdown-list">
-
+                            <!-- Also stop propagation inside the list (checkbox clicks) -->
+                            <div *ngIf="dropdownOpenState[i]" class="dropdown-list border rounded p-2 bg-white"
+                                (click)="$event.stopPropagation()" style="position:absolute; z-index:999; width:100%;">
                                 <div *ngFor="let b of batchList" class="dropdown-item">
-                                    <label>
-                                        <input type="checkbox" (change)="onBatchChange($event, b)"
-                                            [checked]="selectedBatchIds.includes(b._id)">
+                                    <label class="d-flex align-items-center gap-2">
+                                        <input type="checkbox" (change)="onBatchChange($event, b, i)"
+                                            [checked]="getVariantBatchIds(i).includes(b._id)">
                                         <span>{{ b.BatchName }}</span>
                                     </label>
                                 </div>
-
                             </div>
                         </div>
 

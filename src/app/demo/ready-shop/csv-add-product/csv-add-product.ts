@@ -56,6 +56,8 @@ export class CSVAddProduct {
   extraCommonVideos: { [productIndex: number]: File[] } = {};
   extraCommonVideoNames: { [productIndex: number]: string[] } = {};
   videoPreviewMap: { [name: string]: string } = {};
+  batchList: any[] = [];
+  dropdownOpenState: { [key: string]: boolean } = {};
 
 
   constructor(private categoryService: Categoryservice, private toastr: ToastrService, private fb: FormBuilder,
@@ -66,12 +68,12 @@ export class CSVAddProduct {
   ngOnInit(): void {
     this.loadMainCategories();
     this.companyId = localStorage.getItem('companyId');
+    this.loadBatches();
   }
 
   loadMainCategories() {
     this.categoryService.getCategoryWithLeafNodes(this.companyId).subscribe({
       next: (res: any) => {
-        console.log("load categrory res..", res)
         if (res.success && Array.isArray(res.data)) {
           this.MainCategories = res.data;
         } else {
@@ -132,7 +134,6 @@ export class CSVAddProduct {
       companyId: this.companyId
     }).subscribe({
       next: (res: any) => {
-        console.log("res brand...", res)
         if (res.success) {
           this.brandList = res.data || [];
         } else {
@@ -184,7 +185,6 @@ export class CSVAddProduct {
 
     this.VarintsService.getVariantsByIdCategory(companyId, headId, subId).subscribe({
       next: (res: any) => {
-        console.log("res load varient....", res)
         if (res?.success && Array.isArray(res.data)) {
           this.variants = res.data;
         } else {
@@ -197,6 +197,43 @@ export class CSVAddProduct {
         this.toastr.error("Failed to load variants");
       }
     });
+  }
+
+  loadBatches() {
+    this.addproductservice.getBatch().subscribe({
+      next: (res: any) => {
+        if (res.success && Array.isArray(res.data)) {
+          this.batchList = JSON.parse(JSON.stringify(res.data));
+        } else {
+          this.batchList = [];
+        }
+      },
+      error: () => this.toastr.error('Failed to load batches')
+    });
+  }
+
+  toggleVariantDropdown(pIndex: number, vIndex: number) {
+    const key = `${pIndex}_${vIndex}`;
+    this.dropdownOpenState[key] = !this.dropdownOpenState[key];
+  }
+
+  isVariantDropdownOpen(pIndex: number, vIndex: number): boolean {
+    return this.dropdownOpenState[`${pIndex}_${vIndex}`] || false;
+  }
+
+  getVariantBatchIds(form: FormGroup, vIndex: number): string[] {
+    return (this.getVariants(form).at(vIndex).get('BatchIds')?.value) || [];
+  }
+
+  onVariantBatchChange(event: any, batch: any, form: FormGroup, vIndex: number) {
+    const ctrl = this.getVariants(form).at(vIndex).get('BatchIds');
+    let ids: string[] = ctrl?.value || [];
+    if (event.target.checked) {
+      ids = [...ids, batch._id];
+    } else {
+      ids = ids.filter((id: string) => id !== batch._id);
+    }
+    ctrl?.setValue(ids);
   }
 
 
@@ -417,7 +454,7 @@ export class CSVAddProduct {
     this.previewProducts.splice(index, 1);
     this.toastr.info("Product removed");
   }
-  
+
   rowsPerVariant: { variantId: string; value: any; ext: string; valuesList: any[]; }[][][] = [];
 
   addVariant(form: FormGroup) {
@@ -441,6 +478,7 @@ export class CSVAddProduct {
       varientProductName: ['', Validators.required],
       Price: ['', Validators.required],
       OfferPercentage: [0],
+      BatchIds: [[]],
       inventoryBase: [true],
       stock: [0],
       AvailableStock: [0],
@@ -506,11 +544,22 @@ export class CSVAddProduct {
 
   buildVariantFromCsv(v: any): FormGroup {
     const form = this.createVariantForm();
+    const csvBatchValues: string[] = (v.BatchIds || []).map((b: string) => b.trim());
+    const validBatchIds = this.batchList
+      .filter((b: any) =>
+        csvBatchValues.some((val: string) =>
+          val.toLowerCase() === b._id.toLowerCase() ||
+          val === b.BatchName
+        )
+      )
+      .map((b: any) => b._id);
+
     form.patchValue({
       VariantProductId: v._id,
       varientProductName: v.VariantProductName,
       Price: v.Price,
       OfferPercentage: v.OfferPercentage || 0,
+      BatchIds: validBatchIds,
       inventoryBase: v.InventoryBaseStock?.InventoryBase,
       stock: v.InventoryBaseStock?.Stock ?? 0,
       AvailableStock: v.InventoryBaseStock?.AvailableStock ?? 0,
@@ -581,7 +630,7 @@ export class CSVAddProduct {
   applyInventoryLogic(form: FormGroup, inventoryBase: boolean) {
     const stock = form.get('stock');
     const available = form.get('AvailableStock');
-  
+
     if (inventoryBase === false) {
       stock?.disable({ emitEvent: false });
       available?.disable({ emitEvent: false });
@@ -591,7 +640,7 @@ export class CSVAddProduct {
       available?.enable({ emitEvent: false });
     }
   }
-  
+
 
   createVariantField(data?: any): FormGroup {
     return this.fb.group({
@@ -604,9 +653,7 @@ export class CSVAddProduct {
 
   addVariantField(form: FormGroup, variantIndex: number) {
     const arr = this.getVariantFields(form, variantIndex);
-    console.log('Before:', arr.length);
     arr.push(this.createVariantField());
-    console.log('After:', arr.length);
   }
 
   removeVariantField(form: FormGroup, variantIndex: number, fieldIndex: number) {
@@ -742,8 +789,6 @@ export class CSVAddProduct {
     this.CsvService.previewVariantProductCSV(formData).subscribe({
       next: (res: any) => {
         this.isSubmitting = false;
-        console.log('CSV response:', res);
-
         if (res.success) {
           this.previewProducts = res.data;
           const csvNames = this.getCsvImageNames()
@@ -870,8 +915,6 @@ export class CSVAddProduct {
       });
 
     });
-
-    console.log("CSV IMAGE NAMES:", names);
     return names;
   }
 
@@ -889,8 +932,6 @@ export class CSVAddProduct {
       }
 
     });
-
-    console.log("CSV VIDEO NAMES:", names);
     return names;
   }
 
@@ -933,7 +974,7 @@ export class CSVAddProduct {
     const ProductsData = this.previewProductForms.map((form, pIndex) => {
       const raw = form.getRawValue();
       const ProductServices = (raw.extraCards || [])
-        .filter((s: any) => s.ProductServiceId) 
+        .filter((s: any) => s.ProductServiceId)
         .map((s: any) => ({
           ProductServiceId: s.ProductServiceId,
           Paid: s.isPaid === true,
@@ -1072,13 +1113,11 @@ export class CSVAddProduct {
     Object.values(this.extraCommonVideos).forEach(arr => {
       arr.forEach(file => formData.append("ProductVideos", file));
     });
-    console.log("payload   submitFinalProducts .....", payload)
     this.isSubmittingProduct = true;
 
     this.CsvService.addMultipleVariantProduct(formData)
       .subscribe({
         next: (res: any) => {
-          console.log("csv save res....", res)
           this.isSubmittingProduct = false;
           if (res.success) {
             this.toastr.success('Upload process completed');

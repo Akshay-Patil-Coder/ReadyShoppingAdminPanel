@@ -11,6 +11,7 @@ import { Variantservice } from 'src/app/demo/shopping services/variantservice';
 import { SharedModule } from 'src/app/theme/shared/shared.module';
 import { Variant } from '../../variant/variant';
 import Swal from 'sweetalert2';
+import { catchError, of, firstValueFrom, forkJoin } from 'rxjs';
 
 @Component({
   selector: 'app-edit-product',
@@ -45,14 +46,11 @@ export class EditProduct implements OnInit {
   selectedBrandId: any;
   productId: any;
 
-  /**
-   * Parallel array to variantss FormArray.
-   * Holds the server _id for each variant slot.
-   * null  → newly added variant (not yet saved to server).
-   * string → existing variant fetched from server.
-   *
-   * MUST be kept in sync whenever variantss grows or shrinks.
-   */
+  batchList: any[] = [];
+  selectedBatches: any[] = [];
+  selectedBatchIds: string[] = [];
+  isDropdownOpen = false;
+  selectedBatchNames: string[] = [];
   variantIds: (string | null)[] = [];
 
   // ── Variant fields table (outside the reactive form) ─────────────────────
@@ -64,6 +62,8 @@ export class EditProduct implements OnInit {
   }>> = [];
 
   productForm!: FormGroup;
+  dropdownOpenState: boolean[] = [];
+
 
   constructor(
     private fb: FormBuilder,
@@ -96,6 +96,7 @@ export class EditProduct implements OnInit {
     // FIX 2: set companyId BEFORE calling anything that depends on it
     this.companyId = localStorage.getItem('companyId');
     this.loadMainCategories();
+    this.loadBatches();
     this.ProductFetchById();
   }
 
@@ -315,6 +316,40 @@ export class EditProduct implements OnInit {
     });
   }
 
+loadBatches() {
+  this.addproductservice.getBatch().subscribe({
+    next: (res: any) => {
+      if (res.success && Array.isArray(res.data)) {
+        this.batchList = JSON.parse(JSON.stringify(res.data));
+      } else {
+        this.batchList = [];
+      }
+    },
+    error: () => this.toastr.error('Failed to load batches')
+  });
+}
+
+// Fix toggleDropdown to accept index
+toggleDropdown(i: number) {
+  this.dropdownOpenState[i] = !this.dropdownOpenState[i];
+}
+
+// Fix onBatchChange (already has variantIndex, just ensure it's correct)
+onBatchChange(event: any, batch: any, variantIndex: number) {
+  const variant = this.variantss.at(variantIndex);
+  let batchIds = variant.get('BatchIds')?.value || [];
+  if (event.target.checked) {
+    batchIds = [...batchIds, batch._id];
+  } else {
+    batchIds = batchIds.filter((id: string) => id !== batch._id);
+  }
+  variant.get('BatchIds')?.setValue(batchIds);
+}
+
+// Add helper
+getVariantBatchIds(variantIndex: number): string[] {
+  return this.variantss.at(variantIndex)?.get('BatchIds')?.value || [];
+}
   // ── Extra Product Services ────────────────────────────────────────────────
 
   AddProductService() {
@@ -367,6 +402,7 @@ export class EditProduct implements OnInit {
       varientProductName: ['', Validators.required],
       price: ['', Validators.required],
       offerPercentage: ['', Validators.required],
+      BatchIds: [[]],
       descriptionHead1: [''],
       descriptionText1: [''],
       inventoryBase: [true],
@@ -605,7 +641,6 @@ export class EditProduct implements OnInit {
 
   bindProductData(product: any) {
     this.selectedBrandId = product.BrandId;
-
     this.productForm.patchValue({
       ProductName: product.ProductName,
       HeadCategoryId: product.HeadCategoryId,
@@ -680,6 +715,7 @@ export class EditProduct implements OnInit {
         varientProductName: [v.VariantProductName, Validators.required],
         price: [v.Price, Validators.required],
         offerPercentage: [v.OfferPercentage, Validators.required],
+        BatchIds: [v.BatchIds || []],
         descriptionHead1: [v.AboutProduct?.Head || ''],
         descriptionText1: [v.AboutProduct?.TextDescription || ''],
         inventoryBase: [v.InventoryBaseStock?.InventoryBase ?? true],
@@ -720,106 +756,116 @@ export class EditProduct implements OnInit {
 
   // ── Save ──────────────────────────────────────────────────────────────────
 
-  updateVariantProducts() {
-    this.variantss.controls.forEach((vg, index) => {
-      // FIX 4: getRawValue() includes disabled controls (stock, AvailableStock)
-      const raw = (vg as FormGroup).getRawValue();
-      const variantRows = this.rowsPerVariant[index] || [];
+ async updateVariantProducts(): Promise<void> {
+  const requests = this.variantss.controls.map((vg, index) => {
+    const raw = (vg as FormGroup).getRawValue();
+    const variantRows = this.rowsPerVariant[index] || [];
 
-      const fd = new FormData();
-      fd.append('ProductId', this.productId);
-      fd.append('Operation', 'add');
-      if (raw.VariantProductId) fd.append('VariantProductId', raw.VariantProductId);
-      fd.append('VariantProductName', raw.varientProductName);
-      fd.append('Price', raw.price);
-      fd.append('OfferPercentage', raw.offerPercentage);
-      fd.append('InventoryBaseStock', JSON.stringify({
-        InventoryBase: raw.inventoryBase,
-        // FIX 4: these now have correct values because we used getRawValue()
-        Stock: raw.stock,
-        AvailableStock: raw.AvailableStock
-      }));
-      fd.append('AboutProduct', JSON.stringify({
-        Head: raw.descriptionHead1 || '',
-        Points: (raw.points1 || []).map((p: any) => p.point),
-        TextDescription: raw.descriptionText1 || ''
-      }));
-      fd.append('Specification', JSON.stringify(
-        (raw.specifications || []).map((s: any) => ({
-          SpecificationKey: s.key,
-          SpecificationValue: s.value
-        }))
-      ));
-
-      const uniqueVariantFields = variantRows.filter(
-        (r, i, arr) => i === arr.findIndex(t => t.variantId === r.variantId && t.value === r.value)
-      );
-      fd.append('VariantFields', JSON.stringify(
-        uniqueVariantFields.map(row => ({ VariantId: row.variantId, VariantValue: row.value }))
-      ));
-
-      (this.VariantImagesFiles[index] || []).forEach(file => fd.append('ProductImages', file));
-
-      this.addproductservice.updateVariantProduct(fd).subscribe({
-        next: (res: any) => {
-          // FIX 6 (new variants): store returned _id so image ops work without page reload
-          if (res?.data?._id && !raw.VariantProductId) {
-            (vg as FormGroup).patchValue({ VariantProductId: res.data._id });
-            this.variantIds[index] = res.data._id;
-          }
-        },
-        error: () => this.toastr.error('Variant update failed')
-      });
-    });
-  }
-
-  OnEditSave() {
-    this.isLoading = true;
-    // FIX 3: getRawValue() so disabled HeadCategoryId/SubCategoryId/BrandId are included
-    const fv = this.productForm.getRawValue();
-
-    const payload = {
-      ProductId: this.productId,
-      ProductName: fv.ProductName,
-      CommonDescription: {
-        Head: fv.descriptionHead,
-        Points: (fv.points || []).map((p: any) => p.point),
-        TextDescription: fv.descriptionText
-      },
-      ProductServices: (fv.extraCards || []).map((e: any) => ({
-        Paid: e.isPaid,
-        ProductServiceId: e.ProductServiceId,
-        ProductServiceAmount: e.amount,
-        ExpiryDate: {
-          Hour: e.expiry?.hour || null,
-          Minute: e.expiry?.minute || null,
-          Second: e.expiry?.second || null,
-          Day: e.expiry?.day || null,
-          Week: e.expiry?.week || null,
-          Month: e.expiry?.month || null,
-          Year: e.expiry?.year || null
-        }
+    const fd = new FormData();
+    fd.append('ProductId', this.productId);
+    fd.append('Operation', 'add');
+    if (raw.VariantProductId) fd.append('VariantProductId', raw.VariantProductId);
+    fd.append('VariantProductName', raw.varientProductName);
+    fd.append('Price', raw.price);
+    fd.append('OfferPercentage', raw.offerPercentage);
+    fd.append('BatchIds', JSON.stringify(raw.BatchIds || []));
+    fd.append('InventoryBaseStock', JSON.stringify({
+      InventoryBase: raw.inventoryBase,
+      Stock: raw.stock,
+      AvailableStock: raw.AvailableStock
+    }));
+    fd.append('AboutProduct', JSON.stringify({
+      Head: raw.descriptionHead1 || '',
+      Points: (raw.points1 || []).map((p: any) => p.point),
+      TextDescription: raw.descriptionText1 || ''
+    }));
+    fd.append('Specification', JSON.stringify(
+      (raw.specifications || []).map((s: any) => ({
+        SpecificationKey: s.key,
+        SpecificationValue: s.value
       }))
-    };
+    ));
 
-    this.addproductservice.updateProductDetail(payload).subscribe({
-      next: (res: any) => {
-        // FIX 7: was incorrectly setting isLoading = true here instead of false
-        if (res.success) {
-          this.toastr.success(res.message);
-          this.updateVariantProducts();
-          setTimeout(() => window.location.reload(), 800);
-        } else {
-          this.isLoading = false;
-          this.toastr.error(res.message || 'Product update failed');
-        }
-      },
-      error: (err) => {
-        // FIX 12: reset spinner on error
-        this.isLoading = false;
-        console.error(err);
-        this.toastr.error('Failed to update product details');
+    const uniqueVariantFields = variantRows.filter(
+      (r, i, arr) => i === arr.findIndex(t => t.variantId === r.variantId && t.value === r.value)
+    );
+    fd.append('VariantFields', JSON.stringify(
+      uniqueVariantFields.map(row => ({ VariantId: row.variantId, VariantValue: row.value }))
+    ));
+
+    (this.VariantImagesFiles[index] || []).forEach(file => fd.append('ProductImages', file));
+
+    return this.addproductservice.updateVariantProduct(fd).pipe(
+      catchError(() => {
+        this.toastr.error(`Variant ${index + 1} update failed`);
+        return of(null);
+      })
+    );
+  });
+
+  if (requests.length === 0) return;
+
+  // ✅ await ALL variant calls to finish together
+  const results = await firstValueFrom(forkJoin(requests));
+
+  results.forEach((res: any, index: number) => {
+    if (res?.data?._id && !this.variantss.at(index).get('VariantProductId')?.value) {
+      (this.variantss.at(index) as FormGroup).patchValue({ VariantProductId: res.data._id });
+      this.variantIds[index] = res.data._id;
+    }
+  });
+}
+
+ async OnEditSave(): Promise<void> {
+  this.isLoading = true;
+  const fv = this.productForm.getRawValue();
+
+  const payload = {
+    ProductId: this.productId,
+    ProductName: fv.ProductName,
+    CommonDescription: {
+      Head: fv.descriptionHead,
+      Points: (fv.points || []).map((p: any) => p.point),
+      TextDescription: fv.descriptionText
+    },
+    ProductServices: (fv.extraCards || []).map((e: any) => ({
+      Paid: e.isPaid,
+      ProductServiceId: e.ProductServiceId,
+      ProductServiceAmount: e.amount,
+      ExpiryDate: {
+        Hour: e.expiry?.hour || null,
+        Minute: e.expiry?.minute || null,
+        Second: e.expiry?.second || null,
+        Day: e.expiry?.day || null,
+        Week: e.expiry?.week || null,
+        Month: e.expiry?.month || null,
+        Year: e.expiry?.year || null
       }
-    });
+    }))
+  };
+
+  try {
+    // ✅ await product detail update first
+    const res: any = await firstValueFrom(
+      this.addproductservice.updateProductDetail(payload)
+    );
+
+    if (res.success) {
+      this.toastr.success(res.message);
+
+      // ✅ await ALL variants to finish before stopping spinner
+      await this.updateVariantProducts();
+
+      this.toastr.success('All variants updated successfully');
+    } else {
+      this.toastr.error(res.message || 'Product update failed');
+    }
+  } catch (err) {
+    console.error(err);
+    this.toastr.error('Failed to update product details');
+  } finally {
+    // ✅ always runs — stops spinner whether success or error
+    this.isLoading = false;
   }
+}
 }

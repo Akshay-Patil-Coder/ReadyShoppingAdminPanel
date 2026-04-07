@@ -132,26 +132,26 @@
     <div *ngIf="previewProductForms.length" class="mt-4">
         <h5 class="fw-semibold mb-3">Preview Products</h5>
         <div class="page-wrapper">
-        <div class="final-submit-bar">
-            <div class="action-buttons d-flex align-items-center flex-wrap w-100">
-                <button type="button" class="btn btn-outline-primary" (click)="addNewProduct()">
-                    + Add New Product
-                </button>
-        
-                <button type="button" class="btn btn-success" [disabled]="isSubmittingProduct"
+            <div class="final-submit-bar">
+                <div class="action-buttons d-flex align-items-center flex-wrap w-100">
+                    <button type="button" class="btn btn-outline-primary" (click)="addNewProduct()">
+                        + Add New Product
+                    </button>
+
+                    <button type="button" class="btn btn-success" [disabled]="isSubmittingProduct"
                         (click)="submitFinalProducts()">
-                    <span *ngIf="!isSubmittingProduct">
-                        Submit All Products
-                    </span>
-                    <span *ngIf="isSubmittingProduct">
-                        <span class="spinner-border spinner-border-sm"></span>
-                        Saving Products...
-                    </span>
-                </button>
+                        <span *ngIf="!isSubmittingProduct">
+                            Submit All Products
+                        </span>
+                        <span *ngIf="isSubmittingProduct">
+                            <span class="spinner-border spinner-border-sm"></span>
+                            Saving Products...
+                        </span>
+                    </button>
+                </div>
+
             </div>
-        
         </div>
-       </div>
 
         <form *ngFor="let form of previewProductForms; let fi = index" [formGroup]="form" class="card shadow-sm mb-4">
             <div class="card-body">
@@ -390,12 +390,40 @@
                             </div>
                         </div>
 
+                        <!-- BATCH SELECTION -->
+                        <div class="col-12 mb-3 position-relative">
+                            <label class="form-label">Select Batches</label>
+
+                            <!-- Trigger -->
+                            <div class="form-control d-flex justify-content-between align-items-center"
+                                (click)="toggleVariantDropdown(fi, i)" style="cursor: pointer;">
+                                <span>
+                                    {{ getVariantBatchIds(form, i).length > 0
+                                    ? getVariantBatchIds(form, i).length + ' batch(es) selected'
+                                    : 'Select Batches' }}
+                                </span>
+                                <span>▼</span>
+                            </div>
+
+                            <!-- Dropdown List -->
+                            <div *ngIf="isVariantDropdownOpen(fi, i)" class="border rounded p-2 bg-white"
+                                style="position: absolute; z-index: 999; width: 100%; max-height: 200px; overflow-y: auto;">
+                                <div *ngFor="let b of batchList" class="py-1 px-2">
+                                    <label class="d-flex align-items-center gap-2 mb-0" style="cursor: pointer;">
+                                        <input type="checkbox" (change)="onVariantBatchChange($event, b, form, i)"
+                                            [checked]="getVariantBatchIds(form, i).includes(b._id)">
+                                        <span>{{ b.BatchName }}</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
                         <!-- INVENTORY -->
                         <div class="row mb-2">
                             <div class="col-4">
                                 <label>Inventory Based</label>
                                 <select class="form-select" formControlName="inventoryBase">
-                                    <option  [ngValue]="true">Yes</option>
+                                    <option [ngValue]="true">Yes</option>
                                     <option [ngValue]="false">No</option>
                                 </select>
                             </div>

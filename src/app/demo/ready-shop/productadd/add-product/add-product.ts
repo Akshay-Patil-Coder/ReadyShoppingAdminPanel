@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, ElementRef, OnInit, QueryList, ViewChildren } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, HostListener, OnInit, QueryList, ViewChildren } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { SharedModule } from 'primeng/api';
@@ -12,6 +12,7 @@ import { Productservice } from 'src/app/demo/shopping services/productservice';
 import { Variantservice } from 'src/app/demo/shopping services/variantservice';
 import { Variant } from "../../variant/variant";
 import { Addproductservice } from 'src/app/demo/shopping services/addproductservice';
+import { firstValueFrom } from 'rxjs'; // ✅ Required for async/await with Observables
 
 
 
@@ -64,7 +65,7 @@ export class AddProduct implements OnInit {
   constructor(private fb: FormBuilder, private route: ActivatedRoute,
     private categoryService: Categoryservice, private toastr: ToastrService, private bannerService: Bannerservice,
     private addproductservice: Addproductservice, private VarintsService: Variantservice,
-    private cdr: ChangeDetectorRef) {
+    private cdr: ChangeDetectorRef, private eRef: ElementRef) {
 
   }
 
@@ -98,55 +99,55 @@ export class AddProduct implements OnInit {
     this.companyId = localStorage.getItem('companyId');
   }
 
-  loadMainCategories() {
-    this.categoryService.getCategoryWithLeafNodes(this.companyId).subscribe({
-      next: (res: any) => {
-        if (res.success && Array.isArray(res.data)) {
-          this.MainCategories = res.data;
-          this.cdr.detectChanges();
-        } else {
-          this.MainCategories = [];
-        }
-      },
-      error: (err) => {
-        console.error('Error fetching head categories:', err);
-        const errorMsg =
+  // ✅ async/await added
+  async loadMainCategories(): Promise<void> {
+    try {
+      const res: any = await firstValueFrom(
+        this.categoryService.getCategoryWithLeafNodes(this.companyId)
+      );
+      if (res.success && Array.isArray(res.data)) {
+        this.MainCategories = res.data;
+        this.cdr.detectChanges();
+      } else {
+        this.MainCategories = [];
+      }
+    } catch (err: any) {
+      console.error('Error fetching head categories:', err);
+      const errorMsg =
         err?.error?.message ||
         err?.message ||
         'Something went wrong while fetching categories';
       this.toastr.error(errorMsg);
-      }
-    });
+    }
   }
 
-
-  onHeadCategoryChange(event: any) {
+  // ✅ async/await added
+  async onHeadCategoryChange(event: any): Promise<void> {
     const headId = event.target.value;
-    // this.SelectedHeadCategoryId = headId;
     this.subCategories = [];
     if (!headId) return;
-    this.categoryService.getCategoryWithLeafNodes(headId).subscribe({
-      next: (res: any) => {
-        if (res.success && Array.isArray(res.data) && res.data.length > 0) {
-          const selectedHead = res.data.find((h: any) => h._id === headId);
-          this.subCategories = selectedHead?.leafCategories || [];
-        } else {
-          this.subCategories = [];
-        }
-      },
-      error: (err) => {
-        console.error('Error fetching subcategories:', err);
-        const errorMsg =
+    try {
+      const res: any = await firstValueFrom(
+        this.categoryService.getCategoryWithLeafNodes(headId)
+      );
+      if (res.success && Array.isArray(res.data) && res.data.length > 0) {
+        const selectedHead = res.data.find((h: any) => h._id === headId);
+        this.subCategories = selectedHead?.leafCategories || [];
+      } else {
+        this.subCategories = [];
+      }
+    } catch (err: any) {
+      console.error('Error fetching subcategories:', err);
+      const errorMsg =
         err?.error?.message ||
         err?.message ||
         'Something went wrong while fetching Subcategories';
-
       this.toastr.error(errorMsg);
-      }
-    });
+    }
   }
 
-  onSubCategoryChange(event: any) {
+  // ✅ async/await added
+  async onSubCategoryChange(event: any): Promise<void> {
     const subId = event.target.value;
     const headId = this.productForm.value.HeadCategoryId;
     this.brandList = [];
@@ -155,112 +156,119 @@ export class AddProduct implements OnInit {
     this.rowsPerVariant = [];
     this.productServices = [];
     if (!headId || !subId) return;
-    this.bannerService.getBrandsByCategory({
-      HeadCategoryId: headId,
-      SubCategoryId: subId,
-      companyId: this.companyId
-    }).subscribe({
-      next: (res: any) => {
-        if (res.success) {
-          this.brandList = res.data || [];
-          this.cdr.detectChanges();
-        } else {
-          this.toastr.warning('No brands found for this category');
-        }
-      },
-      error: (err) => {
-        console.error(err);
-        const errorMsg =
+    try {
+      const res: any = await firstValueFrom(
+        this.bannerService.getBrandsByCategory({
+          HeadCategoryId: headId,
+          SubCategoryId: subId,
+          companyId: this.companyId
+        })
+      );
+      if (res.success) {
+        this.brandList = res.data || [];
+        this.cdr.detectChanges();
+      } else {
+        this.toastr.warning('No brands found for this category');
+      }
+    } catch (err: any) {
+      console.error(err);
+      const errorMsg =
         err?.error?.message ||
         err?.message ||
         'Something went wrong while fetching brands';
-
       this.toastr.error(errorMsg);
-      },
-    });
+    }
     this.loadVariants();
     this.loadServices();
     this.cdr.detectChanges();
   }
 
-  loadServices() {
+  // ✅ async/await added
+  async loadServices(): Promise<void> {
     const headId = this.productForm.get('HeadCategoryId')?.value;
     const subId = this.productForm.get('SubCategoryId')?.value;
-    this.addproductservice.getProductServiceLists(headId, subId).subscribe({
-      next: (res: any) => {
-        this.productServices = res?.data || [];
-      },
-      error: () => this.toastr.error("Failed to load services")
-    });
+    try {
+      const res: any = await firstValueFrom(
+        this.addproductservice.getProductServiceLists(headId, subId)
+      );
+      this.productServices = res?.data || [];
+    } catch {
+      this.toastr.error("Failed to load services");
+    }
   }
 
-
-  loadVariants() {
+  // ✅ async/await added
+  async loadVariants(): Promise<void> {
     const companyId = this.companyId;
     const headId = this.productForm.get('HeadCategoryId')?.value;
     const subId = this.productForm.get('SubCategoryId')?.value;
-    this.VarintsService.getVariantsByIdCategory(companyId, headId, subId).subscribe({
-      next: (res: any) => {
-        if (res?.success && Array.isArray(res.data)) {
-          this.variants = res.data;
-          this.cdr.detectChanges();
-        } else {
-          this.variants = [];
-        }
-      },
-      error: () => {
-        this.toastr.error("Failed to load variants");
+    try {
+      const res: any = await firstValueFrom(
+        this.VarintsService.getVariantsByIdCategory(companyId, headId, subId)
+      );
+      if (res?.success && Array.isArray(res.data)) {
+        this.variants = res.data;
+        this.cdr.detectChanges();
+      } else {
+        this.variants = [];
       }
-    });
+    } catch {
+      this.toastr.error("Failed to load variants");
+    }
   }
 
- loadBatches() {
-  this.addproductservice.getBatch().subscribe({
-    next: (res: any) => {
-      console.log("loadbatch...", res);
-
+  // ✅ async/await added
+  async loadBatches(): Promise<void> {
+    try {
+      const res: any = await firstValueFrom(
+        this.addproductservice.getBatch()
+      );
       if (res.success && Array.isArray(res.data)) {
         // ✅ FLATTEN DATA (IMPORTANT FIX)
-       this.batchList = JSON.parse(JSON.stringify(res.data));
-       console.log("FINAL:", this.batchList);
+        this.batchList = JSON.parse(JSON.stringify(res.data));
       } else {
         this.batchList = [];
       }
-    },
-    error: (err) => {
+    } catch (err: any) {
       console.error('Batch fetch error:', err);
       this.toastr.error('Failed to load batches');
     }
-  });
-}
-
-toggleDropdown() {
-  this.isDropdownOpen = !this.isDropdownOpen;
-}
-
-onBatchChange(event: any, batch: any, variantIndex: number) {
-  const variant = this.variantss.at(variantIndex);
-
-  let batchIds = variant.get('BatchIds')?.value || [];
-
-  if (event.target.checked) {
-    batchIds.push(batch._id);
-  } else {
-    batchIds = batchIds.filter((id: string) => id !== batch._id);
   }
 
-  variant.get('BatchIds')?.setValue(batchIds);
+  dropdownOpenState: boolean[] = [];
 
-  console.log("Variant BatchIds:", batchIds);
-}
-onSelectChange(event: any) {
-  const selectedOptions = Array.from(event.target.selectedOptions);
+  @HostListener('document:click')
+  onClickOutside() {
+    this.dropdownOpenState.fill(false);
+  }
+
+  toggleDropdown(i: number) {
+    const isOpen = this.dropdownOpenState[i];
+    this.dropdownOpenState.fill(false);
+    this.dropdownOpenState[i] = !isOpen;
+  }
+
+  onBatchChange(event: any, batch: any, variantIndex: number) {
+    const variant = this.variantss.at(variantIndex);
+    let batchIds = variant.get('BatchIds')?.value || [];
+    if (event.target.checked) {
+      batchIds.push(batch._id);
+    } else {
+      batchIds = batchIds.filter((id: string) => id !== batch._id);
+    }
+    variant.get('BatchIds')?.setValue(batchIds);
+  }
+
+  getVariantBatchIds(variantIndex: number): string[] {
+    return this.variantss.at(variantIndex)?.get('BatchIds')?.value || [];
+  }
   
-  this.selectedBatchIds = selectedOptions.map((o: any) => o.value);
-  this.selectedBatchNames = selectedOptions.map((o: any) => o.text);
-
-  this.productForm.get('BatchIds')?.setValue(this.selectedBatchIds);
-}
+  onSelectChange(event: any) {
+    const selectedOptions = Array.from(event.target.selectedOptions);
+    this.selectedBatchIds = selectedOptions.map((o: any) => o.value);
+    this.selectedBatchNames = selectedOptions.map((o: any) => o.text);
+    this.productForm.get('BatchIds')?.setValue(this.selectedBatchIds);
+  }
 
   get extraCards(): FormArray {
     return this.productForm.get('extraCards') as FormArray;
@@ -585,14 +593,15 @@ onSelectChange(event: any) {
       callback();
     }, remainingTime);
   }
-  
-  submit() {
-     if (this.productForm.invalid) {
-    this.productForm.markAllAsTouched();
-    this.toastr.error(
-      'Please fill all required fields before saving the product', 'Validation Error');
-       return; 
-  }
+
+  // ✅ async/await added
+  async submit(): Promise<void> {
+    if (this.productForm.invalid) {
+      this.productForm.markAllAsTouched();
+      this.toastr.error(
+        'Please fill all required fields before saving the product', 'Validation Error');
+      return;
+    }
     this.isLoading = true;
     const startTime = Date.now();
     const formValue = this.productForm.value;
@@ -675,9 +684,11 @@ onSelectChange(event: any) {
       formData.append("ProductVideos", file);
     });
 
-    this.addproductservice.addProduct(formData).subscribe({
-      next: (res: any) => {
-        this.handleResponseWithDelay(() => {
+    try {
+      const res: any = await firstValueFrom(
+        this.addproductservice.addProduct(formData)
+      );
+      this.handleResponseWithDelay(() => {
         if (res.success) {
           this.toastr.success(res.message);
           this.productForm.reset();
@@ -692,16 +703,14 @@ onSelectChange(event: any) {
           this.toastr.error(res.message || "Something went wrong");
         }
       }, startTime);
-      },
-      error: err => {
-        this.handleResponseWithDelay(() => {
-          console.error("ERROR:", err);
-          this.toastr.error(
-            err?.error?.message || "Backend error occurred"
-          );
-        }, startTime);
-      }
-    });
+    } catch (err: any) {
+      this.handleResponseWithDelay(() => {
+        console.error("ERROR:", err);
+        this.toastr.error(
+          err?.error?.message || "Backend error occurred"
+        );
+      }, startTime);
+    }
   }
 
 

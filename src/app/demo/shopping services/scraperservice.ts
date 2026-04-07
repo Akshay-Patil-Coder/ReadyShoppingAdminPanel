@@ -5,6 +5,8 @@ import { io } from 'socket.io-client';
 import { Globalservice } from 'src/app/core/global_service/globalservice';
 import { environment } from 'src/environments/environment';
 
+
+
 @Injectable({
   providedIn: 'root'
 })
@@ -12,8 +14,10 @@ export class Scraperservice {
 
   companyId: any;
 
-  // api = 'http://localhost:5296';
-  socket = io('https://shopapi.readytechnologies.in');
+
+  
+  api = 'http://localhost:5296';
+  socket = io(this.api);
 
   stats$ = new BehaviorSubject<any>({
     saved: 0,

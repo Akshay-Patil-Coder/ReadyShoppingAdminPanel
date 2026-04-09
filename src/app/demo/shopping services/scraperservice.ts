@@ -15,9 +15,13 @@ export class Scraperservice {
   companyId: any;
 
 
-  
-  api = 'http://localhost:5296';
-  socket = io(this.api);
+
+  socket = io('http://localhost:5296');
+
+  // socket = io('https://shopapi.readytechnologies.in');
+
+
+
 
   stats$ = new BehaviorSubject<any>({
     saved: 0,

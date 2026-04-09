@@ -1,20 +1,20 @@
 <div class="brand-management-container">
     <!-- Header -->
-   <div class="card header-card mb-4">
-    <div class="card-body">
-      <div class="d-flex justify-content-between align-items-center">
-        <div>
-          <h5 class="fw-bold mb-1">Brand Management</h5>
-          <p class="text-muted small mb-0">Catalog / <span class="text-primary">Brands</span></p>
+    <div class="card header-card mb-4">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h5 class="fw-bold mb-1">Brand Management</h5>
+                    <p class="text-muted small mb-0">Catalog / <span class="text-primary">Brands</span></p>
+                </div>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-primary" (click)="addBrand()">
+                        <i class="fa-solid fa-plus me-1"></i>New Brand
+                    </button>
+                </div>
+            </div>
         </div>
-        <div class="d-flex gap-2">
-          <button class="btn btn-primary" (click)="addBrand()">
-            <i class="fa-solid fa-plus me-1"></i>New Brand
-          </button>
-        </div>
-      </div>
     </div>
-  </div>
 
     <!-- Stats Cards -->
     <div class="row g-3 mb-4">
@@ -29,7 +29,7 @@
                 </div>
             </div>
         </div>
-       
+
         <!-- <div class="col-md-4">
             <div class="stat-card">
                 <div class="stat-icon bg-soft-info">
@@ -80,14 +80,14 @@
                             (input)="onSearch($event.target.value)" />
                     </div>
                 </div>
-        
+
             </div>
         </div>
     </div>
 
     <!-- Brand Grid -->
     <div class="row g-3">
-        <div class="col-12"*ngIf="displayCards.length === 0">
+        <div class="col-12" *ngIf="displayCards.length === 0">
             <div class="text-center py-5">
                 <div class="empty-icon mb-3">🏷️</div>
                 <p class="text-muted">No brands found</p>
@@ -110,9 +110,9 @@
                             <button class="dropdown-item" (click)="editBrand(leaf._id)">
                                 <i class="fa-regular fa-pen-to-square me-2"></i>Edit
                             </button>
-                            <!-- <button class="dropdown-item text-danger">
+                            <button class="dropdown-item text-danger" (click)="onDeleteClick(leaf._id)">
                                 <i class="fa-regular fa-trash-can me-2"></i>Delete
-                            </button> -->
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -125,3 +125,153 @@
         </div>
     </div>
 </div>
+
+
+
+<p-dialog [(visible)]="deleteDialogVisible" [modal]="true" [style]="{width: '720px'}"
+    [draggable]="false" [closable]="true" styleClass="modern-delete-dialog">
+
+    <div class="dialog-wrapper">
+
+        <!-- 🔥 FULL OVERLAY LOADER -->
+        <div class="delete-overlay" *ngIf="isDeleting">
+            <div class="loader-box">
+                <i class="pi pi-spin pi-spinner"></i>
+                <p>Deleting brand, please wait...</p>
+            </div>
+        </div>
+
+        <div *ngIf="deletePreviewData">
+
+            <!-- Header -->
+            <div class="delete-header">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="delete-icon">⚠️</div>
+                    <div>
+                        <h5 class="mb-0 fw-bold">Delete Brand</h5>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Brand Info -->
+            <div class="delete-brand-card">
+                <img [src]="deletePreviewData.brand?.BrandImage 
+                    ? (global.BrandImageImagePath + deletePreviewData.brand.BrandImage) 
+                    : 'assets/images/Defult/image_not_found.png'" alt="Brand">
+                <div>
+                    <h6 class="mb-0 fw-semibold">{{ deletePreviewData.brand?.BrandName }}</h6>
+                    <small class="text-muted">All related data will be deleted</small>
+                </div>
+            </div>
+
+            <!-- Summary -->
+            <div class="delete-summary">
+                <div class="summary-box">
+                    <div class="value">{{ deletePreviewData.summary?.products || 0 }}</div>
+                    <div class="label">Products</div>
+                </div>
+                <div class="summary-box">
+                    <div class="value">{{ deletePreviewData.summary?.variantProducts || 0 }}</div>
+                    <div class="label">Variants</div>
+                </div>
+                <div class="summary-box danger">
+                    <div class="value">{{ deletePreviewData.summary?.banners || 0 }}</div>
+                    <div class="label">Banners</div>
+                </div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="delete-tabs">
+                <button [class.active]="activeTab === 'products'" (click)="activeTab = 'products'">
+                    Products
+                </button>
+                <button [class.active]="activeTab === 'banners'" (click)="activeTab = 'banners'">
+                    Banners
+                </button>
+            </div>
+
+            <!-- PRODUCTS -->
+            <div *ngIf="activeTab === 'products'" class="preview-scroll modern-scroll">
+                <div *ngFor="let p of deletePreviewData.products" class="product-card">
+
+                    <div class="fw-semibold">{{ p.ProductName }}</div>
+
+                    <div class="product-images">
+                        <img *ngFor="let img of p.CommonImages | slice:0:2"
+                             [src]="global.ProductImage + img"
+                             onerror="this.src='assets/images/Defult/image_not_found.png'">
+                    </div>
+
+                    <div *ngIf="p.VariantProducts?.length" class="variant-box">
+
+                        <div class="variant-header">
+                            <small>Variants</small>
+                            <span class="variant-count">{{ p.VariantProducts.length }}</span>
+                        </div>
+
+                        <div *ngFor="let v of p.VariantProducts" class="variant-item">
+                            <div>
+                                <strong>{{ v.VariantProductName }}</strong>
+                                <div class="price">
+                                    ₹{{ v.Price }} • {{ v.OfferPercentage || 0 }}% off
+                                </div>
+                            </div>
+
+                            <img *ngIf="v.VariantProductImage?.length"
+                                 [src]="global.ProductImage + v.VariantProductImage[0]"
+                                 onerror="this.src='assets/images/Defult/image_not_found.png'">
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- BANNERS -->
+            <div *ngIf="activeTab === 'banners'" class="preview-scroll modern-scroll">
+                <div *ngFor="let b of deletePreviewData.banners" class="banner-card">
+                    <div>
+                        <div class="fw-semibold">{{ b.BannerName }}</div>
+                        <small class="text-muted">{{ b.BannerType }} • {{ b.Position }}</small>
+                    </div>
+                    <img [src]="b.BannerImage ? (global.BannerImagePath + encodeURIComponent(b.BannerImage)) 
+                          : 'assets/images/Defult/image_not_found.png'"
+                         (error)="onImgError($event)">
+                </div>
+
+                <div *ngIf="!deletePreviewData.banners?.length" class="empty-state">
+                    No banners linked to this brand
+                </div>
+            </div>
+
+            <!-- WARNING -->
+            <div class="delete-warning">
+                ⚠️ This will permanently delete all linked data.
+            </div>
+
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <ng-template pTemplate="footer">
+        <div class="delete-footer">
+            <button class="btn btn-light" 
+                    (click)="deleteDialogVisible = false"
+                    [disabled]="isDeleting">
+                Cancel
+            </button>
+
+            <button class="btn btn-danger"
+                    (click)="confirmDelete()"
+                    [disabled]="isDeleting">
+
+                <span *ngIf="!isDeleting">Delete Permanently</span>
+                <span *ngIf="isDeleting">
+                    <i class="pi pi-spin pi-spinner"></i> Deleting...
+                </span>
+
+            </button>
+        </div>
+    </ng-template>
+
+</p-dialog>

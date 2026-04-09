@@ -26,6 +26,8 @@ export class Globalservice {
   imageBaseUrl = `${this.baseUrl}/CompanyLogos/`;
 
 
+  BannerImagePath = `${this.baseUrl}/BannerImage/`;
+
   UserData: any;
   token: any;
   companyId: any = localStorage.getItem('companyId')

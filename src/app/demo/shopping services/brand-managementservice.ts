@@ -29,8 +29,6 @@ export class BrandManagementservice {
   addbrands(data: any): Observable<any> {
     return this.http.post(`${this.globalservice.baseUrl}/brands/addbrands`, data, this.globalservice.gettoken());
   }
-
-
   getBrandsById(filters?: {
     HeadCategoryId?: string;
     SubCategoryId?: string;

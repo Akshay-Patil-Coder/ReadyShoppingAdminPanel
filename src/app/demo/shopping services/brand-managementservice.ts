@@ -72,4 +72,19 @@ export class BrandManagementservice {
 
 
 
+
+  previewDeleteBrand(brandId: string) {
+  return this.http.get(
+    `${this.globalservice.baseUrl}/brands/previewDeleteBrand?brandId=${brandId}&companyId=${this.companyId}`,
+    this.globalservice.gettoken()
+  );
+}
+
+deleteBrand(brandId: string) {
+  return this.http.get(
+    `${this.globalservice.baseUrl}/brands/deleteBrand?_id=${brandId}&companyId=${this.companyId}`,
+    this.globalservice.gettoken()
+  );
+}
+
 }

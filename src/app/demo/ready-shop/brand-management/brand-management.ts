@@ -41,6 +41,16 @@ export class BrandManagement implements OnInit {
 
 
 
+
+
+  deleteDialogVisible: boolean = false;
+  deletePreviewData: any = null;
+  selectedBrandId: string = '';
+
+  isDeleting = false;
+
+
+
   constructor(private router: Router, private brandservice: BrandManagementservice, private toastr: ToastrService, private global: Globalservice, private fb: FormBuilder) {
 
   }
@@ -224,5 +234,40 @@ export class BrandManagement implements OnInit {
     });
   }
 
+
+
+  onDeleteClick(brandId: string) {
+    this.selectedBrandId = brandId;
+
+    this.brandservice.previewDeleteBrand(brandId).subscribe({
+      next: (res: any) => {
+        this.deletePreviewData = res.data;
+        this.deleteDialogVisible = true;
+      },
+      error: (err) => {
+        console.error(err);
+        this.toastr.error('Failed to load preview');
+      }
+    });
+  }
+
+
+  confirmDelete() {
+    this.isDeleting = true;
+    this.brandservice.deleteBrand(this.selectedBrandId).subscribe({
+      next: (response: any) => {
+        this.isDeleting = false;
+        this.toastr.success(response.message);
+        this.deleteDialogVisible = false;
+        this.deletePreviewData = null;
+        this.loadallbrand();
+      },
+      error: (err: any) => {
+        this.isDeleting = false;
+        const errorMsg = err.error?.message || 'Deletion failed';
+        this.toastr.error(errorMsg);
+      }
+    });
+  }
 
 }

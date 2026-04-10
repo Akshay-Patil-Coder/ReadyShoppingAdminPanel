@@ -20,7 +20,7 @@ export class Loginservice {
     return this.http.post(`${this.baseUrl}/companies/logincompany`, loginForm)
   }
   ServiceProviderLogin(loginForm: any) {
-    return this.http.post(`${this.baseUrl}/serviceprovider/loginServiceProvider`, loginForm)
+    return this.http.post(`${this.baseUrl}/serviceProviders/loginServiceProvider`, loginForm)
   }
 
 }

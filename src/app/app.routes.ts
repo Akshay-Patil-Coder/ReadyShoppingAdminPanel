@@ -59,13 +59,22 @@ const routes: Routes = [
         data: { permission: 'shopping' },
         loadChildren: () => import('./demo/ready-shop/ready-shop-module').then((m) => m.ReadyShopModule),
       },
-     
+
+      {
+        path: 'doorstep-service',
+        canActivate: [roleGuard],
+        data: { permission: 'door step services' },
+        loadChildren: () =>
+         import('./demo/ready-DoorstepService/doorstep-service/doorstep-service-module')
+            .then(m => m.DoorstepServiceModule)
+      },
+
       {
         path: 'user-list',
         loadChildren: () => import('./demo/user-list/add-user-routing-module').then(m => m.AddUserRoutingModule),
       },
-      
-     
+
+
       {
         path: 'company-profile',
         canActivate: [roleGuard],

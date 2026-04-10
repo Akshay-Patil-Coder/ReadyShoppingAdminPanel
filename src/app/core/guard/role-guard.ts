@@ -9,7 +9,7 @@ import { Company } from 'src/app/demo/MasterCompanyServices/company';
 const Roles = {
   Admin: 'Admin',
   Company: 'Company',
-  ServiceProvider: 'ServiceProvider'
+  ServiceProvider: 'Service Provider'
 };
 
 @Injectable({

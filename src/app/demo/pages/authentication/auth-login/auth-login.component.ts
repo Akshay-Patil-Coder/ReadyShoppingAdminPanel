@@ -59,90 +59,6 @@ export class AuthLoginComponent implements OnInit {
     this.showPassword = !this.showPassword;
   }
 
-  // RoleLogin() {
-  //   if (!this.loginForm.valid) {
-  //     return Swal.fire({
-  //       icon: 'error',
-  //       title: 'Required!',
-  //       text: 'Please provide all fields or select a role',
-  //       confirmButtonColor: 'hsl(218, 71%, 53%)'
-  //     });
-  //   }
-
-
-  //   try {
-  //     const userRole = this.loginForm.get('userRole')?.value;
-  //     let loginMethod;
-
-  //     if (userRole == 'Admin') {
-  //       loginMethod = this.loginservice.AdminLogin(this.loginForm.value);
-  //     }
-  //     else if (userRole == 'Company') {
-  //       loginMethod = this.loginservice.CompanyLogin(this.loginForm.value);
-  //     }
-  //     else if (userRole == 'Service Provider') {
-  //       loginMethod = this.loginservice.ServiceProviderLogin(this.loginForm.value);
-  //     }
-  //     else {
-  //       return Swal.fire({
-  //         icon: 'error',
-  //         title: 'Invalid Role',
-  //         text: 'Invalid user role selected',
-  //         confirmButtonColor: '#d33'
-  //       });
-  //     }
-
-  //     loginMethod.subscribe({
-  //       next: (data: any) => {
-  //         if (!data) {
-  //           return Swal.fire({
-  //             icon: 'error',
-  //             title: 'Login Failed',
-  //             text: 'User not found or username/password is wrong',
-  //             confirmButtonColor: '#d33'
-  //           });
-  //         }
-  //         Swal.fire({
-  //           icon: 'success',
-  //           title: 'Login Successful',
-  //           text: `${userRole} login successfully`,
-  //           confirmButtonColor: '#3085d6'
-  //         });
-
-  //         localStorage.setItem('access_token', data.token);
-  //       },
-  //     })
-
-  //     this.globalservice.getDataOfUser()
-  //     this.globalservice.token = localStorage.getItem('access_token');
-  //     setTimeout(() => {
-  //       this.globalservice.assignCompanyIdValues();
-  //       this.globalservice.assignServiceProviderIdValues();
-  //       this.companyservice.fetchCompanyAccess(this.globalservice.companyId);
-  //       let redirectPath = '/';
-
-  //       if (userRole === 'Admin') {
-  //         redirectPath = '/ready-shop/company-management';
-  //       }
-  //       else if (userRole === 'Company') {
-  //         redirectPath = '/company-profile';
-  //       }
-  //       else if (userRole === 'Service Provider') {
-  //         redirectPath = '/master-service-products/time-slot-managment';
-  //       }
-  //       localStorage.setItem('forceReload', 'true');
-
-  //       this.route.navigateByUrl(redirectPath);
-
-  //     }, 500);
-
-
-  //   } catch (error: any) {
-  //     console.log('Login error:', error.message);
-
-  //   }
-  // }
-
 
   RoleLogin() {
     if (!this.loginForm.valid) {
@@ -209,8 +125,6 @@ export class AuthLoginComponent implements OnInit {
             let redirectPath = '/';
             if (userRole === 'Admin') redirectPath = '/ready-shop/company-management';
             else if (userRole === 'Company') redirectPath = '/company-profile';
-            else if (userRole === 'Service Provider') redirectPath = '/master-service-products/time-slot-managment';
-
             localStorage.setItem('forceReload', 'true');
             this.route.navigateByUrl(redirectPath);
           }, 500);

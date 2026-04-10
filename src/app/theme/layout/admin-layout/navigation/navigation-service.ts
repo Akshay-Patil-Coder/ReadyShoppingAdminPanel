@@ -65,7 +65,7 @@ export class NavigationService implements OnInit {
             }
           ]
         },
-     
+
       ]
     }
   ];
@@ -75,7 +75,7 @@ export class NavigationService implements OnInit {
     {
       id: 'companyprofile',
       title: 'Company Profile',
-      type: 'collapse',   // change here
+      type: 'collapse',
       icon: 'lock',
       groupClasses: 'arrow-edge',
       role: [Role.Admin, Role.User],
@@ -227,6 +227,47 @@ export class NavigationService implements OnInit {
 
   ]
 
+
+
+ private DoorstepUrls = [
+  {
+    id: 'DoorstepServiceGroup',
+    type: 'group',
+    classes: 'first-group',
+    icon: 'icon-navigation',
+    role: [Role.Admin, Role.User],
+    children: [
+      {
+        id: 'DoorstepService',
+        title: 'Doorstep Service',
+        type: 'collapse',
+        icon: 'tool',                     
+        groupClasses: 'arrow-edge',
+        role: [Role.Admin, Role.User],
+        children: [
+          {
+            id: 'service-category',
+            title: 'Service Category Managment',
+            type: 'item',
+            url: '/doorstep-service/service-category',
+            breadcrumbs: false,
+            role: [Role.Admin, Role.User]
+          },
+           {
+            id: 'service-provider',
+            title: 'Service Provider Managment',
+            type: 'item',
+            url: '/doorstep-service/service-provider',
+            breadcrumbs: false,
+            role: [Role.Admin, Role.User]
+          }
+          // Add more Doorstep items here as needed
+        ]
+      }
+    ]
+  }
+];
+
   constructor(private globalService: Globalservice, private companyservice: Company) { }
 
   ngOnInit(): void {
@@ -259,6 +300,11 @@ export class NavigationService implements OnInit {
         if (name === 'shopping') {
           menu.push(...this.ShoppingUrls);
         }
+
+        if (name === 'door step services') {
+          menu.push(...this.DoorstepUrls);
+        }
+
       }
     }
 
@@ -289,6 +335,10 @@ export class NavigationService implements OnInit {
       if (this.UserRole === 'Company') {
         await this.restoreCompanyAccess(result?.data?.companyId);
       }
+
+    //   if (this.UserRole === 'Service Provider') {
+    //   await this.restoreCompanyAccess(result?.data?.companyId);
+    // }
 
     } catch (err) {
       console.error('Navigation bootstrap error', err);

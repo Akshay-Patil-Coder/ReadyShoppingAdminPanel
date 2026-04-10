@@ -16,9 +16,9 @@ export class Scraperservice {
 
 
 
-  socket = io('http://localhost:5296');
+  // socket = io('http://localhost:5296');
 
-  // socket = io('https://shopapi.readytechnologies.in');
+  socket = io('https://shopapi.readytechnologies.in');
 
 
 

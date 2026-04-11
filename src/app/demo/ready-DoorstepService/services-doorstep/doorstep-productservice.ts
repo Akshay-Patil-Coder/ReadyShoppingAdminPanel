@@ -15,12 +15,12 @@ companyId:any;
 
   }
 
-  // getserviceProduct(){
-  //   return this.http.get(`${this.baseUrls}/getServiceProductByData?companyId=${this.companyId}`);
-  // }
-  // getserviceProductByCategoryName(data:any){
-  //   return this.http.get(`${this.baseUrls}/getServiceProductByData?companyId=${this.companyId}&CategoryName=${data}`);
-  // }
+  getserviceProduct(){
+    return this.http.get(`${this.baseUrls}/getServiceProductByData?companyId=${this.companyId}`);
+  }
+  getserviceProductByCategoryName(data:any){
+    return this.http.get(`${this.baseUrls}/getServiceProductByData?companyId=${this.companyId}&CategoryName=${data}`);
+  }
   // getserviceProductByCategoryNameAndServiceProvider(data:any){
   //   return this.http.get(`${this.baseUrls}/getServiceProductByData?companyId=${this.companyId}&CategoryName=${data}&ProviderId=${this.common.ServiceProviderId}`);
   // }
@@ -33,9 +33,9 @@ companyId:any;
   // getserviceProductByProviderId(){
   //   return this.http.get(`${this.baseUrls}/getServiceProductByData?companyId=${this.companyId}&ProviderId=${this.common.ServiceProviderId}`);
   // }
-  // getserviceProductBySubId(_id:any){
-  //   return this.http.get(`${this.baseUrls}/getServiceProductByData?companyId=${this.companyId}&SubServiceId=${_id}`);
-  // }
+  getserviceProductBySubId(_id:any){
+    return this.http.get(`${this.baseUrls}/getServiceProductByData?companyId=${this.companyId}&SubServiceId=${_id}`);
+  }
   // getserviceProductByAndProviderId(_id:any){
   //   return this.http.get(`${this.baseUrls}/getServiceProductByData?companyId=${this.companyId}&SubServiceId=${_id}&ProviderId=${this.common.ServiceProviderId}`);
   // }
@@ -55,10 +55,10 @@ companyId:any;
   //   return this.http.post(`${this.baseUrls}/uploadServiceProductsCsv`,data,this.global.gettoken());
 
   // }
-  // deleteServiceProducts(_id:any){
-  //   return this.http.delete(`${this.baseUrls}/deleteServiceProducts/${_id}`,this.global.gettoken());
+  deleteServiceProducts(_id:any){
+    return this.http.delete(`${this.baseUrls}/deleteServiceProducts/${_id}`,this.global.gettoken());
 
-  // }
+  }
 
   //  addAppointments(data:any):Observable<any>{
   //     return this.http.post(`${this.baseUrls}serceappointment/addAppointments`,data,this.global.gettoken())

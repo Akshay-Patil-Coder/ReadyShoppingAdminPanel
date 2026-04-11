@@ -16,6 +16,10 @@ const routes: Routes = [
         path: 'service-provider',
         loadComponent: () => import('./service-provider/service-provider').then(c => c.ServiceProvider)
       },
+       {
+        path: 'service-product',
+        loadComponent: () => import('./service-product/service-product').then(c => c.ServiceProduct)
+      },
     ]
   }
 ];

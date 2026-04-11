@@ -229,44 +229,52 @@ export class NavigationService implements OnInit {
 
 
 
- private DoorstepUrls = [
-  {
-    id: 'DoorstepServiceGroup',
-    type: 'group',
-    classes: 'first-group',
-    icon: 'icon-navigation',
-    role: [Role.Admin, Role.User],
-    children: [
-      {
-        id: 'DoorstepService',
-        title: 'Doorstep Service',
-        type: 'collapse',
-        icon: 'gold',                     
-        groupClasses: 'arrow-edge',
-        role: [Role.Admin, Role.User],
-        children: [
-          {
-            id: 'service-category',
-            title: 'Service Category Managment',
-            type: 'item',
-            url: '/doorstep-service/service-category',
-            breadcrumbs: false,
-            role: [Role.Admin, Role.User]
-          },
-           {
-            id: 'service-provider',
-            title: 'Service Provider Managment',
-            type: 'item',
-            url: '/doorstep-service/service-provider',
-            breadcrumbs: false,
-            role: [Role.Admin, Role.User]
-          }
-          // Add more Doorstep items here as needed
-        ]
-      }
-    ]
-  }
-];
+  private DoorstepUrls = [
+    {
+      id: 'DoorstepServiceGroup',
+      type: 'group',
+      classes: 'first-group',
+      icon: 'icon-navigation',
+      role: [Role.Admin, Role.User],
+      children: [
+        {
+          id: 'DoorstepService',
+          title: 'Doorstep Service',
+          type: 'collapse',
+          icon: 'gold',
+          groupClasses: 'arrow-edge',
+          role: [Role.Admin, Role.User],
+          children: [
+            {
+              id: 'service-category',
+              title: 'Service Category Managment',
+              type: 'item',
+              url: '/doorstep-service/service-category',
+              breadcrumbs: false,
+              role: [Role.Admin, Role.User]
+            },
+            {
+              id: 'service-provider',
+              title: 'Service Provider Managment',
+              type: 'item',
+              url: '/doorstep-service/service-provider',
+              breadcrumbs: false,
+              role: [Role.Admin, Role.User]
+            },
+            {
+              id: 'service-product',
+              title: 'Service Product Managment',
+              type: 'item',
+              url: '/doorstep-service/service-product',
+              breadcrumbs: false,
+              role: [Role.Admin, Role.User]
+            }
+            // Add more Doorstep items here as needed
+          ]
+        }
+      ]
+    }
+  ];
 
   constructor(private globalService: Globalservice, private companyservice: Company) { }
 
@@ -336,9 +344,9 @@ export class NavigationService implements OnInit {
         await this.restoreCompanyAccess(result?.data?.companyId);
       }
 
-    //   if (this.UserRole === 'Service Provider') {
-    //   await this.restoreCompanyAccess(result?.data?.companyId);
-    // }
+      //   if (this.UserRole === 'Service Provider') {
+      //   await this.restoreCompanyAccess(result?.data?.companyId);
+      // }
 
     } catch (err) {
       console.error('Navigation bootstrap error', err);

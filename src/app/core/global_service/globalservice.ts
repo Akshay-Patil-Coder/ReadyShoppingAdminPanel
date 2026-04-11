@@ -24,9 +24,13 @@ export class Globalservice {
   BatchImages = `${this.baseUrl}/BatchImages/`
   FunctionallityLogo = `${this.baseUrl}/FunctionallityLogos/`
   imageBaseUrl = `${this.baseUrl}/CompanyLogos/`;
-
-
   BannerImagePath = `${this.baseUrl}/BannerImage/`;
+
+
+
+  //Doorsteps service
+   serviceProviderImage: any = `${this.baseUrl}ServiceProviderImage/`
+
 
   UserData: any;
   token: any;

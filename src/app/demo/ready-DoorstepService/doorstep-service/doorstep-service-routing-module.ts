@@ -14,14 +14,8 @@ const routes: Routes = [
       },
       {
         path: 'service-provider',
-        loadComponent: () => import('./service-provider/service-provider').then(c => c.ServiceProvider),
-        children: [
-          {
-            path: 'add-service-provider',
-            loadComponent: () => import('./service-provider/add-service-provider/add-service-provider').then(c => c.AddServiceProvider)
-          }
-        ]
-      }
+        loadComponent: () => import('./service-provider/service-provider').then(c => c.ServiceProvider)
+      },
     ]
   }
 ];

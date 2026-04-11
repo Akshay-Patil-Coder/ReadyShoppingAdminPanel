@@ -3,6 +3,7 @@ import { Component, ElementRef, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ToastrService } from 'ngx-toastr';
 import { Categoryservice } from '../../shopping services/categoryservice';
+import { Globalservice } from 'src/app/core/global_service/globalservice';
 
 declare var bootstrap: any;
 
@@ -26,13 +27,15 @@ export class ProductCategory {
   selectedCategory: any = null;
   breadcrumb = 'catalog';
   isDeleting = false;
-  imageBaseUrl = 'http://localhost:5000/public/ProductCategories/';
+  imageBaseUrl :any;
   editImageUrl: string | null = null;
   @ViewChild('fileInput') fileInput!: ElementRef;
   originalCategoryData: any[] = []; 
   searchText: string = '';
 
-  constructor(private fb: FormBuilder, private toastr: ToastrService, private categoryService: Categoryservice) { }
+  constructor(private fb: FormBuilder, private toastr: ToastrService, private categoryService: Categoryservice,private global :Globalservice) {
+    this.imageBaseUrl=this.global.ProductCategoryImagePath;
+   }
 
   ngOnInit() {
     this.loadCategories();

@@ -241,7 +241,7 @@ export class NavigationService implements OnInit {
         id: 'DoorstepService',
         title: 'Doorstep Service',
         type: 'collapse',
-        icon: 'tool',                     
+        icon: 'gold',                     
         groupClasses: 'arrow-edge',
         role: [Role.Admin, Role.User],
         children: [

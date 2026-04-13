@@ -88,7 +88,7 @@ export class AddServiceProduct implements OnInit {
       HeadServiceId: ['', Validators.required],
       SubServiceId: ['', Validators.required],
       ProviderId: ['', Validators.required],
-      OfferPercentage: [''],
+      offerPercentage: [''],
       serviceTime: [null, Validators.required],
       googleLocation: ['', Validators.required]
     });
@@ -203,8 +203,6 @@ export class AddServiceProduct implements OnInit {
     });
 
     data.append('companyId', this.companyId);
-    data.append('SubServiceId', this.SubServiceId);
-    data.append('SubServiceName', this.CategoryNameNew);
     data.append('service_parts', JSON.stringify(this.service_parts));
 
     this.selectedFilesV.forEach(f => data.append('serviceImages', f));

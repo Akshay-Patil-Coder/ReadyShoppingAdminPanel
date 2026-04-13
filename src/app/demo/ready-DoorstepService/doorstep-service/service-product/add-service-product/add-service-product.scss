@@ -163,8 +163,19 @@ $radius-xl:  16px;
   grid-template-columns: 1fr 1fr 40px;
   gap: 10px;
   margin-top: 10px;
+  align-items: center;
 }
 
+// Input + affix rows — prevent squishing
+.sp-input-row {
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+}
+.sp-input-row .sp-input {
+  min-width: 0;
+  flex: 1;
+}
 .sp-add-btn {
   background: $primary;
   color: $white;
@@ -318,7 +329,13 @@ $radius-xl:  16px;
   height: 14px;
   stroke: $primary;
 }
-
+.sp-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: #374151;
+}
 // Variants
 .sp-img-btn.add {
   background: $primary-soft;
@@ -361,18 +378,47 @@ $radius-xl:  16px;
 
 // ── RESPONSIVE ───────────────────────────────
 @media (max-width: 768px) {
+  .sp-wrapper { padding: 1rem 0.75rem 2rem; }
+
+  .sp-header { flex-direction: column; gap: 10px; }
+  .sp-page-title { font-size: 20px; }
+
+  .sp-main-card { border-radius: $radius-lg; }
+  .sp-section { padding: 1rem; }
 
   .sp-grid-2,
-  .sp-grid-3 {
-    grid-template-columns: 1fr;
-  }
+  .sp-grid-3 { grid-template-columns: 1fr; }
+  .sp-span-2 { grid-column: span 1; }
 
+  /* Parts: name full width, price + delete on same row */
   .sp-part-row {
-    grid-template-columns: 1fr 40px;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto auto;
+  }
+  .sp-part-row input:first-child { grid-column: 1 / -1; }
+  .sp-part-row input:nth-child(2) { grid-column: 1; }
+  .sp-part-row .sp-del-btn { grid-column: 2; }
+
+  /* Smaller image tiles on phone */
+  .sp-image-grid {
+    grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+    gap: 8px;
   }
 
-  .sp-header {
-    flex-direction: column;
-    gap: 10px;
+  /* Footer stacks */
+  .sp-footer {
+    flex-direction: column-reverse;
+    gap: 8px;
+  }
+  .sp-footer > div { width: 100%; }
+  .sp-img-btn { width: 100%; justify-content: center; }
+}
+
+@media (max-width: 400px) {
+  .sp-affix { padding: 0 7px; font-size: 12px; }
+  .sp-input { padding: 8px; font-size: 13px; }
+  .sp-upload-box { padding: 18px; }
+  .sp-image-grid {
+    grid-template-columns: repeat(3, 1fr);
   }
 }

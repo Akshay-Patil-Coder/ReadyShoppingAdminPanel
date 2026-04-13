@@ -20,94 +20,115 @@
 
         <form [formGroup]="addMasterProductForm">
 
-            <!-- BASIC -->
-            <div class="sp-section">
-                <h5>Basic Information</h5>
+    <!-- BASIC -->
+<div class="sp-section">
+    <h5>Basic Information</h5>
 
-                <div class="sp-grid-2">
-                    <input class="sp-input" formControlName="ServiceName" placeholder="Product Name *">
+    <div class="sp-grid-2">
 
-                    <div class="sp-input-row">
-                        <input type="number" class="sp-input" formControlName="serviceTime" placeholder="Service Time">
-                        <span class="sp-affix">mins</span>
-                    </div>
+        <!-- Service Name -->
+        <div>
+            <label class="sp-label">Service Name *</label>
+            <input class="sp-input" formControlName="ServiceName" placeholder="Enter service name">
+        </div>
 
-                    <div class="sp-input-row">
-                        <span class="sp-affix">₹</span>
-                        <input type="number" class="sp-input" formControlName="service_base_price" placeholder="Price">
-                    </div>
-
-                    <div class="sp-input-row">
-                        <input type="number" class="sp-input" formControlName="offerPercentage" placeholder="Offer %">
-                        <span class="sp-affix">%</span>
-                    </div>
-
-                    <textarea class="sp-input sp-span-2" formControlName="service_description"
-                        placeholder="Description"></textarea>
-                </div>
+        <!-- Service Time -->
+        <div>
+            <label class="sp-label">Service Time</label>
+            <div class="sp-input-row">
+                <input type="number" class="sp-input" formControlName="serviceTime" placeholder="Time">
+                <span class="sp-affix">mins</span>
             </div>
+        </div>
 
-            <!-- CATEGORY -->
-    <div class="sp-section">
-  <h5>Category & Provider</h5>
+        <!-- Price -->
+        <div>
+            <label class="sp-label">Price</label>
+            <div class="sp-input-row">
+                <span class="sp-affix">₹</span>
+                <input type="number" class="sp-input" formControlName="service_base_price" placeholder="Enter price">
+            </div>
+        </div>
 
-  <div class="sp-grid-3">
+        <!-- Offer -->
+        <div>
+            <label class="sp-label">Offer %</label>
+            <div class="sp-input-row">
+                <input type="number" class="sp-input" formControlName="offerPercentage" placeholder="Discount">
+                <span class="sp-affix">%</span>
+            </div>
+        </div>
 
-    <!-- HEAD CATEGORY -->
-    <select
-      class="sp-select"
-      formControlName="HeadServiceId"
-      (ngModelChange)="SubCategoryList()">
+        <!-- Description -->
+        <div class="sp-span-2">
+            <label class="sp-label">Service Description *</label>
+            <textarea class="sp-input" formControlName="service_description"
+                placeholder="Enter service description"></textarea>
+        </div>
 
-      <option value="">Head Category</option>
-      <option *ngFor="let cat of MainCategories" [value]="cat._id">
-        {{ cat.serviceCategoryName }}
-      </option>
-    </select>
-
-    <!-- SUB CATEGORY -->
-    <select
-      class="sp-select"
-      formControlName="SubServiceId"
-      (ngModelChange)="getAllBrandsInSubcategory()">
-
-      <option value="">Sub Category</option>
-      <option
-        *ngFor="let sub of allSubCategoryList"
-        [value]="sub.id">
-
-        {{ sub.name }}
-      </option>
-    </select>
-
-    <!-- PROVIDER -->
-    <select
-      class="sp-select"
-      formControlName="ProviderId">
-
-      <option value="">Provider</option>
-      <option
-        *ngFor="let brand of allBrandsListInSubCategory"
-        [value]="brand._id">
-
-        {{ brand.FirstName }} {{ brand.LastName }}
-      </option>
-    </select>
-
-  </div>
+    </div>
 </div>
-            <!-- LOCATION -->
-            <div class="sp-section position-relative">
-                <h5>Location</h5>
 
-                <input class="sp-input" placeholder="Search location..." [formControl]="searchControl">
+<!-- CATEGORY -->
+<div class="sp-section">
+    <h5>Category & Provider</h5>
 
-                <ul class="sp-dropdown" *ngIf="suggestions.length > 0">
-                    <li *ngFor="let place of suggestions; trackBy: trackByFn" (click)="selectPlace(place)">
-                        {{ place.display_name }}
-                    </li>
-                </ul>
-            </div>
+    <div class="sp-grid-3">
+
+        <!-- Head Category -->
+        <div>
+            <label class="sp-label">Head Category *</label>
+            <select class="sp-select"
+                formControlName="HeadServiceId"
+                (ngModelChange)="SubCategoryList()">
+                <option value="">Select Head Category</option>
+                <option *ngFor="let cat of MainCategories" [value]="cat._id">
+                    {{ cat.serviceCategoryName }}
+                </option>
+            </select>
+        </div>
+
+        <!-- Sub Category -->
+        <div>
+            <label class="sp-label">Sub Category *</label>
+            <select class="sp-select"
+                formControlName="SubServiceId"
+                (ngModelChange)="getAllBrandsInSubcategory()">
+                <option value="">Select Sub Category</option>
+                <option *ngFor="let sub of allSubCategoryList" [value]="sub.id">
+                    {{ sub.name }}
+                </option>
+            </select>
+        </div>
+
+        <!-- Provider -->
+        <div>
+            <label class="sp-label">Provider *</label>
+            <select class="sp-select"
+                formControlName="ProviderId">
+                <option value="">Select Provider</option>
+                <option *ngFor="let brand of allBrandsListInSubCategory" [value]="brand._id">
+                    {{ brand.FirstName }} {{ brand.LastName }}
+                </option>
+            </select>
+        </div>
+
+    </div>
+</div>
+
+<!-- LOCATION -->
+<div class="sp-section position-relative">
+    <h5>Location</h5>
+
+    <label class="sp-label">Google Location *</label>
+    <input class="sp-input" placeholder="Search location..." [formControl]="searchControl">
+
+    <ul class="sp-dropdown" *ngIf="suggestions.length > 0">
+        <li *ngFor="let place of suggestions; trackBy: trackByFn" (click)="selectPlace(place)">
+            {{ place.display_name }}
+        </li>
+    </ul>
+</div>
 
             <!-- PARTS -->
             <div class="sp-section">

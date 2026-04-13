@@ -226,7 +226,8 @@ export class AddServiceProduct implements OnInit {
         SubServiceId: `${d.SubServiceId}`,
         ProviderId: d.ProviderId,
         serviceTime: d.serviceTime,
-        googleLocation: d.googleLocation
+        googleLocation: d.googleLocation,
+        offerPercentage:d.offerPercentage || 0
       });
 
       this.selectedImages = d.serviceImages || [];

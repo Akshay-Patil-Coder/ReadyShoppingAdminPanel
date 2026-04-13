@@ -16,7 +16,7 @@
   --sp-shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.12);
   --sp-radius: 12px;
   --sp-radius-sm: 8px;
-  
+
   display: block;
   font-family: 'Inter', sans-serif;
   background: var(--sp-bg);
@@ -50,7 +50,7 @@
   display: flex;
   align-items: center;
   gap: 16px;
-  
+
   .sp-icon {
     width: 52px;
     height: 52px;
@@ -59,21 +59,21 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    
+
     svg {
       width: 28px;
       height: 28px;
       color: var(--sp-primary);
     }
   }
-  
+
   h1 {
     font-size: 24px;
     font-weight: 600;
     color: var(--sp-text);
     margin-bottom: 4px;
   }
-  
+
   p {
     font-size: 14px;
     color: var(--sp-text-muted);
@@ -94,18 +94,18 @@
   align-items: center;
   gap: 8px;
   transition: all 0.2s ease;
-  
+
   svg {
     width: 18px;
     height: 18px;
     stroke: white;
   }
-  
+
   &:hover {
     background: var(--sp-primary-dark);
     transform: translateY(-1px);
   }
-  
+
   &:disabled {
     opacity: 0.6;
     cursor: not-allowed;
@@ -131,12 +131,12 @@
   align-items: center;
   gap: 8px;
   transition: all 0.2s ease;
-  
+
   svg {
     width: 16px;
     height: 16px;
   }
-  
+
   &:hover {
     border-color: var(--sp-primary);
     color: var(--sp-primary);
@@ -150,24 +150,24 @@
   border-radius: var(--sp-radius-sm);
   cursor: pointer;
   transition: all 0.2s ease;
-  
+
   svg {
     width: 18px;
     height: 18px;
     color: var(--sp-text-muted);
   }
-  
+
   &:hover {
     background: var(--sp-primary-light);
-    
+
     svg {
       color: var(--sp-primary);
     }
   }
-  
+
   &.sp-btn-danger:hover {
     background: var(--sp-danger-light);
-    
+
     svg {
       color: var(--sp-danger);
     }
@@ -191,7 +191,7 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  
+
   label {
     font-size: 12px;
     font-weight: 600;
@@ -210,7 +210,7 @@
   background: white;
   cursor: pointer;
   min-width: 200px;
-  
+
   &:focus {
     outline: none;
     border-color: var(--sp-primary);
@@ -257,7 +257,7 @@
   box-shadow: var(--sp-shadow);
   overflow: hidden;
   transition: all 0.2s ease;
-  
+
   &:hover {
     transform: translateY(-2px);
     box-shadow: var(--sp-shadow-lg);
@@ -269,18 +269,18 @@
 }
 
 .sp-avatar {
-  width: 64px;
-  height: 64px;
+  width: 115px;
+  height: 180px;
   border-radius: var(--sp-radius);
-  object-fit: cover;
-  
+  object-fit: contain;
+
   img {
-    width: 100%;
-    height: 100%;
+    width: 115%;
+    height: 180%;
     border-radius: var(--sp-radius);
-    object-fit: cover;
+    object-fit: contain;
   }
-  
+
   &.sp-avatar-initials {
     background: var(--sp-primary-light);
     display: flex;
@@ -294,14 +294,14 @@
 
 .sp-card-info {
   padding: 16px 20px;
-  
+
   h3 {
     font-size: 18px;
     font-weight: 600;
     color: var(--sp-text);
     margin-bottom: 4px;
   }
-  
+
   .sp-email {
     font-size: 13px;
     color: var(--sp-text-muted);
@@ -313,11 +313,11 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  
+
   span {
     font-size: 13px;
     color: var(--sp-text);
-    
+
     strong {
       font-weight: 600;
       color: var(--sp-text-muted);
@@ -338,21 +338,21 @@
 .sp-empty {
   text-align: center;
   padding: 60px 20px;
-  
+
   svg {
     width: 64px;
     height: 64px;
     color: var(--sp-border);
     margin-bottom: 20px;
   }
-  
+
   h3 {
     font-size: 18px;
     font-weight: 500;
     color: var(--sp-text);
     margin-bottom: 8px;
   }
-  
+
   p {
     color: var(--sp-text-muted);
   }
@@ -369,11 +369,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 1000;
+  z-index: 10000;
   opacity: 0;
   visibility: hidden;
   transition: all 0.2s ease;
-  
+
   &.active {
     opacity: 1;
     visibility: visible;
@@ -388,7 +388,7 @@
   max-height: 90vh;
   overflow-y: auto;
   box-shadow: var(--sp-shadow-lg);
-  
+
   &.sp-modal-lg {
     max-width: 1000px;
   }
@@ -400,7 +400,7 @@
   align-items: center;
   padding: 20px 24px;
   border-bottom: 1px solid var(--sp-border);
-  
+
   h2 {
     font-size: 20px;
     font-weight: 600;
@@ -415,7 +415,7 @@
   cursor: pointer;
   color: var(--sp-text-muted);
   line-height: 1;
-  
+
   &:hover {
     color: var(--sp-danger);
   }
@@ -436,7 +436,7 @@
 // Form Styles
 .sp-section {
   margin-bottom: 28px;
-  
+
   &:last-child {
     margin-bottom: 0;
   }
@@ -450,7 +450,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  
+
   svg {
     width: 20px;
     height: 20px;
@@ -489,14 +489,14 @@
   font-size: 13px;
   cursor: pointer;
   transition: all 0.2s ease;
-  
+
   input[type="checkbox"] {
     margin: 0;
     width: 16px;
     height: 16px;
     accent-color: var(--sp-primary);
   }
-  
+
   &:hover {
     border-color: var(--sp-primary);
     background: var(--sp-primary-light);
@@ -514,13 +514,13 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  
+
   label {
     font-size: 13px;
     font-weight: 500;
     color: var(--sp-text);
   }
-  
+
   &.sp-full-width {
     grid-column: span 2;
   }
@@ -537,13 +537,13 @@
   font-size: 14px;
   font-family: inherit;
   transition: all 0.2s ease;
-  
+
   &:focus {
     outline: none;
     border-color: var(--sp-primary);
     box-shadow: 0 0 0 3px rgba(26, 107, 85, 0.1);
   }
-  
+
   &::placeholder {
     color: #c0c0c8;
   }
@@ -551,7 +551,7 @@
 
 .sp-img-preview {
   margin-bottom: 8px;
-  
+
   img {
     width: 80px;
     height: 80px;
@@ -569,18 +569,18 @@
   border-radius: var(--sp-radius-sm);
   cursor: pointer;
   transition: all 0.2s ease;
-  
+
   svg {
     width: 20px;
     height: 20px;
     color: var(--sp-text-muted);
   }
-  
+
   span {
     font-size: 13px;
     color: var(--sp-text-muted);
   }
-  
+
   &:hover {
     border-color: var(--sp-primary);
     background: var(--sp-primary-light);
@@ -604,12 +604,12 @@
   z-index: 10;
   margin-top: 4px;
   list-style: none;
-  
+
   li {
     padding: 10px 14px;
     cursor: pointer;
     font-size: 13px;
-    
+
     &:hover {
       background: var(--sp-primary-light);
     }
@@ -630,7 +630,9 @@
 }
 
 @keyframes spin {
-  to { transform: translateY(-50%) rotate(360deg); }
+  to {
+    transform: translateY(-50%) rotate(360deg);
+  }
 }
 
 // Responsive
@@ -638,31 +640,229 @@
   .sp-container {
     padding: 16px;
   }
-  
+
   .sp-header {
     flex-direction: column;
     align-items: flex-start;
   }
-  
+
   .sp-filter-card {
     flex-direction: column;
     align-items: stretch;
   }
-  
+
   .sp-form-row {
     grid-template-columns: 1fr;
   }
-  
+
   .sp-form-field.sp-full-width {
     grid-column: span 1;
   }
-  
+
   .sp-provider-grid {
     grid-template-columns: 1fr;
   }
-  
+
   .sp-modal-content {
     width: 95%;
     margin: 16px;
   }
+}
+
+
+// Add to service-provider.scss
+
+// Head Category List Styles
+.sp-head-category-list {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  /* 4 columns for desktop */
+  gap: 12px;
+}
+
+// For tablet
+@media (max-width: 1024px) {
+  .sp-head-category-list {
+    grid-template-columns: repeat(2, 1fr);
+    /* 2 columns on tablet */
+  }
+}
+
+// For mobile
+@media (max-width: 768px) {
+  .sp-head-category-list {
+    grid-template-columns: 1fr;
+    /* 1 column on mobile */
+  }
+}
+
+.sp-head-category-item {
+  border-bottom: 1px solid var(--sp-border);
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.sp-head-category-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0;
+}
+
+.sp-head-chip {
+  background: transparent;
+  border: none;
+  padding: 8px 12px;
+  font-weight: 500;
+
+  &:hover {
+    background: var(--sp-primary-light);
+    border: none;
+  }
+}
+
+.sp-dropdown-toggle {
+  background: transparent;
+  border: none;
+  padding: 8px;
+  cursor: pointer;
+  border-radius: var(--sp-radius-sm);
+  transition: all 0.2s ease;
+
+  svg {
+    width: 18px;
+    height: 18px;
+    color: var(--sp-text-muted);
+    transition: transform 0.2s ease;
+  }
+
+  &:hover {
+    background: var(--sp-primary-light);
+
+    svg {
+      color: var(--sp-primary);
+    }
+  }
+
+  &.active svg {
+    transform: rotate(180deg);
+  }
+}
+
+.sp-sub-dropdown {
+  padding-left: 32px;
+  margin-bottom: 12px;
+  animation: dropdownSlideDown 0.2s ease-out;
+}
+
+@keyframes dropdownSlideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.sp-sub-dropdown-content {
+  background: var(--sp-bg);
+  border-radius: var(--sp-radius-sm);
+  padding: 12px;
+  border-left: 3px solid var(--sp-primary);
+
+  .sp-label-sm {
+    margin-bottom: 8px;
+    font-size: 11px;
+  }
+
+  .sp-chip-group {
+    padding: 0;
+  }
+}
+
+.sp-sub-chip {
+  background: white;
+
+  &:hover {
+    background: var(--sp-primary-light);
+  }
+}
+
+
+
+
+/* NEW MODERN CARD */
+.sp-provider-card.new-ui {
+  display: flex;
+  gap: 45px;
+  padding: 16px;
+  align-items: flex-start;
+}
+
+/* LEFT IMAGE */
+.sp-left {
+  flex-shrink: 0;
+}
+
+.sp-left .sp-avatar {
+  width: 90px;
+  height: 90px;
+  border-radius: 10px;
+}
+
+/* RIGHT SIDE */
+.sp-right {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* TOP */
+.sp-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.sp-top h3 {
+  margin: 0;
+  font-size: 18px;
+}
+
+
+
+/* MIDDLE */
+.sp-middle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin: 10px 0;
+  font-size: 13px;
+  color: #000000;
+}
+
+
+
+
+/* ACTION BUTTONS */
+.sp-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.sp-actions button {
+  border: none;
+  padding: 6px 20px;
+  border-radius: 6px;
+  background: #198754;
+  cursor: pointer;
+}
+
+.sp-actions button.delete {
+  background: #dc3545;
 }

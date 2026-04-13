@@ -656,4 +656,34 @@ export class ServiceProvider implements OnInit {
       console.log(error);
     }
   }
+
+
+
+
+
+
+
+
+  // Add these properties to your ServiceProvider class
+  openDropdowns: { [key: string]: boolean } = {};
+  updateOpenDropdowns: { [key: string]: boolean } = {};
+
+  // Add these methods
+  toggleDropdown(headId: string) {
+    this.openDropdowns[headId] = !this.openDropdowns[headId];
+  }
+
+  toggleUpdateDropdown(headId: string) {
+    this.updateOpenDropdowns[headId] = !this.updateOpenDropdowns[headId];
+  }
+
+
+  isHeadSelected(headId: string): boolean {
+    return this.selectedServices.some(s => s.headServiceId === headId);
+  }
+
+  isSubSelected(headId: string, subId: string): boolean {
+    const head = this.selectedServices.find(s => s.headServiceId === headId);
+    return head ? head.subServiceIds.includes(subId) : false;
+  }
 }

@@ -32,8 +32,10 @@ export class Globalservice {
 
 
   //Doorsteps service
-  serviceProviderImage: any = `${this.baseUrl}ServiceProviderImage/`
+  serviceProviderImage: any = `${this.baseUrl}/ServiceProviderImage/`
   ServiceCategoryImagePath = `${this.baseUrl}/ServiceCategoryImage/`
+
+  
 
   UserData: any;
   token: any;

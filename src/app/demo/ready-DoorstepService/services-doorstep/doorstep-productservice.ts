@@ -24,12 +24,12 @@ companyId:any;
   // getserviceProductByCategoryNameAndServiceProvider(data:any){
   //   return this.http.get(`${this.baseUrls}/getServiceProductByData?companyId=${this.companyId}&CategoryName=${data}&ProviderId=${this.common.ServiceProviderId}`);
   // }
-  // addserviceProduct(data:any){
-  //   return this.http.post(`${this.baseUrls}/addserviceproduct`,data,this.global.gettoken());
-  // }
-  // getserviceProductById(_id:any){
-  //   return this.http.get(`${this.baseUrls}/getServiceProductByData?companyId=${this.companyId}&ServiceProductId=${_id}`);
-  // }
+  addserviceProduct(data:any){
+    return this.http.post(`${this.baseUrls}/addserviceproduct`,data,this.global.gettoken());
+  }
+  getserviceProductById(_id:any){
+    return this.http.get(`${this.baseUrls}/getServiceProductByData?companyId=${this.companyId}&ServiceProductId=${_id}`);
+  }
   // getserviceProductByProviderId(){
   //   return this.http.get(`${this.baseUrls}/getServiceProductByData?companyId=${this.companyId}&ProviderId=${this.common.ServiceProviderId}`);
   // }
@@ -39,22 +39,21 @@ companyId:any;
   // getserviceProductByAndProviderId(_id:any){
   //   return this.http.get(`${this.baseUrls}/getServiceProductByData?companyId=${this.companyId}&SubServiceId=${_id}&ProviderId=${this.common.ServiceProviderId}`);
   // }
-  // deleteServiceImage(id: any,data:any) {
-  //   return this.http.put(`${this.baseUrls}/deleteServiceImage/${id}`,data,this.global.gettoken());
+  deleteServiceImage(id: any,data:any) {
+    return this.http.put(`${this.baseUrls}/deleteServiceImage/${id}`,data,this.global.gettoken());
+  }
+  updateServiceProduct(data:any){
+    return this.http.put(`${this.baseUrls}/updateServiceProducts?companyId=${this.companyId}`,data,this.global.gettoken());
 
-  // }
-  // updateServiceProduct(data:any){
-  //   return this.http.put(`${this.baseUrls}/updateServiceProducts?companyId=${this.companyId}`,data,this.global.gettoken());
+  }
+  generateBlankCSVServiceProducts(){
+    return this.http.post(`${this.baseUrls}/generateBlankCSVServiceProducts`,'',this.global.gettoken());
 
-  // }
-  // generateBlankCSVServiceProducts(){
-  //   return this.http.post(`${this.baseUrls}/generateBlankCSVServiceProducts`,'',this.global.gettoken());
+  }
+  uploadcsv(data:any){
+    return this.http.post(`${this.baseUrls}/uploadServiceProductsCsv`,data,this.global.gettoken());
 
-  // }
-  // uploadcsv(data:any){
-  //   return this.http.post(`${this.baseUrls}/uploadServiceProductsCsv`,data,this.global.gettoken());
-
-  // }
+  }
   deleteServiceProducts(_id:any){
     return this.http.delete(`${this.baseUrls}/deleteServiceProducts/${_id}`,this.global.gettoken());
 

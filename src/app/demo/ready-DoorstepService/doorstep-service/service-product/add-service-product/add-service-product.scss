@@ -1,0 +1,378 @@
+// ─────────────────────────────────────────────
+// SERVICE PRODUCT FORM — #1A6B55 Green Theme
+// ─────────────────────────────────────────────
+
+// Variables
+$primary:        #1A6B55;
+$primary-dark:   #134d3d;
+$primary-mid:    #2d8a6e;
+$primary-light:  #e8f4f0;
+$primary-soft:   #f2faf7;
+$primary-border: #a8d5c5;
+$primary-text:   #0f3d2e;
+
+$white:          #ffffff;
+$gray-50:        #f8fafb;
+$gray-100:       #f1f5f4;
+$gray-200:       #e2e8e6;
+$gray-400:       #9db5ae;
+$gray-600:       #5a7a71;
+$gray-800:       #2c3e38;
+
+$danger:         #dc2626;
+$danger-light:   #fee2e2;
+$danger-border:  #fca5a5;
+
+$radius-sm:  7px;
+$radius-md:  9px;
+$radius-lg:  12px;
+$radius-xl:  16px;
+
+// ── WRAPPER ──────────────────────────────────
+.sp-wrapper {
+  background: #f0f7f4;
+  min-height: 100vh;
+  padding: 2rem 1.5rem 3rem;
+  font-family: 'Outfit', 'Segoe UI', sans-serif;
+  font-size: 14px;
+  color: $gray-800;
+}
+
+// ── HEADER ───────────────────────────────────
+.sp-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  max-width: 900px;
+  margin: 0 auto 1.75rem;
+}
+
+.sp-page-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: $primary-text;
+  margin: 0;
+}
+
+.sp-page-sub {
+  font-size: 13px;
+  color: $gray-400;
+}
+
+.sp-back-btn {
+  padding: 8px 16px;
+  border-radius: $radius-md;
+  border: 1px solid $primary-border;
+  background: $white;
+  color: $primary;
+  cursor: pointer;
+
+  &:hover {
+    background: $primary-light;
+  }
+}
+
+// ── CARD ─────────────────────────────────────
+.sp-main-card {
+  background: $white;
+  border: 1px solid $primary-border;
+  border-radius: $radius-xl;
+  max-width: 900px;
+  margin: auto;
+}
+
+// ── SECTION ──────────────────────────────────
+.sp-section {
+  padding: 1.5rem;
+  border-bottom: 1px solid $gray-100;
+}
+
+// ── GRID ─────────────────────────────────────
+.sp-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.sp-grid-3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 1rem;
+}
+
+.sp-span-2 {
+  grid-column: span 2;
+}
+
+// ── INPUT ────────────────────────────────────
+.sp-input {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid $primary-border;
+  border-radius: $radius-md;
+  background: $primary-soft;
+
+  &:focus {
+    border-color: $primary;
+    outline: none;
+    background: $white;
+  }
+}
+
+.sp-select {
+  @extend .sp-input;
+}
+
+// ── INPUT ROW ────────────────────────────────
+.sp-input-row {
+  display: flex;
+}
+
+.sp-affix {
+  padding: 0 10px;
+  background: $primary-light;
+  display: flex;
+  align-items: center;
+}
+
+// ── DROPDOWN ─────────────────────────────────
+.sp-dropdown {
+  position: absolute;
+  width: 100%;
+  background: $white;
+  border: 1px solid $primary-border;
+  border-radius: $radius-md;
+  margin-top: 5px;
+  z-index: 10;
+  max-height: 200px;
+  overflow-y: auto;
+
+  li {
+    padding: 10px;
+    cursor: pointer;
+
+    &:hover {
+      background: $primary-light;
+    }
+  }
+}
+
+// ── PARTS ────────────────────────────────────
+.sp-part-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 40px;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.sp-add-btn {
+  background: $primary;
+  color: $white;
+  border: none;
+  padding: 8px 14px;
+  border-radius: $radius-md;
+  cursor: pointer;
+
+  &:hover {
+    background: $primary-dark;
+  }
+}
+
+.sp-del-btn {
+  background: $danger-light;
+  border: 1px solid $danger-border;
+  border-radius: $radius-md;
+  cursor: pointer;
+
+  &:hover {
+    background: $danger;
+    color: $white;
+  }
+}
+
+// ─────────────────────────────────────────────
+// IMAGE UPLOAD
+// ─────────────────────────────────────────────
+
+// Upload box
+.sp-upload-box {
+  border: 2px dashed $primary-border;
+  border-radius: $radius-lg;
+  padding: 30px;
+  text-align: center;
+  cursor: pointer;
+  background: $primary-soft;
+  transition: 0.3s;
+
+  &:hover {
+    border-color: $primary;
+    background: $primary-light;
+  }
+}
+
+// ─────────────────────────────────────────────
+// IMAGE GRID (FIXED CLEAN)
+// ─────────────────────────────────────────────
+
+.sp-image-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 12px;
+  margin-top: 15px;
+}
+
+// Image card (fixed proper size)
+.sp-image-card {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;   // ✅ perfect square
+  border-radius: 10px;
+  overflow: hidden;
+  background: #f3f4f6;
+  border: 1px solid $primary-border;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  &:hover {
+    border-color: $primary;
+  }
+}
+
+// Image fit
+.sp-image-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;   // ✅ no stretch
+}
+
+// Remove button (overlay)
+.sp-img-remove {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+
+  width: 22px;
+  height: 22px;
+
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+
+  border: none;
+  border-radius: 50%;
+
+  font-size: 12px;
+  cursor: pointer;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  transition: 0.2s;
+
+  &:hover {
+    background: $danger;
+  }
+}
+
+// ─────────────────────────────────────────────
+// IMAGE ACTION BUTTONS
+// ─────────────────────────────────────────────
+
+.sp-img-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  height: 34px;
+  min-width: 34px;
+  padding: 0 12px;
+
+  border-radius: 9px;
+  border: 1.5px solid $primary-border;
+
+  background: $white;
+  color: $primary;
+
+  font-size: 12.5px;
+  font-weight: 600;
+
+  cursor: pointer;
+  transition: all 0.18s ease;
+
+  gap: 6px;
+}
+
+.sp-img-btn:hover {
+  background: $primary-light;
+  border-color: $primary;
+}
+
+.sp-img-btn:active {
+  transform: scale(0.96);
+}
+
+.sp-img-btn svg {
+  width: 14px;
+  height: 14px;
+  stroke: $primary;
+}
+
+// Variants
+.sp-img-btn.add {
+  background: $primary-soft;
+}
+
+.sp-img-btn.add:hover {
+  background: $primary;
+  color: $white;
+}
+
+.sp-img-btn.add:hover svg {
+  stroke: $white;
+}
+
+.sp-img-btn.delete {
+  border-color: $danger-border;
+  color: $danger;
+}
+
+.sp-img-btn.delete svg {
+  stroke: $danger;
+}
+
+.sp-img-btn.delete:hover {
+  background: $danger-light;
+}
+
+.sp-img-btn.icon-only {
+  padding: 0;
+  width: 34px;
+}
+
+// ── FOOTER ───────────────────────────────────
+.sp-footer {
+  padding: 1rem;
+  display: flex;
+  justify-content: space-between;
+  background: $primary-soft;
+}
+
+// ── RESPONSIVE ───────────────────────────────
+@media (max-width: 768px) {
+
+  .sp-grid-2,
+  .sp-grid-3 {
+    grid-template-columns: 1fr;
+  }
+
+  .sp-part-row {
+    grid-template-columns: 1fr 40px;
+  }
+
+  .sp-header {
+    flex-direction: column;
+    gap: 10px;
+  }
+}

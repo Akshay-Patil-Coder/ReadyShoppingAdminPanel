@@ -20,6 +20,10 @@ const routes: Routes = [
         path: 'service-product',
         loadComponent: () => import('./service-product/service-product').then(c => c.ServiceProduct)
       },
+       {
+        path: 'service-product/add-service-product',
+        loadComponent: () => import('./service-product/add-service-product/add-service-product').then(c => c.AddServiceProduct)
+      },
     ]
   }
 ];

@@ -162,14 +162,14 @@ filterProducts() {
 
   addProduct() {
     this.router.navigate(
-      ['master-service-products/add-master-product'],
+      ['doorstep-service/service-product/add-service-product'],
       { queryParams: { action: 'add' } }
     );
   }
 
   editProduct(product_id: any) {
     this.router.navigate(
-      ['master-service-products/edit-master-product'],
+      ['doorstep-service/service-product/add-service-product'],
       { queryParams: { action: 'edit', product_id } }
     );
   }

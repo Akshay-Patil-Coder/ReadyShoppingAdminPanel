@@ -1,0 +1,226 @@
+<div class="sp-wrapper">
+
+    <!-- HEADER -->
+    <div class="sp-header">
+        <div>
+            <h2 class="sp-page-title">
+                {{ showAdd ? 'Add Service Product' : 'Edit Service Product' }}
+            </h2>
+            <p class="sp-page-sub">
+                Fill in all details below to manage your service offering
+            </p>
+        </div>
+
+        <button type="button" class="sp-back-btn" (click)="router.navigateByUrl('/doorstep-service/service-product')">
+            ← Back
+        </button>
+    </div>
+
+    <div class="sp-main-card">
+
+        <form [formGroup]="addMasterProductForm">
+
+            <!-- BASIC -->
+            <div class="sp-section">
+                <h5>Basic Information</h5>
+
+                <div class="sp-grid-2">
+                    <input class="sp-input" formControlName="ServiceName" placeholder="Product Name *">
+
+                    <div class="sp-input-row">
+                        <input type="number" class="sp-input" formControlName="serviceTime" placeholder="Service Time">
+                        <span class="sp-affix">mins</span>
+                    </div>
+
+                    <div class="sp-input-row">
+                        <span class="sp-affix">₹</span>
+                        <input type="number" class="sp-input" formControlName="service_base_price" placeholder="Price">
+                    </div>
+
+                    <div class="sp-input-row">
+                        <input type="number" class="sp-input" formControlName="OfferPercentage" placeholder="Offer %">
+                        <span class="sp-affix">%</span>
+                    </div>
+
+                    <textarea class="sp-input sp-span-2" formControlName="service_description"
+                        placeholder="Description"></textarea>
+                </div>
+            </div>
+
+            <!-- CATEGORY -->
+    <div class="sp-section">
+  <h5>Category & Provider</h5>
+
+  <div class="sp-grid-3">
+
+    <!-- HEAD CATEGORY -->
+    <select
+      class="sp-select"
+      formControlName="HeadServiceId"
+      (ngModelChange)="SubCategoryList()">
+
+      <option value="">Head Category</option>
+      <option *ngFor="let cat of MainCategories" [value]="cat._id">
+        {{ cat.serviceCategoryName }}
+      </option>
+    </select>
+
+    <!-- SUB CATEGORY -->
+    <select
+      class="sp-select"
+      formControlName="SubServiceId"
+      (ngModelChange)="getAllBrandsInSubcategory()">
+
+      <option value="">Sub Category</option>
+      <option
+        *ngFor="let sub of allSubCategoryList"
+        [value]="sub.id">
+
+        {{ sub.name }}
+      </option>
+    </select>
+
+    <!-- PROVIDER -->
+    <select
+      class="sp-select"
+      formControlName="ProviderId">
+
+      <option value="">Provider</option>
+      <option
+        *ngFor="let brand of allBrandsListInSubCategory"
+        [value]="brand._id">
+
+        {{ brand.FirstName }} {{ brand.LastName }}
+      </option>
+    </select>
+
+  </div>
+</div>
+            <!-- LOCATION -->
+            <div class="sp-section position-relative">
+                <h5>Location</h5>
+
+                <input class="sp-input" placeholder="Search location..." [formControl]="searchControl">
+
+                <ul class="sp-dropdown" *ngIf="suggestions.length > 0">
+                    <li *ngFor="let place of suggestions; trackBy: trackByFn" (click)="selectPlace(place)">
+                        {{ place.display_name }}
+                    </li>
+                </ul>
+            </div>
+
+            <!-- PARTS -->
+            <div class="sp-section">
+                <h5>Service Parts</h5>
+
+                <button type="button" class="sp-add-btn" (click)="addField()">+ Add</button>
+
+                <div *ngFor="let part of service_parts; let i = index; trackBy: trackByIndex" class="sp-part-row">
+
+                    <input class="sp-input" [(ngModel)]="part.partName" [ngModelOptions]="{ standalone: true }"
+                        placeholder="Part Name">
+
+                    <input type="number" class="sp-input" [(ngModel)]="part.partPrice"
+                        [ngModelOptions]="{ standalone: true }" placeholder="Price">
+
+                    <button type="button" class="sp-del-btn" (click)="deleteField(i)">
+                        ✕
+                    </button>
+
+                </div>
+            </div>
+
+            <!-- IMAGES -->
+            <div class="sp-section">
+                <h5>Service Images</h5>
+
+                <!-- Upload -->
+                <div class="sp-upload-box" (click)="fileInput.click()">
+                    <input type="file" hidden multiple #fileInput (change)="uploadCategoryImage($event)" />
+                    <p>Click to upload images</p>
+                </div>
+
+                <div class="sp-image-grid">
+
+                    <!-- 🔵 EXISTING IMAGES -->
+                    <div class="sp-image-card" *ngFor="let img of selectedImages"
+                        style="border: 2px solid #f59e0b; position: relative;">
+
+                        <!-- Badge -->
+                        <span style="
+        position:absolute;
+        top:5px;
+        left:5px;
+        font-size:10px;
+        background:#f59e0b;
+        color:#fff;
+        padding:2px 6px;
+        border-radius:6px;">
+                            OLD
+                        </span>
+
+                        <img [src]="serviceProductImage + img" />
+
+                        <!-- Delete (API call) -->
+                        <button class="sp-img-remove" title="Delete from server"
+                            (click)="onClickDeleteVariantImage(img)">
+                            ✕
+                        </button>
+                    </div>
+
+                    <!-- 🟢 NEW IMAGES -->
+                    <div class="sp-image-card" *ngFor="let img of newImagePreviewList; let i = index"
+                        style="border: 2px solid #22c55e; position: relative;">
+
+                        <!-- Badge -->
+                        <span style="
+        position:absolute;
+        top:5px;
+        left:5px;
+        font-size:10px;
+        background:#22c55e;
+        color:#fff;
+        padding:2px 6px;
+        border-radius:6px;">
+                            NEW
+                        </span>
+
+                        <img [src]="img" />
+
+                        <!-- Remove instantly (local only) -->
+                        <button class="sp-img-remove" title="Remove from selection" (click)="removeNewImage(i)">
+                            ✕
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- FOOTER -->
+            <div class="sp-footer">
+
+                <!-- LEFT SIDE -->
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <button class="sp-img-btn delete" (click)="router.navigateByUrl('/doorstep-service/service-product')">
+                        Cancel
+                    </button>
+                </div>
+
+                <!-- RIGHT SIDE -->
+                <div style="display: flex; gap: 10px; align-items: center;">
+
+                    <button class="sp-img-btn add" *ngIf="showAdd" (click)="addProduct()">
+                        Save
+                    </button>
+
+                    <button class="sp-img-btn" *ngIf="showUpdate" (click)="updateProduct()">
+                        Update
+                    </button>
+
+                </div>
+
+            </div>
+        </form>
+
+    </div>
+</div>

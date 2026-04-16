@@ -16,13 +16,17 @@ const routes: Routes = [
         path: 'service-provider',
         loadComponent: () => import('./service-provider/service-provider').then(c => c.ServiceProvider)
       },
-       {
+      {
         path: 'service-product',
         loadComponent: () => import('./service-product/service-product').then(c => c.ServiceProduct)
       },
-       {
+      {
         path: 'service-product/add-service-product',
         loadComponent: () => import('./service-product/add-service-product/add-service-product').then(c => c.AddServiceProduct)
+      },
+       {
+        path: 'service-banner',
+        loadComponent: () => import('./service-banner/service-banner').then(c => c.ServiceBanner)
       },
     ]
   }

@@ -35,6 +35,7 @@ export class Globalservice {
   serviceProviderImage: any = `${this.baseUrl}/ServiceProviderImage/`
   ServiceCategoryImagePath = `${this.baseUrl}/ServiceCategoryImage/`
   serviceProductImage: any = `${this.baseUrl}/ServiceProductImage/`
+  serviceBannerImage: any = `${this.baseUrl}/ServiceBannerImage/`
 
   
 

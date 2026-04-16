@@ -1,1 +1,421 @@
-<p>service-banner works!</p>
+<!-- ===== PAGE WRAPPER ===== -->
+<div class="sb-page">
+
+    <!-- Page Header -->
+    <div class="sb-page-header">
+        <div class="sb-page-title">Banner Management</div>
+        <button class="sb-btn sb-btn-primary" (click)="openCreateModal()">
+            <span class="sb-btn-icon">+</span> Create Banner
+        </button>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="sb-stats-row">
+        <div class="sb-stat-card">
+            <div class="sb-stat-label">Total Banners</div>
+            <div class="sb-stat-val">{{ totalBanners }}</div>
+        </div>
+        <div class="sb-stat-card">
+            <div class="sb-stat-label">Active Offers</div>
+            <div class="sb-stat-val">{{ activeOffers }}</div>
+        </div>
+        <div class="sb-stat-card">
+            <div class="sb-stat-label">Products Linked</div>
+            <div class="sb-stat-val">{{ totalLinkedProducts }}</div>
+        </div>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="sb-filter-bar">
+        <select class="sb-select" [(ngModel)]="HeadIdForUpdateDetail" (change)="SubCategoryListForDetailUpdate()">
+            <option value="">All Head Categories</option>
+            <option *ngFor="let cat of MainCategories" [value]="cat._id">{{ cat.serviceCategoryName }}</option>
+        </select>
+        <select class="sb-select" [(ngModel)]="SubIdForUpdateDetail" (change)="getAllBanners()"
+            *ngIf="allSubCatForDetailUpdate && allSubCatForDetailUpdate.length > 0">
+            <option value="">All Sub Categories</option>
+            <option *ngFor="let sub of allSubCatForDetailUpdate" [value]="sub.id">{{ sub.name }}</option>
+        </select>
+    </div>
+
+    <!-- Banner Grid -->
+    <div class="sb-banner-grid" *ngIf="allBannersListForUpdate && allBannersListForUpdate.length > 0">
+        <div class="sb-banner-card" *ngFor="let banner of allBannersListForUpdate">
+            <div class="sb-banner-card-header">
+                <div class="sb-banner-thumb">
+                    <img *ngIf="banner.BannerImage" [src]="BannerImagePath + banner.BannerImage"
+                        [alt]="banner.BannerName" crossorigin="anonymous" />
+                    <span *ngIf="!banner.BannerImage">🪧</span>
+                </div>
+                <div class="sb-banner-info">
+                    <div class="sb-banner-name">{{ banner.BannerName }}</div>
+                    <div class="sb-badge-row">
+                        <span class="sb-badge sb-badge-offer" *ngIf="banner.BannerType === 'Offer'">
+                            {{ banner.OfferPercentage }}% Off
+                        </span>
+                        <span class="sb-badge sb-badge-pos">{{ banner.Position }}</span>
+                    </div>
+                </div>
+            </div>
+            <div class="sb-banner-meta">
+                <span>📂 {{ banner.HeadServiceInfo[0]?.serviceCategoryName || 'N/A' }}</span>
+            </div>
+            <div class="sb-banner-actions">
+                <button class="sb-btn sb-btn-sm" (click)="openEditModal(banner, 'info')">Edit Info</button>
+                <button class="sb-btn sb-btn-sm" *ngIf="banner.BannerType === 'Offer'"
+                    (click)="openEditModal(banner, 'products')">Manage Products</button>
+                <button class="sb-btn sb-btn-sm sb-btn-danger" (click)="openDeleteModal(banner)">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Empty State -->
+    <div class="sb-empty-state" *ngIf="!allBannersListForUpdate || allBannersListForUpdate.length === 0">
+        <div class="sb-empty-icon">🪧</div>
+        <div class="sb-empty-text">No banners found. Select categories above or create a new banner.</div>
+        <!-- <button class="sb-btn sb-btn-primary" style="margin-top: 1rem;" (click)="openCreateModal()">
+            + Create Banner
+        </button> -->
+    </div>
+</div>
+
+<!-- ============================= -->
+<!-- CREATE BANNER MODAL           -->
+<!-- ============================= -->
+<div class="sb-modal-overlay" [class.open]="showCreateModal" (click)="onOverlayClick($event, 'create')">
+    <div class="sb-modal" role="dialog" aria-modal="true" aria-labelledby="create-modal-title">
+        <div class="sb-modal-header">
+            <div class="sb-modal-title" id="create-modal-title">Create Offer Banner</div>
+            <button class="sb-modal-close" (click)="closeCreateModal()">✕</button>
+        </div>
+
+        <div class="sb-modal-body">
+            <form [formGroup]="addBannerFormOfOffers" (ngSubmit)="addBannerOfOffer()">
+
+                <!-- Category Row -->
+                <div class="sb-form-row">
+                    <div class="sb-form-group">
+                        <label class="sb-form-label">Head Category <span class="sb-req">*</span></label>
+                        <select class="sb-input" formControlName="HeadCategoryId" (change)="SubCategoryListOfFffer()">
+                            <option value="">Select category</option>
+                            <option *ngFor="let cat of MainCategories" [value]="cat._id">{{ cat.serviceCategoryName }}
+                            </option>
+                        </select>
+                    </div>
+                    <div class="sb-form-group"
+                        *ngIf="allSubCategoryListOfOffer && allSubCategoryListOfOffer.length > 0">
+                        <label class="sb-form-label">Sub Category <span class="sb-req">*</span></label>
+                        <select class="sb-input" formControlName="SubCategoryId" (change)="getAllProducts()">
+                            <option value="">Select sub category</option>
+                            <option *ngFor="let sub of allSubCategoryListOfOffer" [value]="sub.id">{{ sub.name }}
+                            </option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Name & Offer Row -->
+                <div class="sb-form-row">
+                    <div class="sb-form-group">
+                        <label class="sb-form-label">Banner Name <span class="sb-req">*</span></label>
+                        <input class="sb-input" type="text" placeholder="e.g. Summer Sale"
+                            formControlName="BannerName" />
+                    </div>
+                    <div class="sb-form-group">
+                        <label class="sb-form-label">Offer Percentage <span class="sb-req">*</span></label>
+                        <input class="sb-input" type="number" placeholder="e.g. 20" formControlName="OfferPercentage" />
+                    </div>
+                </div>
+
+                <!-- Position -->
+                <div class="sb-form-group" *ngIf="SubCategoryIdForOffer">
+                    <label class="sb-form-label">Position <span class="sb-req">*</span></label>
+                    <select class="sb-input" formControlName="Position">
+                        <option value="">Select position</option>
+                        <option value="HEAD">HEAD</option>
+                        <option value="SUB">SUB</option>
+                    </select>
+                </div>
+
+                <!-- Image Upload -->
+                <div class="sb-form-group">
+                    <label class="sb-form-label">Banner Image <span class="sb-req">*</span></label>
+                    <div *ngIf="imagePreviewUrlForOffers" class="sb-img-preview">
+                        <img [src]="imagePreviewUrlForOffers" alt="Preview" crossorigin="anonymous" />
+                    </div>
+                    <div class="sb-upload-box" (click)="triggerFileInput('create-file-input')">
+                        <div class="sb-upload-icon">⬆</div>
+                        <div class="sb-upload-text">{{ imageName2 }}</div>
+                        <input type="file" id="create-file-input" accept=".jpg,.jpeg,.png"
+                            (change)="uploadOfferImage($event)" style="display:none" />
+                    </div>
+                </div>
+
+                <!-- Product Selection -->
+                <div class="sb-form-group"
+                    *ngIf="allProductListInSubCategory && allProductListInSubCategory.length > 0">
+                    <label class="sb-form-label">Select Products <span class="sb-hint">({{ productListToAdd.length }}
+                            selected)</span></label>
+                    <div class="sb-product-list">
+                        <div class="sb-product-row" *ngFor="let product of allProductListInSubCategory">
+                            <input type="checkbox" [value]="product._id"
+                                (change)="addProductInOfferList(product._id, $event)" />
+                            <div class="sb-product-img">
+                                <img *ngIf="product.serviceImages?.length > 0"
+                                    [src]="productImg + product.serviceImages[0]" [alt]="product.ServiceName"
+                                    crossorigin="anonymous" />
+                                <span *ngIf="!product.serviceImages?.length">🔧</span>
+                            </div>
+                            <div class="sb-product-info">
+                                <div class="sb-product-name">{{ product.ServiceName }}</div>
+                                <div class="sb-product-sub">
+                                    {{ product.Providers[0]?.FirstName || '' }} {{ product.Providers[0]?.LastName || ''
+                                    }}
+                                    <span *ngIf="product.SubServiceName">· {{ product.SubServiceName }}</span>
+                                    <span *ngIf="product.serviceTime">· {{ product.serviceTime }}</span>
+                                </div>
+                            </div>
+                            <div class="sb-product-price">{{ product.service_base_price | currency: 'INR' }}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sb-modal-footer">
+                    <button type="button" class="sb-btn" (click)="closeCreateModal()">Cancel</button>
+                    <button type="submit" class="sb-btn sb-btn-primary"
+                        [disabled]="addBannerFormOfOffers.invalid || !file2 || productListToAdd.length === 0">
+                        Create Banner
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ============================= -->
+<!-- EDIT BANNER MODAL             -->
+<!-- ============================= -->
+<div class="sb-modal-overlay" [class.open]="showEditModal" (click)="onOverlayClick($event, 'edit')">
+    <div class="sb-modal" role="dialog" aria-modal="true" aria-labelledby="edit-modal-title">
+        <div class="sb-modal-header">
+            <div class="sb-modal-title" id="edit-modal-title">
+                Edit Banner: {{ selectedBannerForEdit?.BannerName }}
+            </div>
+            <button class="sb-modal-close" (click)="closeEditModal()">✕</button>
+        </div>
+
+        <div class="sb-modal-body">
+            <!-- Tab Pills -->
+            <div class="sb-tab-pills">
+                <div class="sb-tab-pill" [class.active]="editTab === 'info'" (click)="editTab = 'info'">
+                    Banner Info
+                </div>
+                <div class="sb-tab-pill" [class.active]="editTab === 'products'" (click)="editTab = 'products'"
+                    *ngIf="selectedBannerForEdit?.BannerType === 'Offer'">
+                    Manage Products
+                </div>
+            </div>
+
+            <!-- Info Tab -->
+            <div *ngIf="editTab === 'info'">
+                <div class="sb-form-row">
+                    <div class="sb-form-group">
+                        <label class="sb-form-label">Banner Name <span class="sb-req">*</span></label>
+                        <input class="sb-input" type="text" [(ngModel)]="UpdateBannerName" placeholder="Banner name" />
+                    </div>
+                    <div class="sb-form-group" *ngIf="selectedBannerForEdit?.BannerType === 'Offer'">
+                        <label class="sb-form-label">Offer %</label>
+                        <input class="sb-input" type="number" [value]="selectedBannerForEdit?.OfferPercentage"
+                            readonly />
+                    </div>
+                </div>
+                <div class="sb-form-group">
+                    <label class="sb-form-label">Banner Image</label>
+                    <div *ngIf="UpdateImagePreviewUrl" class="sb-img-preview">
+                        <img [src]="UpdateImagePreviewUrl" alt="Preview" crossorigin="anonymous" />
+                    </div>
+                    <div class="sb-upload-box" (click)="triggerFileInput('edit-file-input')">
+                        <div class="sb-upload-icon">⬆</div>
+                        <div class="sb-upload-text">{{ imageName3 }}</div>
+                        <input type="file" id="edit-file-input" accept=".jpg,.jpeg,.png"
+                            (change)="uploadUpdatedBannnerimage($event)" style="display:none" />
+                    </div>
+                </div>
+            </div>
+
+            <!-- Products Tab -->
+            <div *ngIf="editTab === 'products'">
+                <div class="sb-tab-pills sb-sub-tabs">
+                    <div class="sb-tab-pill sb-tab-pill-sm" [class.active]="productEditTab === 'add'"
+                        (click)="productEditTab = 'add'">Add Products</div>
+                    <div class="sb-tab-pill sb-tab-pill-sm" [class.active]="productEditTab === 'delete'"
+                        (click)="productEditTab = 'delete'">Remove Products</div>
+                </div>
+
+                <!-- Add Products -->
+                <div *ngIf="productEditTab === 'add'">
+                    <div class="sb-section-label">
+                        Available Products
+                        <span class="sb-hint" *ngIf="ProductListToaddInOfferBanner.length > 0">
+                            ({{ ProductListToaddInOfferBanner.length }} selected)
+                        </span>
+                    </div>
+                    <div class="sb-product-list"
+                        *ngIf="newProductListToAddInOffers && newProductListToAddInOffers.length > 0">
+                        <div class="sb-product-row" *ngFor="let product of newProductListToAddInOffers">
+                            <input type="checkbox" [value]="product._id"
+                                (change)="addProductInOfferBanner(product._id, $event)" />
+                            <div class="sb-product-img">
+                                <img *ngIf="product.serviceImages?.length > 0"
+                                    [src]="productImg + product.serviceImages[0]" [alt]="product.ServiceName"
+                                    crossorigin="anonymous" />
+                                <span *ngIf="!product.serviceImages?.length">🔧</span>
+                            </div>
+                            <div class="sb-product-info">
+                                <div class="sb-product-name">{{ product.ServiceName }}</div>
+                                <div class="sb-product-sub">
+                                    {{ product.Providers[0]?.FirstName || '' }} {{ product.Providers[0]?.LastName || ''
+                                    }}
+                                    <span *ngIf="product.SubServiceName">· {{ product.SubServiceName }}</span>
+                                </div>
+                            </div>
+                            <div class="sb-product-price">{{ product.service_base_price | currency: 'INR' }}</div>
+                        </div>
+                    </div>
+                    <div class="sb-empty-state sb-empty-sm"
+                        *ngIf="!newProductListToAddInOffers || newProductListToAddInOffers.length === 0">
+                        No available products found.
+                    </div>
+                    <div class="sb-modal-footer" style="border-top: none; padding-top: 0.5rem;"
+                        *ngIf="ProductListToaddInOfferBanner && ProductListToaddInOfferBanner.length > 0">
+                        <button class="sb-btn sb-btn-primary sb-btn-sm" (click)="SubmitProductsInOfferBanner()">
+                            Add Selected Products ({{ ProductListToaddInOfferBanner.length }})
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Remove Products -->
+                <!-- delete product -->
+                <div *ngIf="productEditTab === 'delete'" class="tab-pane fade show active">
+
+                    <div *ngIf="ProductsAlltoDelete && ProductsAlltoDelete.length > 0">
+
+                        <div *ngFor="let product of ProductsAlltoDelete" class="row mb-4">
+                            <div class="col-12">
+                                <div class="card shadow-sm border rounded-3">
+
+                                    <div class="product-card">
+                                        <div class="row align-items-center">
+
+                                            <!-- IMAGE -->
+                                            <div class="col-12 col-md-2 text-center">
+                                                <img *ngIf="product.serviceImages?.length > 0; else elseblock"
+                                                    [src]="productImg + product.serviceImages[0]"
+                                                    [alt]="product.ServiceName" class="product-img" />
+
+                                                <ng-template #elseblock>
+                                                    <img src="../../../assets/default/image-not-found.jpg"
+                                                        class="product-img" />
+                                                </ng-template>
+                                            </div>
+
+                                            <!-- DETAILS -->
+                                            <div class="col-12 col-md-4">
+                                                <h5 class="title">{{ product.ServiceName }}</h5>
+
+                                                <!-- Provider -->
+                                                <p class="sub-text" *ngIf="product.Providers?.length > 0">
+                                                    👤 {{product.Providers[0].FirstName}}
+                                                    {{product.Providers[0].LastName}}
+                                                </p>
+
+                                                <!-- ✅ FIXED SUB SERVICE -->
+                                                <p class="sub-text" *ngIf="product.SubServices?.length > 0">
+                                                    📂 {{product.SubServices[0].serviceCategoryName}}
+                                                </p>
+
+                                                <p class="sub-text">⏱ {{ product.serviceTime }} mins</p>
+
+                                                <p class="desc">
+                                                    {{ product.service_description }}
+                                                </p>
+                                            </div>
+
+                                            <!-- PARTS -->
+                                            <div class="col-12 col-md-3" *ngIf="product.service_parts?.length">
+
+                                                <h6 class="parts-title">Service Parts</h6>
+
+                                                <div class="parts-list">
+                                                    <div *ngFor="let entry of product.service_parts">
+                                                        {{ entry.partName }} :
+                                                        <span>₹{{ entry.partPrice }}</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <!-- PRICE + DELETE -->
+                                            <div class="col-12 col-md-3 text-center action-section">
+
+                                                <div class="price">
+                                                    ₹{{ product.service_base_price }}
+                                                </div>
+
+                                                <button class="delete-btn"
+                                                    (click)="DeleteProductFromBanner(product._id)">
+                                                    🗑 Delete
+                                                </button>
+
+                                            </div>
+
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Empty -->
+                    <div *ngIf="!ProductsAlltoDelete || ProductsAlltoDelete.length === 0" class="row">
+                        <div class="col-12 text-center p-4">
+                            <p class="text-muted">No products linked to this banner.</p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="sb-modal-footer" *ngIf="editTab === 'info'">
+            <button class="sb-btn" (click)="closeEditModal()">Cancel</button>
+            <button class="sb-btn sb-btn-primary" [disabled]="!UpdateBannerName || !updatedId"
+                (click)="updateFormOfBannerDetailUpdate()">
+                Save Changes
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ============================= -->
+<!-- DELETE CONFIRM MODAL          -->
+<!-- ============================= -->
+<div class="sb-modal-overlay" [class.open]="showDeleteModal" (click)="onOverlayClick($event, 'delete')">
+    <div class="sb-modal sb-modal-sm" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+        <div class="sb-modal-header">
+            <div class="sb-modal-title" id="delete-modal-title">Delete Banner</div>
+            <button class="sb-modal-close" (click)="closeDeleteModal()">✕</button>
+        </div>
+        <div class="sb-modal-body">
+            <p class="sb-delete-text">
+                Are you sure you want to delete <strong>{{ bannerToDelete?.BannerName }}</strong>?
+                This action cannot be undone.
+            </p>
+        </div>
+        <div class="sb-modal-footer">
+            <button class="sb-btn" (click)="closeDeleteModal()">Cancel</button>
+            <button class="sb-btn sb-btn-danger" (click)="confirmDeleteBanner()">Delete Banner</button>
+        </div>
+    </div>
+</div>

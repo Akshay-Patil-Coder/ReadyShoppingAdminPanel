@@ -268,6 +268,14 @@ export class NavigationService implements OnInit {
               url: '/doorstep-service/service-product',
               breadcrumbs: false,
               role: [Role.Admin, Role.User]
+            },
+            {
+              id: 'service-banner',
+              title: 'Service Banner Managment',
+              type: 'item',
+              url: '/doorstep-service/service-banner',
+              breadcrumbs: false,
+              role: [Role.Admin, Role.User]
             }
             // Add more Doorstep items here as needed
           ]

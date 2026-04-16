@@ -24,6 +24,10 @@ const routes: Routes = [
         path: 'service-product/add-service-product',
         loadComponent: () => import('./service-product/add-service-product/add-service-product').then(c => c.AddServiceProduct)
       },
+       {
+        path: 'manage-time-slot',
+        loadComponent: () => import('./manage-appointments/manage-appointments').then(c => c.ManageAppointments)
+      },
     ]
   }
 ];

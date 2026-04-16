@@ -22,7 +22,7 @@ companyId:any;
     return this.http.get(`${this.baseUrls}/getServiceProductByData?companyId=${this.companyId}&CategoryName=${data}`);
   }
   // getserviceProductByCategoryNameAndServiceProvider(data:any){
-  //   return this.http.get(`${this.baseUrls}/getServiceProductByData?companyId=${this.companyId}&CategoryName=${data}&ProviderId=${this.common.ServiceProviderId}`);
+  //   return this.http.get(`${this.baseUrls}/getServiceProductByData?companyId=${this.companyId}&CategoryName=${data}&ProviderId=${this.global.ServiceProviderId}`);
   // }
   addserviceProduct(data:any){
     return this.http.post(`${this.baseUrls}/addserviceproduct`,data,this.global.gettoken());
@@ -30,9 +30,9 @@ companyId:any;
   getserviceProductById(_id:any){
     return this.http.get(`${this.baseUrls}/getServiceProductByData?companyId=${this.companyId}&ServiceProductId=${_id}`);
   }
-  // getserviceProductByProviderId(){
-  //   return this.http.get(`${this.baseUrls}/getServiceProductByData?companyId=${this.companyId}&ProviderId=${this.common.ServiceProviderId}`);
-  // }
+  getserviceProductByProviderId(id:any){
+    return this.http.get(`${this.baseUrls}/getServiceProductByData?companyId=${this.companyId}&ProviderId=${id}`);
+  }
   getserviceProductBySubId(_id:any){
     return this.http.get(`${this.baseUrls}/getServiceProductByData?companyId=${this.companyId}&SubServiceId=${_id}`);
   }

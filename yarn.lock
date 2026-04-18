@@ -181,7 +181,7 @@
     rxjs "^7.8.1"
     tslib "^2.3.0"
 
-"@angular/animations@^19.0.0", "@angular/animations@>=10.1.5", "@angular/animations@20.0.4":
+"@angular/animations@^19.0.0", "@angular/animations@^21.0.0", "@angular/animations@>=10.1.5", "@angular/animations@20.0.4":
   version "20.0.4"
   resolved "https://registry.npmjs.org/@angular/animations/-/animations-20.0.4.tgz"
   integrity sha512-s0kRcEply2A1ThvFmb0+o+hEpAbPn08lpK8xjWZryM4cMrwjgsUE0OZHZPBANP4I1xT7Z82l+fmQbH+vX48EyA==
@@ -252,7 +252,7 @@
     semver "7.7.2"
     yargs "17.7.2"
 
-"@angular/common@ ^19.0.0-rc.0 || ^19.0.0", "@angular/common@^14.0.0 || ^15.0.0 || ^16.0.0 || ^17.0.0 || ^18.0.0 || ^19.0.0", "@angular/common@^17.0.0 || ^18.0.0", "@angular/common@^19.0.0", "@angular/common@^19.1.6", "@angular/common@^20.0.0", "@angular/common@^20.0.0 || ^21.0.0", "@angular/common@>= 16.0.0 < 17.0.0", "@angular/common@>= 17.0.0", "@angular/common@>=10.0.0", "@angular/common@>=10.1.5", "@angular/common@>=13", "@angular/common@>=13.0.0", "@angular/common@>=14.0.0", "@angular/common@>=16", "@angular/common@>=16.0.0-0", "@angular/common@>=17.3.0", "@angular/common@>=18.2.0", "@angular/common@>=19.0.0", "@angular/common@20.0.4":
+"@angular/common@ ^19.0.0-rc.0 || ^19.0.0", "@angular/common@^14.0.0 || ^15.0.0 || ^16.0.0 || ^17.0.0 || ^18.0.0 || ^19.0.0", "@angular/common@^17.0.0 || ^18.0.0", "@angular/common@^19.0.0", "@angular/common@^19.1.6", "@angular/common@^20.0.0", "@angular/common@^20.0.0 || ^21.0.0", "@angular/common@^21.0.0", "@angular/common@>= 16.0.0 < 17.0.0", "@angular/common@>= 17.0.0", "@angular/common@>=10.0.0", "@angular/common@>=10.1.5", "@angular/common@>=13", "@angular/common@>=13.0.0", "@angular/common@>=14.0.0", "@angular/common@>=16", "@angular/common@>=16.0.0-0", "@angular/common@>=17.3.0", "@angular/common@>=18.2.0", "@angular/common@>=19.0.0", "@angular/common@20.0.4":
   version "20.0.4"
   resolved "https://registry.npmjs.org/@angular/common/-/common-20.0.4.tgz"
   integrity sha512-fWgxe2rgSKgI36ummBYnBN4YUrmp4CHbfEG3RMeJho/vhHKguk2/o6BgL9zvnKybvbWmuaqbkHogi+y0LeJ8Ww==
@@ -280,14 +280,14 @@
   dependencies:
     tslib "^2.3.0"
 
-"@angular/core@^14.0.0 || ^15.0.0 || ^16.0.0 || ^17.0.0 || ^18.0.0 || ^19.0.0", "@angular/core@^17.0.0", "@angular/core@^17.0.0 || ^18.0.0", "@angular/core@^19.0.0", "@angular/core@^19.0.0-rc.0 || ^19.0.0", "@angular/core@^19.1.6", "@angular/core@^20.0.0", "@angular/core@^20.0.0 || ^21.0.0", "@angular/core@>= 16.0.0 < 17.0.0", "@angular/core@>= 17.0.0", "@angular/core@>=10.0.0", "@angular/core@>=10.1.5", "@angular/core@>=13", "@angular/core@>=13.0.0", "@angular/core@>=14.0.0", "@angular/core@>=15.0.0", "@angular/core@>=16", "@angular/core@>=16.0.0-0", "@angular/core@>=17.0.0", "@angular/core@>=17.3.0", "@angular/core@>=18.2.0", "@angular/core@>=19.0.0", "@angular/core@20.0.4":
+"@angular/core@^14.0.0 || ^15.0.0 || ^16.0.0 || ^17.0.0 || ^18.0.0 || ^19.0.0", "@angular/core@^17.0.0", "@angular/core@^17.0.0 || ^18.0.0", "@angular/core@^19.0.0", "@angular/core@^19.0.0-rc.0 || ^19.0.0", "@angular/core@^19.1.6", "@angular/core@^20.0.0", "@angular/core@^20.0.0 || ^21.0.0", "@angular/core@^21.0.0", "@angular/core@>= 16.0.0 < 17.0.0", "@angular/core@>= 17.0.0", "@angular/core@>=10.0.0", "@angular/core@>=10.1.5", "@angular/core@>=13", "@angular/core@>=13.0.0", "@angular/core@>=14.0.0", "@angular/core@>=15.0.0", "@angular/core@>=16", "@angular/core@>=16.0.0-0", "@angular/core@>=17.0.0", "@angular/core@>=17.3.0", "@angular/core@>=18.2.0", "@angular/core@>=19.0.0", "@angular/core@20.0.4":
   version "20.0.4"
   resolved "https://registry.npmjs.org/@angular/core/-/core-20.0.4.tgz"
   integrity sha512-JhSl3B6CrJ9kegLffgWVFGF4D4bWLV/9r8R0+h78vU+ppdPFPWDha7WnirF31cPIg3pBzy6wn103Kcy9Ri5M5w==
   dependencies:
     tslib "^2.3.0"
 
-"@angular/forms@^17.0.0 || ^18.0.0", "@angular/forms@^19.0.0", "@angular/forms@^20.0.0", "@angular/forms@^20.0.0 || ^21.0.0", "@angular/forms@>=10.0.0", "@angular/forms@>=10.1.5", "@angular/forms@>=14.0.0", "@angular/forms@>=17.0.0", "@angular/forms@>=18.2.0", "@angular/forms@20.0.4":
+"@angular/forms@^17.0.0 || ^18.0.0", "@angular/forms@^19.0.0", "@angular/forms@^20.0.0", "@angular/forms@^20.0.0 || ^21.0.0", "@angular/forms@^21.0.0", "@angular/forms@>=10.0.0", "@angular/forms@>=10.1.5", "@angular/forms@>=14.0.0", "@angular/forms@>=17.0.0", "@angular/forms@>=18.2.0", "@angular/forms@20.0.4":
   version "20.0.4"
   resolved "https://registry.npmjs.org/@angular/forms/-/forms-20.0.4.tgz"
   integrity sha512-bFTMgJSHiLr80ELymRykZW6o5QroDlk+g5AFFiY9yxM8I0DV5YpCNBefv8GiuWubE+Lw6LkQ/HMYeXYJMTue3A==
@@ -5153,6 +5153,13 @@ ng2-material-dropdown@>=1.0.0:
   integrity sha512-waKgEkKQwGZT0dqRAd3ZW+wueYs5Xw9owiPBSMdg5jru5DcKDpUqFaADMqqI7HPuzJCxNJSln6nXX1tMYDbXGA==
   dependencies:
     tslib "^2.0.0"
+
+ngx-bootstrap@^21.0.1:
+  version "21.0.1"
+  resolved "https://registry.npmjs.org/ngx-bootstrap/-/ngx-bootstrap-21.0.1.tgz"
+  integrity sha512-PhIkcNT97NfM456UEFvTWOhTM+/NSKvUMx+hLhOYM0B4e0RXzb6mUbg1f90jdE3kiNEJGFHlwOhfHa46SxbTdA==
+  dependencies:
+    tslib "^2.3.0"
 
 ngx-chips@3.0.0:
   version "3.0.0"

@@ -276,8 +276,16 @@ export class NavigationService implements OnInit {
               url: '/doorstep-service/service-banner',
               breadcrumbs: false,
               role: [Role.Admin, Role.User]
+            },
+            {
+              id: 'manage-time-slot',
+              title: 'Service Time Slot Managment',
+              type: 'item',
+              url: '/doorstep-service/manage-time-slot',
+              breadcrumbs: false,
+              role: [Role.Admin, Role.User]
             }
-            // Add more Doorstep items here as needed
+            // Add more Doorstep items here as needed 
           ]
         }
       ]

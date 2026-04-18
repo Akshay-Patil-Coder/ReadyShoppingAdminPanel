@@ -4,6 +4,7 @@ import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { ToastrService } from 'ngx-toastr';
 import { Categoryservice } from '../../shopping services/categoryservice';
 import { Globalservice } from 'src/app/core/global_service/globalservice';
+import { environment } from 'src/environments/environment';
 
 declare var bootstrap: any;
 
@@ -61,6 +62,7 @@ export class ProductCategory {
   loadCategories() {
     this.categoryService.getCategoryTree().subscribe({
       next: (res: any) => {
+        console.log("res load all categories...",res)
         if (res.success) {
 
           const data = res.data.map((c: any) => ({
@@ -78,6 +80,28 @@ export class ProductCategory {
       error: () => this.toastr.error('Error fetching categories')
     });
   }
+
+  ngAfterViewInit() {
+  // Debug logging
+  console.log('=== IMAGE DEBUG INFO ===');
+  console.log('Base URL from env:', environment.apiUrl);
+  console.log('ProductCategoryImagePath:', this.global.ProductCategoryImagePath);
+  console.log('imageBaseUrl in component:', this.imageBaseUrl);
+  
+  // Test with actual data from your response
+  if (this.categoryData && this.categoryData.length > 0) {
+    const testCategory = this.categoryData[0];
+    if (testCategory.imageName) {
+      const fullUrl = this.imageBaseUrl + testCategory.imageName;
+      console.log('Test full URL:', fullUrl);
+      
+      // Try to fetch the image to see if it exists
+      fetch(fullUrl, { method: 'HEAD', mode: 'no-cors' })
+        .then(() => console.log('Image fetch attempt completed'))
+        .catch(err => console.error('Image fetch error:', err));
+    }
+  }
+}
 
   onSearch(event: any) {
     const value = event.target.value.toLowerCase();
@@ -167,6 +191,13 @@ export class ProductCategory {
         categoryLevel: category.categoryLevel,
         parentId: category.parentId || ''
       });
+       if (category.imageName) {
+      this.editImageUrl = this.imageBaseUrl + category.imageName;
+      this.imageName = category.imageName;
+    } else {
+      this.editImageUrl = null;
+      this.imageName = 'Upload Category Image';
+    }
     }
     this.editImageUrl = category.imageName ? this.imageBaseUrl + category.imageName : null;
     this.file = null;

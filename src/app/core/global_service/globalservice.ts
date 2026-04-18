@@ -18,7 +18,7 @@ export class Globalservice {
   headers: any
   // companyId = "67d133d68c40f43450442c90";
 
-  ProductCategoryImagePath = `${this.baseUrl}ProductCategories/`
+  ProductCategoryImagePath = `${this.baseUrl}/ProductCategories/`
   BrandImageImagePath = `${this.baseUrl}/BrandImage/`
   ProductImage = `${this.baseUrl}/ProductImage/`
   BatchImages = `${this.baseUrl}/BatchImages/`

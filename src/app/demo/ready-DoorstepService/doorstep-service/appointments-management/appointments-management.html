@@ -1,0 +1,95 @@
+<div class="dashboard">
+
+    <!-- TOP CARDS -->
+   <!-- <div class="stats">
+        <div class="card blue">
+            <h3>Total Appointments</h3>
+            <p>{{ AllAppointmentsWithDate?.length || 0 }}</p>
+        </div>
+
+        <div class="card green">
+            <h3>Available Slots</h3>
+            <p>{{ AvailableSlots?.length || 0 }}</p>
+        </div>
+
+        <div class="card red">
+            <h3>Booked Slots</h3>
+            <p>{{ BookingSlots?.length || 0 }}</p>
+        </div>
+    </div> -->
+
+    <!-- DATE CARDS -->
+    <div class="section-header">
+        <h3 class="section-title">Manage Appointments</h3>
+        <span class="section-badge">{{ AllAppointmentsWithDate?.length || 0 }} dates</span>
+    </div>
+
+    <div class="date-grid">
+        <div *ngFor="let EachService of AllAppointmentsWithDate" class="date-card">
+
+            <div class="date">
+                <span class="date-icon">📅</span>
+                <span class="date-text">{{ EachService.date }}</span>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn btn-outline-green"
+                    (click)="getAvailableSlots(EachService.appointments,EachService.date)">
+                    <span>🔓</span> Available
+                </button>
+
+                <button class="btn btn-outline-red" (click)="getBookedSlots(EachService.appointments,EachService.date)">
+                    <span>📖</span> Booked
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- AVAILABLE -->
+    <div *ngIf="AvailableSlots?.length && AvailbleBoolean">
+        <div class="section-header">
+            <h3 class="section-title green-text">Available Slots</h3>
+            <span class="badge green-badge">{{ AvailableSlots?.length }} slots</span>
+        </div>
+
+        <div class="slot-grid">
+            <div *ngFor="let slot of AvailableSlots" class="slot-card available-card">
+
+                <div class="time-icon">🕒</div>
+                <div class="time">
+                    {{ slot.ServiceStartTime }} — {{ slot.ServiceEndTime }}
+                </div>
+
+                <button class="btn btn-danger" (click)="makeItBusy(slot)">
+                    Make Busy
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- BOOKED -->
+    <div *ngIf="BookingSlots?.length && BookingBoolean">
+        <div class="section-header">
+            <h3 class="section-title red-text">Booked Slots</h3>
+            <span class="badge red-badge">{{ BookingSlots?.length }} slots</span>
+        </div>
+
+        <div class="slot-grid">
+            <div *ngFor="let slot of BookingSlots" class="slot-card booked-card">
+
+                <div class="time-icon">⏰</div>
+                <div class="time">
+                    {{ slot.ServiceStartTime }} — {{ slot.ServiceEndTime }}
+                </div>
+
+                <div class="btn-group-vertical">
+                    <!-- <button class="btn btn-primary">Mark as Seen</button> -->
+                    <button class="btn btn-outline-danger" (click)="cancelAppointment(slot)">
+                        Cancel Appointment
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>

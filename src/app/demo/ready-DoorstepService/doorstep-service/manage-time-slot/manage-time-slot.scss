@@ -1,0 +1,155 @@
+.container {
+  display: flex;
+  justify-content: center;
+  margin-top: 20px;
+}
+
+/* CARD */
+.card {
+  width: 100%;
+  max-width: 900px;
+  padding: 20px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+}
+
+/* TITLE */
+.title {
+  text-align: center;
+  margin-bottom: 20px;
+  font-weight: 600;
+}
+
+/* FORM */
+.form-group {
+  margin-bottom: 15px;
+}
+
+.form-control {
+  width: 100%;
+  padding: 8px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+}
+
+/* ERROR */
+.error {
+  color: red;
+  font-size: 12px;
+}
+
+/* DAYS */
+.days-section {
+  margin-top: 20px;
+}
+
+.day-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #f5f6fa;
+  padding: 12px;
+  border-radius: 8px;
+  margin-bottom: 10px;
+}
+
+.day-left {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-weight: 500;
+}
+
+/* TIME SECTION */
+.time-section {
+  display: flex;
+  gap: 15px;
+}
+
+/* TIME CARD */
+.time-card {
+  position: relative;
+}
+
+/* LABEL */
+.time-card label {
+  font-size: 12px;
+  color: #666;
+  margin-bottom: 4px;
+  display: block;
+}
+
+/* DISPLAY BOX */
+.time-display {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 140px;
+  padding: 8px 10px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  background: #fff;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+/* ARROW */
+.arrow {
+  font-size: 10px;
+  color: #555;
+}
+
+/* DROPDOWN */
+.time-dropdown-box {
+  position: absolute;
+  top: 55px;
+  left: 0;
+  display: none;
+  gap: 5px;
+  padding: 8px;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  z-index: 10;
+}
+
+/* SHOW ON HOVER */
+.time-card:hover .time-dropdown-box {
+  display: flex;
+}
+
+/* SELECT */
+.time-dropdown-box select {
+  padding: 4px;
+  border-radius: 4px;
+  border: 1px solid #ccc;
+}
+
+/* BUTTON */
+.submit-btn {
+  width: 100%;
+  margin-top: 20px;
+  padding: 10px;
+  border: none;
+  background: linear-gradient(135deg, #007bff, #0056b3);
+  color: white;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.submit-btn:hover {
+  background: linear-gradient(135deg, #0056b3, #003d80);
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  .day-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .time-section {
+    flex-direction: column;
+  }
+}

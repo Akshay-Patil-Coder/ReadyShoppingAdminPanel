@@ -1,0 +1,126 @@
+<div class="container">
+
+  <div class="card">
+
+    <h3 class="title">Manage Time Slot</h3>
+
+    <!-- START DATE -->
+    <div class="form-group">
+      <label>Start Date *</label>
+      <input type="date"
+             class="form-control"
+             [(ngModel)]="opd_time[0]"
+             [min]="minDate | date:'yyyy-MM-dd'">
+    </div>
+
+    <!-- END DATE -->
+    <div class="form-group">
+      <label>End Date *</label>
+      <input type="date"
+             class="form-control"
+             [(ngModel)]="opd_time[1]"
+             [min]="minDate | date:'yyyy-MM-dd'">
+    </div>
+
+    <span *ngIf="!opd_time || !opd_time[0] || !opd_time[1]" class="error">
+      OPD Time Required
+    </span>
+
+    <!-- DAYS -->
+    <div class="days-section">
+
+      <label>Available Days *</label>
+
+      <div class="day-row" *ngFor="let day of days">
+
+        <!-- LEFT -->
+        <div class="day-left">
+          <input type="checkbox"
+                 [checked]="day.isDaySelected"
+                 (change)="daysSelect($event, day)" />
+          <span>{{ day.Day }}</span>
+        </div>
+
+        <!-- TIME -->
+        <div *ngIf="day.isDaySelected" class="time-section">
+
+          <!-- START -->
+          <div class="time-card">
+            <label>Start</label>
+
+            <div class="time-display">
+              <span>
+                {{ day.startTime.hour || '09' }}:
+                {{ day.startTime.minute || '00' }}
+                {{ day.startTime.meridian || 'AM' }}
+              </span>
+              <span class="arrow">▼</span>
+            </div>
+
+            <div class="time-dropdown-box">
+              <select [(ngModel)]="day.startTime.hour">
+                <option *ngFor="let h of [].constructor(12); let i = index" [value]="i+1">
+                  {{ (i+1) < 10 ? '0'+(i+1) : (i+1) }}
+                </option>
+              </select>
+
+              <select [(ngModel)]="day.startTime.minute">
+                <option *ngFor="let m of [0,15,30,45]" [value]="m">
+                  {{ m < 10 ? '0'+m : m }}
+                </option>
+              </select>
+
+              <select [(ngModel)]="day.startTime.meridian">
+                <option value="AM">AM</option>
+                <option value="PM">PM</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- END -->
+          <div class="time-card">
+            <label>End</label>
+
+            <div class="time-display">
+              <span>
+                {{ day.endTime.hour || '06' }}:
+                {{ day.endTime.minute || '00' }}
+                {{ day.endTime.meridian || 'PM' }}
+              </span>
+              <span class="arrow">▼</span>
+            </div>
+
+            <div class="time-dropdown-box">
+              <select [(ngModel)]="day.endTime.hour">
+                <option *ngFor="let h of [].constructor(12); let i = index" [value]="i+1">
+                  {{ (i+1) < 10 ? '0'+(i+1) : (i+1) }}
+                </option>
+              </select>
+
+              <select [(ngModel)]="day.endTime.minute">
+                <option *ngFor="let m of [0,15,30,45]" [value]="m">
+                  {{ m < 10 ? '0'+m : m }}
+                </option>
+              </select>
+
+              <select [(ngModel)]="day.endTime.meridian">
+                <option value="AM">AM</option>
+                <option value="PM">PM</option>
+              </select>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- BUTTON -->
+    <button class="submit-btn" (click)="SubmitTimeSlot()">
+      ✔ Save Time Slots
+    </button>
+
+  </div>
+
+</div>

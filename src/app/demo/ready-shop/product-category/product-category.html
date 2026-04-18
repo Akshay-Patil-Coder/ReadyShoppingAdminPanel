@@ -17,7 +17,7 @@
       CATEGORY TREE
       <span>{{ categoryData.length }} items</span>
     </div>
-    <input class="search" placeholder="Search categories..." (input)="onSearch($event)"/>
+    <input class="search" placeholder="Search categories..." (input)="onSearch($event)" />
     <div class="tree">
       <ng-container *ngFor="let cat of categoryData">
         <ng-container *ngTemplateOutlet="treeTpl; context:{ $implicit: cat, level: 0 }">
@@ -66,15 +66,15 @@
 
       <div class="box image" *ngIf="selectedCategory">
         <div class="img text-center">
-          <img *ngIf="selectedCategory?.imageName; else noImg"
-          [src]="imageBaseUrl + selectedCategory.imageName" class="img-thumbnail" width="120" height="120" />
+          <img *ngIf="selectedCategory?.imageName; else noImg" [src]="imageBaseUrl + selectedCategory.imageName"
+            class="img-thumbnail" width="120" height="120" (error)="handleImageError($event)" />
           <ng-template #noImg>
             <div class="no-img">No image </div>
           </ng-template>
-      
+
         </div>
         <div><b>Category Image</b></div>
-      
+
       </div>
     </div>
   </main>
@@ -133,15 +133,15 @@
             </div>
             <div class="col-md-6">
               <label class="form-label">Category Image</label>
-            
+
               <input #fileInput type="file" class="form-control" (change)="uploadCategoryImage($event)" />
-            
+
             </div>
             <div class="col-md-6 text-center">
               <img *ngIf="isEditMode && editImageUrl && !imagePreviewUrl" [src]="editImageUrl"
-              class="img-thumbnail mt-2" width="120" height="120" />
-              <img *ngIf="imagePreviewUrl" [src]="imagePreviewUrl" class="img-thumbnail mt-2"
-              width="120" height="120" />
+                class="img-thumbnail mt-2" width="120" height="120" />
+              <img *ngIf="imagePreviewUrl" [src]="imagePreviewUrl" class="img-thumbnail mt-2" width="120"
+                height="120" />
               <small class="text-muted">{{ imageName }}</small>
             </div>
 

@@ -59,6 +59,7 @@
     "ng-apexcharts": "1.16.0",
     "ng-recaptcha": "13.2.1",
     "ng2-date-picker": "19.0.0",
+    "ngx-bootstrap": "^21.0.1",
     "ngx-chips": "3.0.0",
     "ngx-clipboard": "16.0.0",
     "ngx-color-picker": "20.0.0",

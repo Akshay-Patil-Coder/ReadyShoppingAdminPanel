@@ -28,15 +28,15 @@ export class ProductCategory {
   selectedCategory: any = null;
   breadcrumb = 'catalog';
   isDeleting = false;
-  imageBaseUrl :any;
+  imageBaseUrl: any;
   editImageUrl: string | null = null;
   @ViewChild('fileInput') fileInput!: ElementRef;
-  originalCategoryData: any[] = []; 
+  originalCategoryData: any[] = [];
   searchText: string = '';
 
-  constructor(private fb: FormBuilder, private toastr: ToastrService, private categoryService: Categoryservice,private global :Globalservice) {
-    this.imageBaseUrl=this.global.ProductCategoryImagePath;
-   }
+  constructor(private fb: FormBuilder, private toastr: ToastrService, private categoryService: Categoryservice, private global: Globalservice) {
+    this.imageBaseUrl = this.global.ProductCategoryImagePath;
+  }
 
   ngOnInit() {
     this.loadCategories();
@@ -62,17 +62,17 @@ export class ProductCategory {
   loadCategories() {
     this.categoryService.getCategoryTree().subscribe({
       next: (res: any) => {
-        console.log("res load all categories...",res)
+        console.log("res load all categories...", res)
         if (res.success) {
 
           const data = res.data.map((c: any) => ({
             ...c,
             expanded: false
           }));
-  
+
           this.categoryData = data;
           this.originalCategoryData = JSON.parse(JSON.stringify(data));
-  
+
         } else {
           this.categoryData = [];
         }
@@ -81,53 +81,40 @@ export class ProductCategory {
     });
   }
 
+
+
   ngAfterViewInit() {
-  // Debug logging
-  console.log('=== IMAGE DEBUG INFO ===');
-  console.log('Base URL from env:', environment.apiUrl);
-  console.log('ProductCategoryImagePath:', this.global.ProductCategoryImagePath);
-  console.log('imageBaseUrl in component:', this.imageBaseUrl);
-  
-  // Test with actual data from your response
-  if (this.categoryData && this.categoryData.length > 0) {
-    const testCategory = this.categoryData[0];
-    if (testCategory.imageName) {
-      const fullUrl = this.imageBaseUrl + testCategory.imageName;
-      console.log('Test full URL:', fullUrl);
-      
-      // Try to fetch the image to see if it exists
-      fetch(fullUrl, { method: 'HEAD', mode: 'no-cors' })
-        .then(() => console.log('Image fetch attempt completed'))
-        .catch(err => console.error('Image fetch error:', err));
+    // Test with actual data from your response
+    if (this.categoryData && this.categoryData.length > 0) {
+      const testCategory = this.categoryData[0];
+      if (testCategory.imageName) {
+        const fullUrl = this.imageBaseUrl + testCategory.imageName;
+        // Try to fetch the image to see if it exists
+        fetch(fullUrl, { method: 'HEAD', mode: 'no-cors' })
+          .then(() => console.log('Image fetch attempt completed'))
+          .catch(err => console.error('Image fetch error:', err));
+      }
     }
   }
-}
 
   onSearch(event: any) {
     const value = event.target.value.toLowerCase();
     this.searchText = value;
-  
     if (!value) {
       this.categoryData = JSON.parse(JSON.stringify(this.originalCategoryData));
       return;
     }
-  
     this.categoryData = this.filterCategories(this.originalCategoryData, value);
   }
 
   filterCategories(categories: any[], search: string): any[] {
     const filtered: any[] = [];
-  
     for (const cat of categories) {
-  
       const match = cat.categoryName.toLowerCase().includes(search);
-  
       let subcategories: any[] = [];
-  
       if (cat.subcategories?.length) {
         subcategories = this.filterCategories(cat.subcategories, search);
       }
-  
       if (match || subcategories.length) {
         filtered.push({
           ...cat,
@@ -136,7 +123,6 @@ export class ProductCategory {
         });
       }
     }
-  
     return filtered;
   }
 
@@ -179,7 +165,6 @@ export class ProductCategory {
   }
 
   editCategory(id: string) {
-    console.log("edit id.........",id)
     this.isEditMode = true;
     this.imagePreviewUrl = '';
     const category = this.findCategoryById(this.categoryData, id);
@@ -191,13 +176,13 @@ export class ProductCategory {
         categoryLevel: category.categoryLevel,
         parentId: category.parentId || ''
       });
-       if (category.imageName) {
-      this.editImageUrl = this.imageBaseUrl + category.imageName;
-      this.imageName = category.imageName;
-    } else {
-      this.editImageUrl = null;
-      this.imageName = 'Upload Category Image';
-    }
+      if (category.imageName) {
+        this.editImageUrl = this.imageBaseUrl + category.imageName;
+        this.imageName = category.imageName;
+      } else {
+        this.editImageUrl = null;
+        this.imageName = 'Upload Category Image';
+      }
     }
     this.editImageUrl = category.imageName ? this.imageBaseUrl + category.imageName : null;
     this.file = null;
@@ -221,34 +206,34 @@ export class ProductCategory {
 
   uploadCategoryImage(event: any) {
     const file = <File>event.target.files[0];
-  if (!file) return;
+    if (!file) return;
 
-  const ext = file.name.split('.').pop()?.toLowerCase();
+    const ext = file.name.split('.').pop()?.toLowerCase();
 
-  // ❌ Invalid file type
-  if (!['jpg', 'jpeg', 'png'].includes(ext || '')) {
-    this.toastr.error('Only JPG, JPEG, PNG allowed');
+    // ❌ Invalid file type
+    if (!['jpg', 'jpeg', 'png'].includes(ext || '')) {
+      this.toastr.error('Only JPG, JPEG, PNG allowed');
 
-    // 🔥 IMPORTANT FIXES
-    this.file = null;
-    this.imagePreviewUrl = null;
-    this.imageName = 'Upload Category Image';
+      // 🔥 IMPORTANT FIXES
+      this.file = null;
+      this.imagePreviewUrl = null;
+      this.imageName = 'Upload Category Image';
 
-    // 🔥 Clear input field
-    if (this.fileInput) {
-      this.fileInput.nativeElement.value = '';
+      // 🔥 Clear input field
+      if (this.fileInput) {
+        this.fileInput.nativeElement.value = '';
+      }
+
+      return;
     }
 
-    return;
-  }
+    // ✅ Valid file
+    const reader = new FileReader();
+    reader.onload = () => (this.imagePreviewUrl = reader.result);
+    reader.readAsDataURL(file);
 
-  // ✅ Valid file
-  const reader = new FileReader();
-  reader.onload = () => (this.imagePreviewUrl = reader.result);
-  reader.readAsDataURL(file);
-
-  this.file = file;
-  this.imageName = file.name;
+    this.file = file;
+    this.imageName = file.name;
   }
 
   onSubmit() {
@@ -310,7 +295,7 @@ export class ProductCategory {
     this.editImageUrl = null;
     this.file = null;
     this.imageName = 'Upload Category Image';
-  
+
     if (this.fileInput) {
       this.fileInput.nativeElement.value = '';
     }
@@ -350,5 +335,5 @@ export class ProductCategory {
       }
     });
   }
-  
+
 }

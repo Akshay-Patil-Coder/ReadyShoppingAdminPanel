@@ -37,7 +37,7 @@ export class Productadd implements OnInit {
   pages: number[] = [];
   companyId: any;
 
-  constructor(private router: Router, private productService: Addproductservice , private toastr : ToastrService) {
+  constructor(private router: Router, private productService: Addproductservice, private toastr: ToastrService) {
 
   }
 
@@ -48,9 +48,7 @@ export class Productadd implements OnInit {
 
   loadUsers() {
     this.productService.getProductsDetails().subscribe((res: any) => {
-      console.log("getProductsById.............", res)
       if (res.success) {
-
         // Your API returns array → res.data
         this.userList = res.data.map((p: any) => ({
           _id: p._id,
@@ -92,6 +90,18 @@ export class Productadd implements OnInit {
     this.updatePagination();
   }
 
+  get visiblePages(): number[] {
+    const maxVisible = 5; // how many buttons you want
+
+    let start = Math.max(1, this.currentPage - 2);
+    let end = Math.min(this.totalPages, start + maxVisible - 1);
+
+    if (end - start < maxVisible - 1) {
+      start = Math.max(1, end - maxVisible + 1);
+    }
+
+    return Array.from({ length: end - start + 1 }, (_, i) => start + i);
+  }
 
   addProduct() {
     this.router.navigate(
@@ -101,7 +111,6 @@ export class Productadd implements OnInit {
   }
 
   editUser(user: any) {
-    console.log("Edit User:", user);
     // Navigate to edit screen
     this.router.navigate(['ready-shop/product-add/edit-product'], { queryParams: { id: user._id } });
   }
@@ -118,9 +127,9 @@ export class Productadd implements OnInit {
       cancelButtonColor: '#6c757d',
       confirmButtonColor: '#d33'
     }).then((result) => {
-  
+
       if (!result.isConfirmed) return;
-  
+
       const payload = {
         ProductId: id,
         deleteType: 'PRODUCT' as const
@@ -128,13 +137,10 @@ export class Productadd implements OnInit {
       this.productService.deleteProductOrVariants(payload)
         .subscribe({
           next: (res) => {
-            console.log("res delete ....0",res)
-            this.toastr.success(
-              res.message || 'Product deleted successfully'
-            );
+            this.toastr.success(res.message || 'Product deleted successfully');
             this.loadUsers();
           },
-  
+
           error: (err) => {
             console.error(err);
             this.toastr.error(
@@ -142,9 +148,9 @@ export class Productadd implements OnInit {
             );
           }
         });
-  
+
     });
-  
+
   }
 
 

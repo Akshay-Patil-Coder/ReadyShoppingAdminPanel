@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { DialogModule } from 'primeng/dialog';
 import { Addproductservice } from 'src/app/demo/shopping services/addproductservice';
@@ -75,7 +75,8 @@ export class EditProduct implements OnInit {
     private VarintsService: Variantservice,
     private cdr: ChangeDetectorRef,
     // NOTE: Addproductservice used for both addproductservice & productService roles
-    private productService: Addproductservice
+    private productService: Addproductservice,
+    private router: Router
   ) {
     this.productForm = this.fb.group({
       descriptionHead: [''],
@@ -866,6 +867,7 @@ getVariantBatchIds(variantIndex: number): string[] {
   } finally {
     // ✅ always runs — stops spinner whether success or error
     this.isLoading = false;
+    this.router.navigate(['ready-shop/product-add']);
   }
 }
 }

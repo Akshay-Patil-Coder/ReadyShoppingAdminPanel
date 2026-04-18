@@ -11,4 +11,21 @@
     display: none !important;
   }
   
+  .pagination {
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.page-link {
+  padding: 6px 10px;
+  font-size: 14px;
+}
+
+/* Mobile */
+@media (max-width: 576px) {
+  .page-link {
+    padding: 4px 6px;
+    font-size: 12px;
+  }
+}
   

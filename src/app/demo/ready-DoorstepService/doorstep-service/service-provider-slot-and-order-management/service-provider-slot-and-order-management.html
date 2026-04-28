@@ -1,0 +1,147 @@
+<div class="panel-container">
+    <!-- Header -->
+    <div class="panel-header">
+        <div class="vendor-info">
+            <div class="vendor-avatar" *ngIf="selectedProvider?.ProviderImage"> <img
+                    [src]="serviceProviderImage + selectedProvider?.ProviderImage"
+                    [alt]="selectedProvider?.FirstName" />
+            </div>
+            <div class="vendor-details" *ngIf="!selectedProvider?.ProviderImage">
+                <h2 class="vendor-name"> {{ selectedProvider?.FirstName?.charAt(0) }}{{
+                    selectedProvider?.LastName?.charAt(0) }}
+                </h2>
+                <p class="vendor-meta">
+                    <span class="meta-item">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+                            <polyline points="22,6 12,12 2,6" />
+                        </svg>
+                        {{ selectedProvider?.Email }}
+                    </span>
+                    <span class="meta-dot">·</span>
+                    <span class="meta-item">{{ selectedProvider?.Phone }}</span>
+                    <span class="meta-dot">·</span>
+                    <span class="meta-item">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                            <circle cx="12" cy="10" r="3" />
+                        </svg>
+                        {{ selectedProvider?.City }}
+                    </span>
+                </p>
+            </div>
+        </div>
+    </div>
+
+
+
+    <!-- Filters & Search -->
+    <div class="filter-bar">
+        <div class="filter-pills">
+            <button class="pill" [class.active]="productFilter === 'all'" (click)="setProductFilter('all')">
+                All Products
+            </button>
+            <button class="pill" [class.active]="productFilter === 'active'" (click)="setProductFilter('active')">
+                Active
+            </button>
+            <button class="pill" [class.active]="productFilter === 'pending'" (click)="setProductFilter('pending')">
+                Non-Active
+            </button>
+        </div>
+        <div class="search-box">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <input type="text" placeholder="Search products..." [(ngModel)]="productSearch"
+                (input)="filterModalProducts()" class="search-input" />
+        </div>
+    </div>
+
+    <!-- Product List -->
+    <div class="product-list">
+        <div class="product-card" *ngFor="let product of filteredModalProducts">
+            <div class="product-left">
+                <div class="product-image">
+                    <img *ngIf="product.serviceImages?.length" [src]="serviceProductImage + product.serviceImages[0]"
+                        [alt]="product.ServiceName" />
+                    <div *ngIf="!product.serviceImages?.length" class="product-image-placeholder">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#ccc" stroke-width="1.5">
+                            <rect x="3" y="3" width="18" height="18" rx="2" />
+                            <circle cx="8.5" cy="8.5" r="1.5" />
+                            <polyline points="21,15 16,10 5,21" />
+                        </svg>
+                    </div>
+                </div>
+                <div class="product-info">
+                    <h3 class="product-name">{{ product.ServiceName }}</h3>
+                    <div class="product-meta">
+                        <span class="meta-chip" *ngIf="product.serviceTime">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <circle cx="12" cy="12" r="10" />
+                                <polyline points="12,6 12,12 16,14" />
+                            </svg>
+                            {{ product.serviceTime }}
+                        </span>
+                        <span class="meta-chip price" *ngIf="product.service_base_price">₹{{ product.service_base_price
+                            }}</span>
+                        <span class="status-badge" [class.at-badge-active]="product.isActive"
+                            [class.at-badge-pending]="!product.isActive">
+                            {{ product.isActive ? 'Active' : 'Non-Active' }}
+                        </span>
+
+                    </div>
+                </div>
+            </div>
+
+            <div class="product-actions">
+                <button class="btn-primary" (click)="manageAppointments(product._id)">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                        <line x1="16" y1="2" x2="16" y2="6" />
+                        <line x1="8" y1="2" x2="8" y2="6" />
+                        <line x1="3" y1="10" x2="21" y2="10" />
+                    </svg>
+                    Manage Appointments
+                </button>
+                <button class="btn-outline"
+                    (click)="manageTimeSlot(product._id, product.serviceTime,product.ProviderId); $event.stopPropagation()">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10" />
+                        <polyline points="12,6 12,12 16,14" />
+                    </svg>
+                    Manage Time Slot
+                </button>
+            </div>
+        </div>
+
+        <!-- Empty State -->
+        <!-- <div class="empty-state" *ngIf="filteredProducts.length === 0">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#ccc" stroke-width="1.5">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <p>No products found</p>
+        </div>
+    </div> -->
+
+    <!-- Footer -->
+    <div class="empty-wrapper" *ngIf="!productsLoading && filteredModalProducts?.length === 0">
+    <div class="at-modal-empty">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M20 7H4a2 2 0 00-2 2v10a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2z" />
+            <path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16" />
+        </svg>
+        <h4>No products found</h4>
+        <p>No service products are assigned to this provider</p>
+
+        <span class="result-count">
+            Showing <strong>0</strong> of <strong>{{ selectedProviderProducts?.length || 0 }}</strong> products
+        </span>
+    </div>
+</div>
+
+</div>

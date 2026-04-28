@@ -292,6 +292,34 @@ export class NavigationService implements OnInit {
     }
   ];
 
+
+  private ServiceProvider = [
+    {
+      id: 'provider-profile',
+      title: 'Service Provider Profile',
+      type: 'item',
+      url: '/doorstep-service/service-provider-profile',
+      breadcrumbs: false,
+      role: [Role.Admin, Role.User]
+    },
+    {
+      id: 'manage-appointments',
+      title: 'Service Time Slot & Order Management',
+      type: 'item',
+      url: '/doorstep-service/manage-appointments',
+      breadcrumbs: false,
+      role: [Role.Admin, Role.User]
+    },
+    {
+      id: 'add-service-provider-product',
+      title: 'Add Service Provider Product',
+      type: 'item',
+      url: '/doorstep-service/add-service-provider-product',
+      breadcrumbs: false,
+      role: [Role.Admin, Role.User]
+    },
+  ]
+
   constructor(private globalService: Globalservice, private companyservice: Company) { }
 
   ngOnInit(): void {
@@ -304,20 +332,24 @@ export class NavigationService implements OnInit {
   setAdminCompanyAccess(assignvalues: any[]) {
 
     let menu: any[] = [];
-
+    console.log(this.UserRole, 'userrole')
     // Admin default menu
     if (this.UserRole === 'Admin') {
       menu.push(...this.AdminUrls);
     }
+    if (this.UserRole === 'Service Provider') {
+      menu.push(...this.ServiceProvider);
 
-    // Company profile menu
+    }
+
+
     const companyId = localStorage.getItem('companyId');
-    if (companyId) {
+    if (companyId && this.UserRole !== 'Service Provider') {
       menu.push(...this.companyUrls);
     }
 
     // Functional access
-    if (assignvalues?.length) {
+    if (assignvalues?.length && companyId && this.UserRole !== 'Service Provider') {
       for (let access of assignvalues) {
         const name = (access.FunctionallityName || '').toLowerCase().trim();
 
@@ -360,9 +392,9 @@ export class NavigationService implements OnInit {
         await this.restoreCompanyAccess(result?.data?.companyId);
       }
 
-      //   if (this.UserRole === 'Service Provider') {
-      //   await this.restoreCompanyAccess(result?.data?.companyId);
-      // }
+      if (this.UserRole === 'Service Provider') {
+        await this.restoreCompanyAccess(result?.data?.companyId);
+      }
 
     } catch (err) {
       console.error('Navigation bootstrap error', err);

@@ -1,14 +1,387 @@
-.table th, .table td {
-    vertical-align: middle;
-  }
-  
-  .btn-group .btn {
-    min-width: 70px;
+// ─────────────────────────────────────────────
+// SERVICE PRODUCT LIST — #1A6B55 Green Theme
+// Matches add-service-product.scss variables
+// ─────────────────────────────────────────────
+
+$primary:        #1A6B55;
+$primary-dark:   #134d3d;
+$primary-mid:    #2d8a6e;
+$primary-light:  #e8f4f0;
+$primary-soft:   #f2faf7;
+$primary-border: #a8d5c5;
+$primary-text:   #0f3d2e;
+
+$white:          #ffffff;
+$gray-50:        #f8fafb;
+$gray-100:       #f1f5f4;
+$gray-200:       #e2e8e6;
+$gray-400:       #9db5ae;
+$gray-600:       #5a7a71;
+$gray-800:       #2c3e38;
+
+$danger:         #dc2626;
+$danger-light:   #fee2e2;
+$danger-border:  #fca5a5;
+
+$radius-sm:  7px;
+$radius-md:  9px;
+$radius-lg:  12px;
+$radius-xl:  16px;
+
+// ─────────────────────────────────────────────
+// PAGE CARD
+// ─────────────────────────────────────────────
+
+.card {
+  background: $white;
+  border: 1px solid $primary-border !important;
+  border-radius: $radius-xl !important;
+  overflow: hidden;
+
+  .card-body {
+    padding: 1.4rem;
   }
 
- 
-.btn[ngbDropdownToggle]::after {
+  h5 {
+    font-size: 17px;
+    font-weight: 700;
+    color: $primary-text;
+    margin-bottom: 1.2rem;
+  }
+}
+
+// ─────────────────────────────────────────────
+// ADD BUTTON
+// ─────────────────────────────────────────────
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: $primary !important;
+  border-color: $primary !important;
+  border-radius: $radius-md !important;
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 9px 16px;
+  transition: background 0.2s, transform 0.15s;
+
+  &:hover {
+    background: $primary-dark !important;
+    border-color: $primary-dark !important;
+    transform: translateY(-1px);
+  }
+
+  &:focus,
+  &:active {
+    background: $primary-dark !important;
+    border-color: $primary-dark !important;
+    box-shadow: 0 0 0 3px rgba(26, 107, 85, 0.2) !important;
+    transform: none;
+  }
+}
+
+// ─────────────────────────────────────────────
+// SEARCH INPUT
+// ─────────────────────────────────────────────
+
+.form-control {
+  border: 1px solid $primary-border;
+  border-radius: $radius-md;
+  background: $primary-soft;
+  font-size: 13px;
+  color: $gray-800;
+  padding: 8px 12px;
+  transition: all 0.2s;
+
+  &::placeholder {
+    color: $gray-400;
+  }
+
+  &:focus {
+    border-color: $primary;
+    background: $white;
+    box-shadow: 0 0 0 3px rgba(26, 107, 85, 0.1);
+    outline: none;
+  }
+}
+
+// ─────────────────────────────────────────────
+// TABLE WRAPPER
+// ─────────────────────────────────────────────
+
+.table-responsive {
+  border: 1px solid $primary-border;
+  border-radius: $radius-lg;
+  overflow: hidden;
+}
+
+// ─────────────────────────────────────────────
+// TABLE
+// ─────────────────────────────────────────────
+
+.table {
+  margin-bottom: 0;
+
+  th,
+  td {
+    vertical-align: middle;
+    padding: 11px 14px;
+  }
+
+  // HEAD
+  thead.table-light tr {
+    background: $gray-50 !important;
+    border-bottom: 1.5px solid $primary-border;
+  }
+
+  th {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: $gray-600;
+    white-space: nowrap;
+    border-bottom: none !important;
+    background: $gray-50 !important;
+  }
+
+  // BODY ROWS
+  tbody tr {
+    transition: background 0.15s;
+
+    &:hover {
+      background: $primary-soft;
+    }
+
+    &:last-child td {
+      border-bottom: none;
+    }
+  }
+
+  td {
+    font-size: 13px;
+    color: $gray-800;
+    border-bottom: 1px solid $gray-100 !important;
+    border-color: $gray-100 !important;
+  }
+
+  // Sr No column — muted
+  td:first-child {
+    color: $gray-400;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  // Service name — bold green-dark
+  td:nth-child(4) {
+    font-weight: 600;
+    color: $primary-text;
+  }
+
+  // Bordered table override
+  &.table-bordered {
+    border: none;
+
+    th,
+    td {
+      border-color: $gray-100 !important;
+    }
+
+    thead th {
+      border-bottom-color: $primary-border !important;
+    }
+  }
+
+  // Empty row
+  .text-muted {
+    color: $gray-400 !important;
+    font-size: 13px;
+    padding: 2.5rem !important;
+  }
+}
+
+// ─────────────────────────────────────────────
+// CATEGORY BADGE  (td:nth-child(2))
+// ─────────────────────────────────────────────
+
+// Wrap the category text in a span.sp-cat in your HTML to use this
+.sp-cat {
+  display: inline-block;
+  background: $primary-light;
+  color: $primary;
+  border: 1px solid $primary-border;
+  border-radius: 20px;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+// ─────────────────────────────────────────────
+// PROVIDER CELL
+// ─────────────────────────────────────────────
+
+.sp-provider-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sp-avatar {
+  width: 28px;
+  height: 28px;
+  background: $primary-light;
+  color: $primary;
+  border: 1px solid $primary-border;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  flex-shrink: 0;
+  text-transform: uppercase;
+}
+
+// ─────────────────────────────────────────────
+// 3-DOTS DROPDOWN
+// ─────────────────────────────────────────────
+
+.btn-group .btn {
+  min-width: 70px;
+}
+
+.btn[ngbDropdownToggle] {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  background: $white !important;
+  border: 1.5px solid $primary-border !important;
+  border-radius: $radius-sm !important;
+  color: $gray-600;
+  font-size: 18px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  padding-bottom: 3px;
+  transition: all 0.18s;
+
+  &::after {
     display: none !important;
   }
-  
-  
+
+  &:hover {
+    background: $primary-light !important;
+    border-color: $primary !important;
+    color: $primary;
+  }
+
+  &:focus {
+    box-shadow: 0 0 0 3px rgba(26, 107, 85, 0.15) !important;
+  }
+}
+
+.dropdown-menu {
+  border: 1px solid $primary-border;
+  border-radius: $radius-md;
+  box-shadow: 0 8px 24px rgba(26, 107, 85, 0.13);
+  padding: 4px 0;
+  min-width: 140px;
+
+  .dropdown-item {
+    font-size: 13px;
+    color: $gray-800;
+    padding: 8px 14px;
+    transition: background 0.15s;
+
+    &:hover {
+      background: $primary-light;
+      color: $primary;
+    }
+
+    &.text-danger {
+      color: $danger !important;
+
+      &:hover {
+        background: $danger-light;
+        color: $danger !important;
+      }
+    }
+  }
+}
+
+// ─────────────────────────────────────────────
+// PAGINATION
+// ─────────────────────────────────────────────
+
+.pagination {
+  gap: 4px;
+  margin-top: 1rem;
+
+  .page-item {
+
+    .page-link {
+      min-width: 32px;
+      height: 32px;
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: $white;
+      border: 1.5px solid $primary-border;
+      border-radius: $radius-sm !important;
+      color: $gray-600;
+      font-size: 12.5px;
+      font-weight: 600;
+      transition: all 0.2s;
+
+      &:hover {
+        background: $primary-light;
+        border-color: $primary;
+        color: $primary;
+      }
+
+      &:focus {
+        box-shadow: 0 0 0 3px rgba(26, 107, 85, 0.15);
+        outline: none;
+      }
+    }
+
+    &.active .page-link {
+      background: $primary;
+      border-color: $primary;
+      color: $white;
+    }
+
+    &.disabled .page-link {
+      opacity: 0.35;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+  }
+}
+
+// ─────────────────────────────────────────────
+// RESPONSIVE
+// ─────────────────────────────────────────────
+
+@media (max-width: 768px) {
+  .card .card-body {
+    padding: 1rem;
+  }
+
+  .table th,
+  .table td {
+    padding: 9px 10px;
+    font-size: 12px;
+  }
+
+  .pagination .page-item .page-link {
+    min-width: 28px;
+    height: 28px;
+    font-size: 12px;
+  }
+}

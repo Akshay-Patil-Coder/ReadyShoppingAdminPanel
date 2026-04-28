@@ -109,6 +109,8 @@ export class roleGuard implements CanActivate {
         return true;
       case Roles.Company:
         return this.handleCompanyPermission(requiredPermission);
+      case Roles.ServiceProvider:
+        return true;
       default:
         this.router.navigate(['/not-found']);
         return false;

@@ -24,9 +24,6 @@ export class Globalservice {
   BatchImages = `${this.baseUrl}/BatchImages/`
   FunctionallityLogo = `${this.baseUrl}/FunctionallityLogos/`
   imageBaseUrl = `${this.baseUrl}/CompanyLogos/`;
-
-
-
   BannerImagePath = `${this.baseUrl}/BannerImage/`;
 
 
@@ -36,6 +33,8 @@ export class Globalservice {
   ServiceCategoryImagePath = `${this.baseUrl}/ServiceCategoryImage/`
   serviceProductImage: any = `${this.baseUrl}/ServiceProductImage/`
   serviceBannerImage: any = `${this.baseUrl}/ServiceBannerImage/`
+  
+  
 
   
 

@@ -88,7 +88,7 @@ export class ManageTimeSlot implements OnInit {
 
 
   getServiceAppointmentdata() {
-    this.doorsteptimeslot.getAppointments(this.ServiceProductId,this.ServiceProviderId).subscribe({
+    this.doorsteptimeslot.getAppointments(this.ServiceProductId, this.ServiceProviderId).subscribe({
       next: (result: any) => {
         if (!result || !result.data?.length) {
           return this.toaster.error('No appointments found');
@@ -163,7 +163,11 @@ export class ManageTimeSlot implements OnInit {
           return this.toaster.error('Service slot not created');
         }
         this.toaster.success('Service slots created');
-        this.router.navigate(['doorstep-service/manage-time-slot']);
+        if (localStorage.getItem('role') == 'Service Provider')
+          this.router.navigate(['doorstep-service/manage-appointments']);
+        else
+          this.router.navigate(['doorstep-service/manage-time-slot']);
+
       },
       error: (error: any) => {
         console.error('Error:', error);
@@ -174,5 +178,5 @@ export class ManageTimeSlot implements OnInit {
 
 
 
-  
+
 }

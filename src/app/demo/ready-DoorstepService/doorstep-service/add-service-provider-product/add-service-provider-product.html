@@ -1,0 +1,395 @@
+<!-- ===== TOP ACTION BAR ===== -->
+<div class="sp-header-bar">
+    <div class="sp-header-left">
+        <div class="sp-header-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path
+                    d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+            </svg>
+        </div>
+        <div>
+            <h4 class="sp-page-title">Service Products</h4>
+            <p class="sp-page-sub">Manage your doorstep service offerings</p>
+        </div>
+    </div>
+    <button type="button" class="sp-add-btn" (click)="showupadatemodal()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+        </svg>
+        Add New Service
+    </button>
+</div>
+
+<!-- ===== DIALOG ===== -->
+<p-dialog [(visible)]="displayupadte" [style]="{'width': '72vw', 'max-width': '920px'}" [modal]="true"
+    [draggable]="false" [dismissableMask]="true" [breakpoints]="{'1024px':'90vw','768px':'95vw','480px':'100vw'}"
+    [showHeader]="false" (onHide)="closedialog()">
+
+    <div class="sp-dialog-shell">
+
+        <!-- Dialog Head -->
+        <div class="sp-dialog-head">
+            <div class="sp-dialog-head-left">
+                <div class="sp-dialog-head-icon">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path
+                            d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+                    </svg>
+                </div>
+                <div>
+                    <h5 class="sp-dialog-title">{{ isEditMode ? 'Edit Service' : 'Add New Service' }}</h5>
+                    <p class="sp-dialog-sub">{{ isEditMode ? 'Update your service details below' : 'Fill in the details
+                        to list a new service' }}</p>
+                </div>
+            </div>
+            <button class="sp-close-btn" (click)="closedialog()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <line x1="18" y1="6" x2="6" y2="18" />
+                    <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+            </button>
+        </div>
+
+        <!-- Dialog Scrollable Body -->
+        <div class="sp-dialog-body">
+            <form [formGroup]="addMasterProductForm">
+
+                <!-- ── SECTION 01: Basic Info ── -->
+                <div class="sp-section">
+                    <div class="sp-section-head">
+                        <span class="sp-section-badge">01</span>
+                        <span class="sp-section-title">Basic Information</span>
+                    </div>
+
+                    <div class="sp-grid-2">
+
+                        <div class="sp-field sp-span-2">
+                            <label class="sp-label">Service Name <span class="sp-req">*</span></label>
+                            <input type="text" class="sp-input" formControlName="ServiceName"
+                                placeholder="e.g. AC Repair & Service"
+                                [class.sp-input-error]="addMasterProductForm.get('ServiceName')?.invalid && addMasterProductForm.get('ServiceName')?.touched">
+                            <span class="sp-err-msg"
+                                *ngIf="addMasterProductForm.get('ServiceName')?.invalid && addMasterProductForm.get('ServiceName')?.touched">
+                                Service name is required
+                            </span>
+                        </div>
+
+                        <div class="sp-field">
+                            <label class="sp-label">Base Price <span class="sp-req">*</span></label>
+                            <div class="sp-input-row">
+                                <span class="sp-affix sp-affix-left">₹</span>
+                                <input type="number" class="sp-input sp-input-affixed"
+                                    formControlName="service_base_price" placeholder="0.00" min="1"
+                                    [class.sp-input-error]="addMasterProductForm.get('service_base_price')?.invalid && addMasterProductForm.get('service_base_price')?.touched">
+                            </div>
+                            <span class="sp-err-msg"
+                                *ngIf="addMasterProductForm.get('service_base_price')?.invalid && addMasterProductForm.get('service_base_price')?.touched">
+                                Price is required
+                            </span>
+                        </div>
+
+                        <div class="sp-field">
+                            <label class="sp-label">Offer Discount</label>
+                            <div class="sp-input-row">
+                                <input type="number" class="sp-input sp-input-affixed" formControlName="offerPercentage"
+                                    placeholder="0" min="1">
+                                <span class="sp-affix sp-affix-right">%</span>
+                            </div>
+                        </div>
+
+                        <div class="sp-field">
+                            <label class="sp-label">Service Duration</label>
+                            <div class="sp-input-row">
+                                <input type="number" class="sp-input sp-input-affixed" formControlName="serviceTime"
+                                    placeholder="60" min="1"  (keypress)="preventNegative($event)">
+                                <span class="sp-affix sp-affix-right">mins</span>
+                            </div>
+                        </div>
+
+                        <div class="sp-field sp-span-2">
+                            <label class="sp-label">Description <span class="sp-req">*</span></label>
+                            <textarea class="sp-input sp-textarea" rows="3" formControlName="service_description"
+                                placeholder="Describe what this service includes..."
+                                [class.sp-input-error]="addMasterProductForm.get('service_description')?.invalid && addMasterProductForm.get('service_description')?.touched"></textarea>
+                            <span class="sp-err-msg"
+                                *ngIf="addMasterProductForm.get('service_description')?.invalid && addMasterProductForm.get('service_description')?.touched">
+                                Description is required
+                            </span>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- ── SECTION 02: Category ── -->
+                <div class="sp-section">
+                    <div class="sp-section-head">
+                        <span class="sp-section-badge">02</span>
+                        <span class="sp-section-title">Category</span>
+                    </div>
+                    <div class="sp-grid-2">
+
+                        <div class="sp-field">
+                            <label class="sp-label">Head Category <span class="sp-req">*</span></label>
+                            <select class="sp-input sp-select" formControlName="HeadServiceId"
+                                (change)="SubCategoryList()"
+                                [class.sp-input-error]="addMasterProductForm.get('HeadServiceId')?.invalid && addMasterProductForm.get('HeadServiceId')?.touched">
+                                <option value="">Select head category</option>
+                                <option *ngFor="let cat of MainCategories" [value]="cat._id">{{ cat.serviceCategoryName
+                                    }}</option>
+                            </select>
+                            <span class="sp-err-msg"
+                                *ngIf="addMasterProductForm.get('HeadServiceId')?.invalid && addMasterProductForm.get('HeadServiceId')?.touched">
+                                Head category is required
+                            </span>
+                        </div>
+
+                        <div class="sp-field">
+                            <label class="sp-label">Sub Category <span class="sp-req">*</span></label>
+                            <select class="sp-input sp-select" formControlName="SubServiceId"
+                                (change)="getAllBrandsInSubcategory()"
+                                [class.sp-input-error]="addMasterProductForm.get('SubServiceId')?.invalid && addMasterProductForm.get('SubServiceId')?.touched">
+                                <option value="">Select sub category</option>
+                                <option *ngFor="let sub of allSubCategoryList" [value]="sub.id + ' ' + sub.name">{{
+                                    sub.name }}</option>
+                            </select>
+                            <span class="sp-err-msg"
+                                *ngIf="addMasterProductForm.get('SubServiceId')?.invalid && addMasterProductForm.get('SubServiceId')?.touched">
+                                Sub category is required
+                            </span>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- ── SECTION 03: Location ── -->
+                <div class="sp-section">
+                    <div class="sp-section-head">
+                        <span class="sp-section-badge">03</span>
+                        <span class="sp-section-title">Location</span>
+                    </div>
+
+                    <div class="sp-field" style="position:relative">
+                        <label class="sp-label">Service Location <span class="sp-req">*</span></label>
+                        <div class="sp-input-row">
+                            <span class="sp-affix sp-affix-left">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                                    <circle cx="12" cy="10" r="3" />
+                                </svg>
+                            </span>
+                            <input type="text" class="sp-input sp-input-affixed" placeholder="Search for a location..."
+                                [formControl]="searchControl" (blur)="syncLocation()" />
+                        </div>
+                        <ul class="sp-dropdown" *ngIf="suggestions.length > 0">
+                            <li *ngFor="let place of suggestions" (click)="selectPlace(place)">
+                                {{ place.display_name }}
+                            </li>
+                        </ul>
+                        <span class="sp-err-msg"
+                            *ngIf="addMasterProductForm.get('googleLocation')?.invalid && addMasterProductForm.get('googleLocation')?.touched">
+                            Location is required
+                        </span>
+                    </div>
+                </div>
+
+                <!-- ── SECTION 04: Service Parts ── -->
+                <div class="sp-section">
+                    <div class="sp-section-head-row">
+                        <div class="sp-section-head">
+                            <span class="sp-section-badge">04</span>
+                            <span class="sp-section-title">Service Parts <span
+                                    class="sp-optional">(Optional)</span></span>
+                        </div>
+                        <button type="button" class="sp-add-btn sp-add-btn-sm" (click)="addField()">+ Add Part</button>
+                    </div>
+
+                    <div class="sp-parts-list">
+                        <div class="sp-part-row"
+                            *ngFor="let part of service_parts; let i = index; trackBy: trackByIndex">
+                            <input type="text" class="sp-input" [(ngModel)]="part.partName"
+                                [ngModelOptions]="{ standalone: true }" placeholder="Part name (e.g. Installation)">
+                            <div class="sp-input-row">
+                                <span class="sp-affix sp-affix-left">₹</span>
+                                <input type="number" class="sp-input sp-input-affixed" [(ngModel)]="part.partPrice"
+                                    [ngModelOptions]="{ standalone: true }" placeholder="Price">
+                            </div>
+                            <button type="button" class="sp-del-btn" (click)="deleteField(i)"
+                                *ngIf="service_parts.length > 1">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <polyline points="3 6 5 6 21 6" />
+                                    <path d="M19 6l-1 14H6L5 6" />
+                                    <path d="M10 11v6" />
+                                    <path d="M14 11v6" />
+                                    <path d="M9 6V4h6v2" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ── SECTION 05: Images ── -->
+                <div class="sp-section sp-section-last">
+                    <div class="sp-section-head">
+                        <span class="sp-section-badge">05</span>
+                        <span class="sp-section-title">Service Images</span>
+                    </div>
+
+                    <div class="sp-upload-box" (click)="fileInput.click()">
+                        <input type="file" hidden multiple #fileInput (change)="uploadCategoryImage($event)"
+                            accept="image/jpeg,image/png,image/jpg" />
+                        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="1.5">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                            <polyline points="17 8 12 3 7 8" />
+                            <line x1="12" y1="3" x2="12" y2="15" />
+                        </svg>
+                        <p class="sp-upload-text">Click to upload images</p>
+                        <span class="sp-upload-hint">JPG, JPEG, PNG — max 10 images</span>
+                    </div>
+
+                    <div class="sp-image-grid" *ngIf="selectedImages.length || newImagePreviewList.length">
+
+                        <div class="sp-image-card" *ngFor="let img of selectedImages">
+                            <img [src]="serviceProductImage + img" alt="Existing image" />
+                            <span class="sp-img-badge sp-img-badge-saved">Saved</span>
+                            <button class="sp-img-remove" (click)="onClickDeleteVariantImage(img)">
+                                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="3">
+                                    <line x1="18" y1="6" x2="6" y2="18" />
+                                    <line x1="6" y1="6" x2="18" y2="18" />
+                                </svg>
+                            </button>
+                        </div>
+
+                        <div class="sp-image-card" *ngFor="let img of newImagePreviewList; let i = index">
+                            <img [src]="img" alt="New preview" />
+                            <span class="sp-img-badge sp-img-badge-new">New</span>
+                            <button class="sp-img-remove" (click)="removeNewImage(i)">
+                                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="3">
+                                    <line x1="18" y1="6" x2="6" y2="18" />
+                                    <line x1="6" y1="6" x2="18" y2="18" />
+                                </svg>
+                            </button>
+                        </div>
+
+                    </div>
+                </div>
+
+            </form>
+        </div>
+
+        <!-- Dialog Footer -->
+        <div class="sp-footer">
+            <button type="button" class="sp-footer-cancel" (click)="closedialog()"
+                [disabled]="isLoading">Cancel</button>
+            <button type="button" class="sp-footer-save" (click)="isEditMode ? Update() : Save()"
+                [disabled]="isLoading">
+                <span class="sp-spinner" *ngIf="isLoading"></span>
+                <svg *ngIf="!isLoading" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2.5">
+                    <polyline points="20 6 9 17 4 12" />
+                </svg>
+                {{ isEditMode ? 'Update Service' : 'Save Service' }}
+            </button>
+        </div>
+
+    </div>
+</p-dialog>
+
+
+<!-- ===== TABLE ===== -->
+<div class="sp-main-card">
+
+    <div class="sp-table-topbar">
+        <span class="sp-table-count">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path
+                    d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+            </svg>
+            {{ filteredProducts.length }} services listed
+        </span>
+    </div>
+
+    <div class="sp-table-wrap">
+        <table class="sp-table">
+            <thead>
+                <tr>
+                    <th style="width:50px">#</th>
+                    <th>Category</th>
+                    <th>Provider</th>
+                    <th>Service Name</th>
+                    <th style="width:90px; text-align:center">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr class="sp-table-row" *ngFor="let product of paginatedProducts; let i = index">
+                    <td class="sp-td-num">{{ (currentPage - 1) * itemsPerPage + i + 1 }}</td>
+                    <td><span class="sp-cat-badge">{{ product?.SubServices?.[0]?.serviceCategoryName || '—' }}</span>
+                    </td>
+                    <td>
+                        <div class="sp-provider-cell">
+                            <div class="sp-avatar">{{ (product?.Providers?.[0]?.FirstName || '?')[0] }}</div>
+                            <span>{{ product?.Providers?.[0]?.FirstName || '' }} {{ product?.Providers?.[0]?.LastName ||
+                                '' }}</span>
+                        </div>
+                    </td>
+                    <td class="sp-service-name">{{ product?.ServiceName || '—' }}</td>
+                    <td>
+                        <div class="sp-action-wrap">
+                            <button class="sp-img-btn icon-only" title="Edit" (click)="editProduct(product._id)">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                                </svg>
+                            </button>
+                            <button class="sp-img-btn icon-only delete" title="Delete"
+                                (click)="onClickDeleteProduct(product._id)">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <polyline points="3 6 5 6 21 6" />
+                                    <path d="M19 6l-1 14H6L5 6" />
+                                    <path d="M10 11v6" />
+                                    <path d="M14 11v6" />
+                                    <path d="M9 6V4h6v2" />
+                                </svg>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+
+                <tr *ngIf="paginatedProducts.length === 0">
+                    <td colspan="5" class="sp-empty-row">
+                        <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#a8d5c5" stroke-width="1.5">
+                            <path
+                                d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+                        </svg>
+                        <p>No services found</p>
+                        <span>Add a service to get started</span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    <div class="sp-pagination" *ngIf="totalPages > 1">
+        <button class="sp-page-btn" (click)="changePage(currentPage - 1)" [disabled]="currentPage === 1">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <polyline points="15 18 9 12 15 6" />
+            </svg>
+        </button>
+        <button class="sp-page-btn" *ngFor="let p of pages" [class.active]="p === currentPage"
+            (click)="changePage(p)">{{ p }}</button>
+        <button class="sp-page-btn" (click)="changePage(currentPage + 1)" [disabled]="currentPage === totalPages">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <polyline points="9 18 15 12 9 6" />
+            </svg>
+        </button>
+    </div>
+
+</div>

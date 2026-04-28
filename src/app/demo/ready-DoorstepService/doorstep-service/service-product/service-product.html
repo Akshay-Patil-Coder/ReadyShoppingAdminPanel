@@ -1,4 +1,4 @@
-<div class="card border-5">
+<div class="card border-1">
   <div class="card-body">
     <h5 class="mb-4 text-start">Service Products</h5>
 
@@ -51,20 +51,6 @@
                 <div ngbDropdownMenu>
                   <button class="dropdown-item" (click)="editProduct(product._id)">
                     Edit
-                  </button>
-                  <button class="dropdown-item" (click)="addImagePage(product._id)">
-                    Add Image
-                  </button>
-                  <button
-                    class="dropdown-item"
-                    (click)="addVariants(
-                      product._id,
-                      product?.ServiceName,
-                      product?.SubServices?.[0]?.serviceCategoryName,
-                      product?.SubServices?.[0]?._id
-                    )"
-                  >
-                    Add Variants
                   </button>
                   <button class="dropdown-item text-danger" (click)="onClickDeleteProduct(product._id)">
                     Delete

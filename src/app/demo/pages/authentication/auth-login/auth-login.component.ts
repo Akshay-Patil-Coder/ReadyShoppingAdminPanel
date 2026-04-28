@@ -125,6 +125,8 @@ export class AuthLoginComponent implements OnInit {
             let redirectPath = '/';
             if (userRole === 'Admin') redirectPath = '/ready-shop/company-management';
             else if (userRole === 'Company') redirectPath = '/company-profile';
+            else if (userRole === 'Service Provider') redirectPath = '/doorstep-service/service-provider-profile';
+
             localStorage.setItem('forceReload', 'true');
             this.route.navigateByUrl(redirectPath);
           }, 500);

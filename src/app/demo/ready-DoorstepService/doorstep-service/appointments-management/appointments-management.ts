@@ -5,27 +5,31 @@ import { Globalservice } from 'src/app/core/global_service/globalservice';
 import { Appointmentsmanagement } from '../../services-doorstep/appointmentsmanagement';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { DialogModule } from 'primeng/dialog';
 
 @Component({
   selector: 'app-appointments-management',
-  imports: [CommonModule, FormsModule, ReactiveFormsModule],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, DialogModule],
   templateUrl: './appointments-management.html',
   styleUrl: './appointments-management.scss'
 })
 export class AppointmentsManagement implements OnInit {
-
-
 
   companyId: any;
   ServiceProviderId: any;
   ServiceProductId: any;
   routeData: any;
   AllAppointmentsWithDate: any;
-  AvailableSlots: any = [];
-  BookingSlots: any = [];
-  AvailbleBoolean: Boolean = false;
-  BookingBoolean: Boolean = false;
-  updateDate: any;
+  AvailableSlots: any[] = [];
+  BookingSlots: any[] = [];
+  AvailableBoolean: boolean = false;   // fixed typo + primitive type
+  BookingBoolean: boolean = false;     // primitive type
+  updateDate: string = '';             // typed properly
+
+  displayDialog: boolean = false;
+  selectedOrder: any = null;
+  loading: boolean = false;
+
   @ViewChild('targetSection') targetSection!: ElementRef;
 
   constructor(
@@ -36,131 +40,175 @@ export class AppointmentsManagement implements OnInit {
     private route: Router
   ) {
     this.companyId = this.global.companyId;
-    this.ServiceProviderId = this.global.ServiceProviderId
+    this.ServiceProviderId = this.global.ServiceProviderId;
   }
 
   ngOnInit(): void {
-
+    // FIX: ServiceProductId must be assigned INSIDE the subscription
     this.activatedRoute.queryParams.subscribe((routeData) => {
       this.routeData = routeData;
-       this.ServiceProviderId = this.routeData.ServiceProviderId;
-    })
-    this.ServiceProductId = this.routeData.product_id;
-    this.getAppointments()
+      this.ServiceProviderId = this.routeData.ServiceProviderId;
+      this.ServiceProductId = this.routeData.product_id;  // moved inside
+      this.getAppointments();                              // moved inside
+    });
   }
+
   getAppointments() {
-    try {
-      if (!this.ServiceProductId || !this.ServiceProductId) {
-        return this.toaster.error('something went wrong must be all data should required')
-      }
-      this.Appointmentsmanagementservice.getAppointments(this.ServiceProductId, this.ServiceProviderId).subscribe({
-        next: (result: any) => {
-          if (!result) {
-            return this.toaster.error('appointments not found or you was not created slots for it')
-          }
-          console.log(result.data[0].schedule, 'data')
-          this.AllAppointmentsWithDate = result.data[0].schedule;
-        },
-        error: (error: any) => {
-          return this.toaster.error('appointments not found or you was not created slots for it')
-        }
-      })
-    } catch (error: any) {
-      this.toaster.error('something went wrong')
-      console.log(error.message, 'appoinrtment fetch')
+    // FIX: was checking ServiceProductId twice instead of also checking ServiceProviderId
+    if (!this.ServiceProductId || !this.ServiceProviderId) {
+      return this.toaster.error('Something went wrong — all data is required');
     }
+
+    this.Appointmentsmanagementservice.getAppointments(this.ServiceProductId, this.ServiceProviderId).subscribe({
+      next: (result: any) => {
+        if (!result) {
+          return this.toaster.error('Appointments not found or no slots created');
+        }
+        console.log(result.data[0].schedule, 'data');
+        this.AllAppointmentsWithDate = result.data[0].schedule;
+      },
+      error: (error: any) => {
+        this.toaster.error('Appointments not found or no slots created');
+        console.error(error.message, 'appointment fetch');
+      }
+    });
   }
-  getAvailableSlots(appointments: any, date: any) {
+
+  getAvailableSlots(appointments: any[], date: string) {
     this.updateDate = date;
     this.BookingBoolean = false;
-    this.AvailableSlots = [];
-    this.AvailableSlots = appointments.filter((EachAppointments: any) => {
-      return EachAppointments.booked == false
-    })
+    this.AvailableSlots = appointments.filter((appt: any) => appt.booked === false);
+
     if (this.AvailableSlots.length !== 0) {
-      this.AvailbleBoolean = true;
-      this.BookingBoolean = false;
-      this.targetSection.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      this.AvailableBoolean = true;   // fixed typo
+      this.scrollToTarget();
     }
-    console.log(this.AvailableSlots, 'available')
+
+    console.log(this.AvailableSlots, 'available');
   }
-  getBookedSlots(appointments: any, date: any) {
+
+  getBookedSlots(appointments: any[], date: string) {
     this.updateDate = date;
-    this.AvailbleBoolean = false;
-    this.BookingSlots = [];
-    this.BookingSlots = appointments.filter((EachAppointments: any) => {
-      return EachAppointments.booked == true
-    })
+    this.AvailableBoolean = false;   // fixed typo
+    this.BookingSlots = appointments.filter((appt: any) => appt.booked === true);
+
     if (this.BookingSlots.length !== 0) {
       this.BookingBoolean = true;
-      this.AvailbleBoolean = false;
-      this.targetSection.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      this.scrollToTarget();
     }
-    console.log(this.BookingSlots, 'booked')
+
+    console.log(this.BookingSlots, 'booked');
   }
+
   makeItBusy(makeItBusyAppointment: any) {
-    let TimeSlot = {
+    const TimeSlot = {
       ServiceStartTime: makeItBusyAppointment.ServiceStartTime,
       ServiceEndTime: makeItBusyAppointment.ServiceEndTime,
       date: this.updateDate
-    }
-    try {
-      let data = {
-        ServiceProviderId: this.ServiceProviderId,
-        ServiceProductId: this.ServiceProductId,
-        TimeSlot: TimeSlot
-      }
-      this.Appointmentsmanagementservice.updateTimeSlotsBooking('booked', data).subscribe({
-        next: (result: any) => {
-          if (!result) {
-            return this.toaster.error('failed to update slots')
-          }
-          this.toaster.success('successfully updated the slots')
-          this.AvailableSlots = this.AvailableSlots.filter((EachAvailableSlots: any) => {
-            return EachAvailableSlots.ServiceStartTime !== TimeSlot.ServiceStartTime && EachAvailableSlots.ServiceEndTime !== TimeSlot.ServiceEndTime
-          })
-          this.getAppointments()
-        },
-        error: (error: any) => {
-          return this.toaster.error('failed to update slots')
+    };
+
+    const data = {
+      ServiceProviderId: this.ServiceProviderId,
+      ServiceProductId: this.ServiceProductId,
+      TimeSlot
+    };
+
+    this.Appointmentsmanagementservice.updateTimeSlotsBooking('booked', data).subscribe({
+      next: (result: any) => {
+        if (!result) {
+          return this.toaster.error('Failed to update slot');
         }
-      })
-    } catch (error: any) {
-      console.log(error.message, 'update time slot')
-    }
+        this.toaster.success('Successfully updated the slot');
+        // FIX: corrected filter logic — remove slot where BOTH times match
+        this.AvailableSlots = this.AvailableSlots.filter((slot: any) =>
+          !(slot.ServiceStartTime === TimeSlot.ServiceStartTime &&
+            slot.ServiceEndTime === TimeSlot.ServiceEndTime)
+        );
+        this.getAppointments();
+      },
+      error: (error: any) => {
+        this.toaster.error('Failed to update slot');
+        console.error(error.message, 'update time slot');
+      }
+    });
   }
+
   cancelAppointment(cancelAppointmentSlot: any) {
-    let TimeSlot = {
+    const TimeSlot = {
       ServiceStartTime: cancelAppointmentSlot.ServiceStartTime,
       ServiceEndTime: cancelAppointmentSlot.ServiceEndTime,
       date: this.updateDate
-    }
-    try {
-      let data = {
-        ServiceProviderId: this.ServiceProviderId,
-        ServiceProductId: this.ServiceProductId,
-        TimeSlot: TimeSlot
-      }
-      this.Appointmentsmanagementservice.updateTimeSlotsBooking('unbooked', data).subscribe({
-        next: (result: any) => {
-          if (!result) {
-            return this.toaster.error('failed to cancel slots')
-          }
-          this.toaster.success('successfully cancelled the slots')
-          this.BookingSlots = this.BookingSlots.filter((EachBookingSlots: any) => {
-            return EachBookingSlots.ServiceStartTime !== TimeSlot.ServiceStartTime && EachBookingSlots.ServiceEndTime !== TimeSlot.ServiceEndTime
-          })
-          this.getAppointments()
-        },
-        error: (error: any) => {
-          return this.toaster.error('failed to cancel slots')
+    };
+
+    const data = {
+      ServiceProviderId: this.ServiceProviderId,
+      ServiceProductId: this.ServiceProductId,
+      TimeSlot
+    };
+
+    this.Appointmentsmanagementservice.updateTimeSlotsBooking('unbooked', data).subscribe({
+      next: (result: any) => {
+        if (!result) {
+          return this.toaster.error('Failed to cancel slot');
         }
-      })
-    } catch (error: any) {
-      console.log(error.message, 'cancelled time slot')
-    }
+        this.toaster.success('Successfully cancelled the slot');
+        // FIX: corrected filter logic — remove slot where BOTH times match
+        this.BookingSlots = this.BookingSlots.filter((slot: any) =>
+          !(slot.ServiceStartTime === TimeSlot.ServiceStartTime &&
+            slot.ServiceEndTime === TimeSlot.ServiceEndTime)
+        );
+        this.getAppointments();
+      },
+      error: (error: any) => {
+        this.toaster.error('Failed to cancel slot');
+        console.error(error.message, 'cancel time slot');
+      }
+    });
   }
 
+  // FIX: now accepts slot so order can be fetched by AppointmentId context
+  openOrderDialog(slot: any) {
+    this.displayDialog = true;
+    this.loading = true;     // FIX: set loading before calling getOrders
+    this.getOrders(slot);
+  }
+
+  getOrders(slot: any) {
+    const filters: any = {
+      // Pass slot context so the correct order is fetched
+      AppointmentId: slot?._id || null
+    };
+
+    this.Appointmentsmanagementservice.getServiceOrders(filters).subscribe({
+      next: (res: any) => {
+        this.loading = false;
+        if (res.success && res.data.length) {
+          this.selectedOrder = res.data[0];
+        } else {
+          this.selectedOrder = null;
+          // this.toaster.error('No order found for this slot');
+        }
+      },
+      error: (error: any) => {
+        this.loading = false;
+        this.toaster.error(error.error.message);
+        console.error(error);
+      }
+    });
+  }
+
+  closeDialog() {
+    this.displayDialog = false;
+    this.selectedOrder = null;
+  }
+
+  // FIX: extracted scroll into a safe helper with null guard
+  private scrollToTarget() {
+    if (this.targetSection?.nativeElement) {
+      this.targetSection.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+  
 
   
 }

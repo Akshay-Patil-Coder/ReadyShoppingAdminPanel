@@ -1,23 +1,5 @@
 <div class="dashboard">
 
-    <!-- TOP CARDS -->
-   <!-- <div class="stats">
-        <div class="card blue">
-            <h3>Total Appointments</h3>
-            <p>{{ AllAppointmentsWithDate?.length || 0 }}</p>
-        </div>
-
-        <div class="card green">
-            <h3>Available Slots</h3>
-            <p>{{ AvailableSlots?.length || 0 }}</p>
-        </div>
-
-        <div class="card red">
-            <h3>Booked Slots</h3>
-            <p>{{ BookingSlots?.length || 0 }}</p>
-        </div>
-    </div> -->
-
     <!-- DATE CARDS -->
     <div class="section-header">
         <h3 class="section-title">Manage Appointments</h3>
@@ -28,25 +10,32 @@
         <div *ngFor="let EachService of AllAppointmentsWithDate" class="date-card">
 
             <div class="date">
-                <span class="date-icon">📅</span>
-                <span class="date-text">{{ EachService.date }}</span>
+                <div class="date-icon-box">📅</div>
+                <div class="date-info">
+                    <span class="date-day">{{ EachService.day }}</span>
+                    <span class="date-text">{{ EachService.date }}</span>
+                </div>
             </div>
 
             <div class="btn-group">
                 <button class="btn btn-outline-green"
-                    (click)="getAvailableSlots(EachService.appointments,EachService.date)">
+                    (click)="getAvailableSlots(EachService.appointments, EachService.date)">
                     <span>🔓</span> Available
                 </button>
-
-                <button class="btn btn-outline-red" (click)="getBookedSlots(EachService.appointments,EachService.date)">
+                <button class="btn btn-outline-red"
+                    (click)="getBookedSlots(EachService.appointments, EachService.date)">
                     <span>📖</span> Booked
                 </button>
             </div>
+
         </div>
     </div>
 
-    <!-- AVAILABLE -->
-    <div *ngIf="AvailableSlots?.length && AvailbleBoolean">
+    <!-- Scroll target anchor -->
+    <div #targetSection></div>
+
+    <!-- AVAILABLE SLOTS -->
+    <div *ngIf="AvailableSlots?.length && AvailableBoolean">
         <div class="section-header">
             <h3 class="section-title green-text">Available Slots</h3>
             <span class="badge green-badge">{{ AvailableSlots?.length }} slots</span>
@@ -54,12 +43,10 @@
 
         <div class="slot-grid">
             <div *ngFor="let slot of AvailableSlots" class="slot-card available-card">
-
                 <div class="time-icon">🕒</div>
                 <div class="time">
                     {{ slot.ServiceStartTime }} — {{ slot.ServiceEndTime }}
                 </div>
-
                 <button class="btn btn-danger" (click)="makeItBusy(slot)">
                     Make Busy
                 </button>
@@ -67,7 +54,7 @@
         </div>
     </div>
 
-    <!-- BOOKED -->
+    <!-- BOOKED SLOTS -->
     <div *ngIf="BookingSlots?.length && BookingBoolean">
         <div class="section-header">
             <h3 class="section-title red-text">Booked Slots</h3>
@@ -76,14 +63,12 @@
 
         <div class="slot-grid">
             <div *ngFor="let slot of BookingSlots" class="slot-card booked-card">
-
                 <div class="time-icon">⏰</div>
                 <div class="time">
                     {{ slot.ServiceStartTime }} — {{ slot.ServiceEndTime }}
                 </div>
-
                 <div class="btn-group-vertical">
-                    <!-- <button class="btn btn-primary">Mark as Seen</button> -->
+                    <button class="btn btn-primary" (click)="openOrderDialog(slot)">Mark as Seen</button>
                     <button class="btn btn-outline-danger" (click)="cancelAppointment(slot)">
                         Cancel Appointment
                     </button>
@@ -93,3 +78,303 @@
     </div>
 
 </div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     STYLED p-dialog — Service Order Details
+     ═══════════════════════════════════════════════════════════════ -->
+<p-dialog
+    [(visible)]="displayDialog"
+    [modal]="true"
+    [closable]="false"
+    [style]="{ width: '72vw', maxWidth: '820px' }"
+    [contentStyle]="{ padding: '0', overflowY: 'auto', maxHeight: '65vh' }"
+    styleClass="custom-order-dialog"
+    (onHide)="closeDialog()">
+
+    <!-- ── CUSTOM HEADER ── -->
+    <ng-template pTemplate="header">
+        <div class="cod-header">
+            <div class="cod-header-left">
+                <div class="cod-header-icon">📋</div>
+                <div>
+                    <div class="cod-title">Service Order Details</div>
+                    <div class="cod-subtitle" *ngIf="selectedOrder">
+                        Order #{{ selectedOrder?.PaymentSession?.orderId || 'N/A' }}
+                    </div>
+                    <div class="cod-subtitle" *ngIf="!selectedOrder && !loading">No order loaded</div>
+                </div>
+            </div>
+            <button class="cod-close" (click)="closeDialog()">✕</button>
+        </div>
+    </ng-template>
+
+    <!-- ── BODY ── -->
+    <ng-template pTemplate="content">
+
+        <!-- LOADING -->
+        <ng-container *ngIf="loading">
+            <div class="cod-loading">
+                <div class="cod-spinner"></div>
+                <p>Loading order details…</p>
+            </div>
+        </ng-container>
+
+        <!-- NO DATA -->
+        <ng-container *ngIf="!loading && !selectedOrder">
+            <div class="cod-empty">
+                <div class="cod-empty-icon">📭</div>
+                <p>No order details found for this slot.</p>
+            </div>
+        </ng-container>
+
+        <!-- MAIN DATA -->
+        <ng-container *ngIf="!loading && selectedOrder">
+
+            <!-- ── CUSTOMER DETAILS ── -->
+            <div class="cod-section-title">
+                <span class="cod-section-icon">👤</span> Customer Details
+            </div>
+
+            <div class="cod-info-box">
+                <div class="cod-info-grid">
+                    <div class="cod-info-row">
+                        <span class="cod-info-label">Name</span>
+                        <span class="cod-info-value">{{ selectedOrder?.UserDetails?.UserName }}</span>
+                    </div>
+                    <div class="cod-info-row">
+                        <span class="cod-info-label">Email</span>
+                        <span class="cod-info-value">{{ selectedOrder?.UserDetails?.Email }}</span>
+                    </div>
+                    <div class="cod-info-row">
+                        <span class="cod-info-label">Phone</span>
+                        <span class="cod-info-value">{{ selectedOrder?.UserDetails?.Phone }}</span>
+                    </div>
+                    <div class="cod-info-row">
+                        <span class="cod-info-label">Address Type</span>
+                        <span class="cod-info-value">{{ selectedOrder?.UserDetails?.AddressType }}</span>
+                    </div>
+                    <div class="cod-info-row">
+                        <span class="cod-info-label">Receiver Name</span>
+                        <span class="cod-info-value">{{ selectedOrder?.UserDetails?.AddresserName }}</span>
+                    </div>
+                    <div class="cod-info-row">
+                        <span class="cod-info-label">Receiver Phone</span>
+                        <span class="cod-info-value">{{ selectedOrder?.UserDetails?.AddresserNumber }}</span>
+                    </div>
+                </div>
+
+                <div class="cod-address-block">
+                    <span class="cod-info-label">Full Address</span>
+                    <p class="cod-address-text">
+                        {{ selectedOrder?.UserDetails?.Street }},
+                        {{ selectedOrder?.UserDetails?.City }},
+                        {{ selectedOrder?.UserDetails?.State }},
+                        {{ selectedOrder?.UserDetails?.Country }} –
+                        {{ selectedOrder?.UserDetails?.PostalCode }}
+                    </p>
+                    <p class="cod-landmark" *ngIf="selectedOrder?.UserDetails?.ManualAddress">
+                        📍 Landmark: {{ selectedOrder?.UserDetails?.ManualAddress }}
+                    </p>
+                </div>
+            </div>
+
+            <!-- ── PAYMENT DETAILS ── -->
+            <div class="cod-section-title">
+                <span class="cod-section-icon">💳</span> Payment Details
+            </div>
+
+            <div class="cod-payment-grid">
+                <div class="cod-pay-card">
+                    <div class="cod-pay-label">Order ID</div>
+                    <div class="cod-pay-value small">{{ selectedOrder?.PaymentSession?.orderId || 'N/A' }}</div>
+                </div>
+                <div class="cod-pay-card">
+                    <div class="cod-pay-label">Transaction ID</div>
+                    <div class="cod-pay-value small">{{ selectedOrder?.PaymentSession?.txnId || 'N/A' }}</div>
+                </div>
+                <div class="cod-pay-card">
+                    <div class="cod-pay-label">Gateway</div>
+                    <div class="cod-pay-value">{{ selectedOrder?.PaymentSession?.paymentGateway || 'N/A' }}</div>
+                </div>
+                <div class="cod-pay-card">
+                    <div class="cod-pay-label">Status &amp; Amount</div>
+                    <div class="cod-pay-status-row">
+                        <span
+                            [ngClass]="{
+                                'cod-badge-success': selectedOrder?.PaymentSession?.status === 'SUCCESS',
+                                'cod-badge-danger':  selectedOrder?.PaymentSession?.status === 'FAILED',
+                                'cod-badge-warning': selectedOrder?.PaymentSession?.status === 'PENDING'
+                            }">
+                            {{ selectedOrder?.PaymentSession?.status || 'N/A' }}
+                        </span>
+                        <span class="cod-amount">₹{{ selectedOrder?.PaymentSession?.amount || 0 }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── SERVICES ── -->
+            <div class="cod-section-title">
+                <span class="cod-section-icon">🛠️</span> Services
+            </div>
+
+            <div *ngFor="let service of selectedOrder?.Services" class="cod-service-card">
+
+                <ng-container *ngIf="service?.ServiceData as data">
+
+                    <!-- SERVICE HEADER -->
+                    <div class="cod-service-header">
+                        <div class="cod-service-img">
+                            <img *ngIf="data?.ServiceInfo?.Images?.length"
+                                 [src]="data.ServiceInfo.Images[0]"
+                                 alt="service image" />
+                            <span *ngIf="!data?.ServiceInfo?.Images?.length">🔧</span>
+                        </div>
+
+                        <div class="cod-service-meta">
+                            <div class="cod-service-name">{{ data?.ServiceInfo?.ServiceName || 'Service' }}</div>
+                            <div class="cod-service-desc">
+                                {{ data?.ServiceInfo?.Description?.TextDescription || 'N/A' }}
+                            </div>
+                            <ul class="cod-service-points"
+                                *ngIf="data?.ServiceInfo?.Description?.Points?.length">
+                                <li *ngFor="let point of data.ServiceInfo.Description.Points">{{ point }}</li>
+                            </ul>
+                        </div>
+
+                        <div class="cod-service-price-box">
+                            <div class="cod-service-price">₹{{ service?.FinalPrice }}</div>
+                            <div class="cod-service-off">{{ data?.ServiceInfo?.OfferPercentage }}% OFF</div>
+                        </div>
+                    </div>
+
+                    <!-- META PILLS -->
+                    <div class="cod-service-body">
+                        <div class="cod-meta-pills">
+                            <div class="cod-pill" *ngIf="data?.ProviderInfo">
+                                <span>👷</span>
+                                {{ data.ProviderInfo.ProviderName }} · {{ data.ProviderInfo.Phone }}
+                            </div>
+                            <div class="cod-pill" *ngIf="data?.AppointmentInfo">
+                                <span>📅</span>
+                                {{ data.AppointmentInfo.Date }} ({{ data.AppointmentInfo.Day }})
+                            </div>
+                            <div class="cod-pill" *ngIf="data?.AppointmentInfo">
+                                <span>🕒</span>
+                                {{ data.AppointmentInfo.StartTime }} – {{ data.AppointmentInfo.EndTime }}
+                            </div>
+                        </div>
+
+                        <!-- STATUS TIMELINE -->
+                        <div *ngIf="service?.OrderStatus?.length">
+                            <div class="cod-sub-label">Status Timeline</div>
+                            <div class="cod-timeline">
+                                <div *ngFor="let status of service.OrderStatus" class="cod-timeline-item">
+                                    <div class="cod-tl-left"
+                                        [ngClass]="{
+                                            'cod-status-initiated':   status.Status === 'INITIATED',
+                                            'cod-status-confirmed':   status.Status === 'CONFIRMED',
+                                            'cod-status-inprogress':  status.Status === 'IN_PROGRESS',
+                                            'cod-status-completed':   status.Status === 'COMPLETED',
+                                            'cod-status-cancelled':   status.Status === 'CANCELLED'
+                                        }">
+                                        <div class="cod-tl-dot"
+                                            [ngClass]="{
+                                                'dot-initiated':  status.Status === 'INITIATED',
+                                                'dot-confirmed':  status.Status === 'CONFIRMED',
+                                                'dot-inprogress': status.Status === 'IN_PROGRESS',
+                                                'dot-completed':  status.Status === 'COMPLETED',
+                                                'dot-cancelled':  status.Status === 'CANCELLED'
+                                            }">
+                                        </div>
+                                        ✔ {{ status.Status }}
+                                    </div>
+                                    <div class="cod-tl-time">{{ status.StatusAt | date:'medium' }}</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- PARTS -->
+                        <div *ngIf="service?.Parts?.length">
+                            <div class="cod-sub-label">Parts Used</div>
+                            <div class="cod-parts-list">
+                                <div *ngFor="let part of service.Parts">
+                                    <div *ngIf="part?.selected" class="cod-part-row">
+                                        <div class="cod-part-name"><span class="cod-check">✔</span> {{ part.partName }}</div>
+                                        <span>₹{{ part.partPrice }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="cod-divider"></div>
+
+                        <!-- PRICE TABLE -->
+                        <table class="cod-price-table">
+                            <tr>
+                                <td>Base Price</td>
+                                <td>₹{{ service?.TotalPrice }}</td>
+                            </tr>
+                            <tr class="cod-discount-row">
+                                <td>Discount</td>
+                                <td>– ₹{{ service?.DiscountPrice }}</td>
+                            </tr>
+                            <tr>
+                                <td>Parts Total</td>
+                                <td>₹{{ service?.PartsTotal }}</td>
+                            </tr>
+                            <tr class="cod-total-row">
+                                <td>Final Price</td>
+                                <td>₹{{ service?.FinalPrice }}</td>
+                            </tr>
+                        </table>
+
+                        <div class="cod-service-status">
+                            <span class="cod-info-label">Status:</span>
+                            <span [ngClass]="service?.IsActive ? 'cod-badge-success' : 'cod-badge-danger'">
+                                {{ service?.IsActive ? 'Active' : 'Inactive' }}
+                            </span>
+                        </div>
+
+                    </div>
+                </ng-container>
+            </div>
+
+            <!-- ── ORDER SUMMARY ── -->
+            <div class="cod-section-title">
+                <span class="cod-section-icon">📊</span> Order Summary
+            </div>
+
+            <div class="cod-summary-box">
+                <div>
+                    <div class="cod-summary-status">
+                        ✔ Order
+                        <span [ngClass]="selectedOrder?.isActive ? 'cod-badge-success' : 'cod-badge-danger'">
+                            {{ selectedOrder?.isActive ? 'Active' : 'Inactive' }}
+                        </span>
+                    </div>
+                </div>
+                <div class="cod-summary-dates">
+                    <div>
+                        <span class="cod-info-label">Created</span>
+                        <div class="cod-summary-date-val">{{ selectedOrder?.createdAt | date:'medium' }}</div>
+                    </div>
+                    <div>
+                        <span class="cod-info-label">Last Updated</span>
+                        <div class="cod-summary-date-val">{{ selectedOrder?.updatedAt | date:'medium' }}</div>
+                    </div>
+                </div>
+            </div>
+
+        </ng-container>
+    </ng-template>
+
+    <!-- ── FOOTER ── -->
+    <ng-template pTemplate="footer">
+        <div class="cod-footer">
+            <button class="cod-btn-confirm" (click)="closeDialog()">
+                ✕ Cancel
+            </button>
+        </div>
+    </ng-template>
+
+</p-dialog>

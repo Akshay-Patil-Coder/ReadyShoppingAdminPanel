@@ -1,0 +1,351 @@
+<div class="profile-container">
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="loading-state">
+    <div class="loader-ring">
+      <div></div><div></div><div></div><div></div>
+    </div>
+    <p>Loading provider profile...</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="!loading && errorMessage" class="error-state">
+    <div class="error-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <circle cx="12" cy="12" r="10"/>
+        <line x1="12" y1="8" x2="12" y2="12"/>
+        <line x1="12" y1="16" x2="12.01" y2="16"/>
+      </svg>
+    </div>
+    <h3>Something went wrong</h3>
+    <p>{{ errorMessage }}</p>
+    <button class="retry-btn" (click)="getServiceProviderDatas()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="23 4 23 10 17 10"/>
+        <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+      </svg>
+      Try Again
+    </button>
+  </div>
+
+  <!-- Profile Content -->
+  <div *ngIf="!loading && !errorMessage && providerData?.length" class="profile-content">
+
+    <!-- Top Banner -->
+    <div class="profile-banner">
+      <div class="banner-pattern"></div>
+      <div class="banner-shapes">
+        <div class="shape s1"></div>
+        <div class="shape s2"></div>
+        <div class="shape s3"></div>
+      </div>
+    </div>
+
+    <!-- Floating Profile Card -->
+    <div class="floating-card">
+
+      <!-- Avatar + Name Row -->
+      <div class="identity-row">
+        <div class="avatar-wrap">
+          <img
+            [src]="getImageUrl(providerData[0].ProviderImage)"
+            [alt]="providerData[0].FirstName + ' ' + providerData[0].LastName"
+            class="avatar-img"
+            (error)="providerData[0].ProviderImage = ''"
+          />
+          <div class="avatar-initials" *ngIf="!providerData[0].ProviderImage">
+            {{ providerData[0].FirstName?.charAt(0) }}{{ providerData[0].LastName?.charAt(0) }}
+          </div>
+          <span class="status-dot" [class.active]="providerData[0].isActive" [class.inactive]="!providerData[0].isActive"></span>
+        </div>
+
+        <div class="identity-info">
+          <div class="name-row">
+            <h1 class="provider-name">{{ providerData[0].FirstName }} {{ providerData[0].LastName }}</h1>
+            <span class="status-chip" [class.active]="providerData[0].isActive" [class.inactive]="!providerData[0].isActive">
+              {{ providerData[0].isActive ? 'Active' : 'Inactive' }}
+            </span>
+          </div>
+          <!-- <p class="provider-id">ID: {{ providerData[0]._id }}</p> -->
+          <!-- <div class="activated-by" *ngIf="providerData[0].isActiveBy">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            Activated by <strong>{{ providerData[0].isActiveBy }}</strong>
+          </div> -->
+        </div>
+
+        <div class="stats-cluster">
+          <div class="stat-item">
+            <span class="stat-num">{{ providerData[0].HeadServices?.length || 0 }}</span>
+            <span class="stat-lbl">Head Services</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-item">
+            <span class="stat-num">{{ providerData[0].SubServices?.length || 0 }}</span>
+            <span class="stat-lbl">Sub Services</span>
+          </div>
+          <div class="stat-divider"></div>
+          <!-- <div class="stat-item">
+            <span class="stat-num">{{ providerData[0].Staff?.length || 0 }}</span>
+            <span class="stat-lbl">Staff</span>
+          </div> -->
+        </div>
+      </div>
+
+      <!-- Contact Strip -->
+      <div class="contact-strip">
+        <div class="contact-chip">
+          <div class="chip-icon email-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="2,4 12,13 22,4"/></svg>
+          </div>
+          <div>
+            <div class="chip-label">Email</div>
+            <div class="chip-value">{{ providerData[0].Email }}</div>
+          </div>
+        </div>
+
+        <div class="contact-chip">
+          <div class="chip-icon phone-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 3.07 9.8 19.79 19.79 0 0 1 1.07 1.18 2 2 0 0 1 3.07 1h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.09 8.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          </div>
+          <div>
+            <div class="chip-label">Phone</div>
+            <div class="chip-value">{{ providerData[0].Phone }}</div>
+          </div>
+        </div>
+
+        <div class="contact-chip" *ngIf="hasAddress()">
+          <div class="chip-icon location-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          </div>
+          <div>
+            <div class="chip-label">Location</div>
+            <div class="chip-value">{{ providerData[0].City }}, {{ providerData[0].State }}</div>
+          </div>
+        </div>
+
+        <div class="contact-chip">
+          <div class="chip-icon calendar-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          </div>
+          <div>
+            <div class="chip-label">Member Since</div>
+            <div class="chip-value">{{ providerData[0].createdAt | date:'MMM d, y' }}</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Main Content Grid -->
+    <div class="content-grid">
+
+      <!-- LEFT COLUMN -->
+      <div class="left-col">
+
+        <!-- Address Card -->
+        <div class="info-card" *ngIf="hasAddress()">
+          <div class="card-header address-header">
+            <div class="card-header-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            </div>
+            <h2>Address</h2>
+          </div>
+          <div class="card-body">
+            <div class="address-block">
+              <div class="addr-line">
+                <span class="addr-icon street"></span>
+                <div>
+                  <span class="addr-label">Street</span>
+                  <span class="addr-val">{{ providerData[0].Street }}</span>
+                </div>
+              </div>
+              <div class="addr-line">
+                <span class="addr-icon city"></span>
+                <div>
+                  <span class="addr-label">City</span>
+                  <span class="addr-val">{{ providerData[0].City }}</span>
+                </div>
+              </div>
+              <div class="addr-line">
+                <span class="addr-icon state"></span>
+                <div>
+                  <span class="addr-label">State</span>
+                  <span class="addr-val">{{ providerData[0].State }}</span>
+                </div>
+              </div>
+              <div class="addr-line">
+                <span class="addr-icon country"></span>
+                <div>
+                  <span class="addr-label">Country</span>
+                  <span class="addr-val">{{ providerData[0].Country }}</span>
+                </div>
+              </div>
+              <div class="addr-line">
+                <span class="addr-icon pin"></span>
+                <div>
+                  <span class="addr-label">Postal Code</span>
+                  <span class="addr-val pin-code">{{ providerData[0].PostalCode }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Business Details Card -->
+        <div class="info-card">
+          <div class="card-header biz-header">
+            <div class="card-header-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+            </div>
+            <h2>Business Details</h2>
+          </div>
+          <div class="card-body">
+            <div class="biz-field">
+              <div class="biz-label">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                PAN Card Number
+              </div>
+              <div class="biz-val mono">{{ providerData[0].PanCardNo || '—' }}</div>
+            </div>
+            <div class="biz-field">
+              <div class="biz-label">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                GST Number
+              </div>
+              <div class="biz-val mono">{{ providerData[0].GstNo || '—' }}</div>
+            </div>
+            <!-- <div class="biz-field">
+              <div class="biz-label">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+                Company ID
+              </div>
+              <div class="biz-val mono small">{{ providerData[0].companyId }}</div>
+            </div> -->
+          </div>
+        </div>
+
+        <!-- Timeline Card -->
+        <div class="info-card">
+          <div class="card-header time-header">
+            <div class="card-header-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+            <h2>Timeline</h2>
+          </div>
+          <div class="card-body">
+            <div class="timeline">
+              <div class="tl-item created">
+                <div class="tl-dot"></div>
+                <div class="tl-content">
+                  <span class="tl-label">Account Created</span>
+                  <span class="tl-date">{{ providerData[0].createdAt | date:'EEEE, MMM d, y · h:mm a' }}</span>
+                </div>
+              </div>
+              <div class="tl-line"></div>
+              <div class="tl-item updated">
+                <div class="tl-dot"></div>
+                <div class="tl-content">
+                  <span class="tl-label">Last Updated</span>
+                  <span class="tl-date">{{ providerData[0].updatedAt | date:'EEEE, MMM d, y · h:mm a' }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- RIGHT COLUMN -->
+      <div class="right-col">
+
+        <!-- Head Services Card -->
+        <div class="info-card services-card" *ngIf="providerData[0].HeadServices?.length">
+          <div class="card-header head-svc-header">
+            <div class="card-header-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </div>
+            <h2>Head Services</h2>
+            <span class="svc-badge">{{ providerData[0].HeadServices.length }}</span>
+          </div>
+          <div class="card-body">
+            <div class="service-grid">
+              <div class="service-tile head-tile" *ngFor="let hs of providerData[0].HeadServices; let i = index">
+                <div class="tile-rank">{{ i + 1 }}</div>
+                <div class="tile-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
+                </div>
+                <div class="tile-info">
+                  <span class="tile-name">{{ hs.serviceCategoryName }}</span>
+                  <span class="tile-desc">{{ hs.Description }}</span>
+                </div>
+                <span class="tile-status" [class.active]="hs.isActive">{{ hs.isActive ? 'Live' : 'Off' }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sub Services Card -->
+        <div class="info-card services-card" *ngIf="providerData[0].SubServices?.length">
+          <div class="card-header sub-svc-header">
+            <div class="card-header-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+            </div>
+            <h2>Sub Services</h2>
+            <span class="svc-badge sub">{{ providerData[0].SubServices.length }}</span>
+          </div>
+          <div class="card-body">
+            <div class="service-grid">
+              <div class="service-tile sub-tile" *ngFor="let ss of providerData[0].SubServices; let i = index">
+                <div class="tile-rank sub">{{ i + 1 }}</div>
+                <div class="tile-icon sub">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 10c-.83 0-1.5-.67-1.5-1.5v-5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5v5c0 .83-.67 1.5-1.5 1.5z"/><path d="M20.5 10H19V8.5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/><path d="M9.5 14c.83 0 1.5.67 1.5 1.5v5c0 .83-.67 1.5-1.5 1.5S8 21.33 8 20.5v-5c0-.83.67-1.5 1.5-1.5z"/><path d="M3.5 14H5v1.5c0 .83-.67 1.5-1.5 1.5S2 16.33 2 15.5 2.67 14 3.5 14z"/><path d="M14 14.5c0-.83.67-1.5 1.5-1.5h5c.83 0 1.5.67 1.5 1.5s-.67 1.5-1.5 1.5h-5c-.83 0-1.5-.67-1.5-1.5z"/><path d="M15.5 9H14v1.5c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5V9c0-.83-.67-1.5-1.5-1.5z"/><path d="M10 9.5c0-.83-.67-1.5-1.5-1.5h-5C2.67 8 2 8.67 2 9.5S2.67 11 3.5 11h5c.83 0 1.5-.67 1.5-1.5z"/><path d="M8.5 15H10v-1.5c0-.83-.67-1.5-1.5-1.5S7 12.67 7 13.5V15c0 .83.67 1.5 1.5 1.5z"/></svg>
+                </div>
+                <div class="tile-info">
+                  <span class="tile-name">{{ ss.serviceCategoryName }}</span>
+                  <span class="tile-desc">{{ ss.Description }}</span>
+                </div>
+                <span class="tile-status sub" [class.active]="ss.isActive">{{ ss.isActive ? 'Live' : 'Off' }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Staff Card -->
+        <!-- <div class="info-card staff-card">
+          <div class="card-header staff-header">
+            <div class="card-header-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </div>
+            <h2>Staff</h2>
+            <span class="svc-badge staff">{{ providerData[0].Staff?.length || 0 }}</span>
+          </div>
+          <div class="card-body">
+            <div class="no-staff" *ngIf="!providerData[0].Staff?.length">
+              <div class="no-staff-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              </div>
+              <p>No staff members assigned</p>
+            </div>
+          </div>
+        </div> -->
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- No Data State -->
+  <div *ngIf="!loading && !errorMessage && (!providerData || !providerData.length)" class="no-data-state">
+    <div class="no-data-graphic">
+      <svg viewBox="0 0 120 120" fill="none">
+        <circle cx="60" cy="60" r="55" fill="#f0fdf4" stroke="#d1fae5" stroke-width="2"/>
+        <path d="M40 75 Q60 50 80 75" stroke="#6ee7b7" stroke-width="3" stroke-linecap="round" fill="none"/>
+        <circle cx="45" cy="52" r="5" fill="#6ee7b7"/>
+        <circle cx="75" cy="52" r="5" fill="#6ee7b7"/>
+      </svg>
+    </div>
+    <h3>No Profile Data</h3>
+    <p>Unable to fetch service provider information.</p>
+  </div>
+
+</div>

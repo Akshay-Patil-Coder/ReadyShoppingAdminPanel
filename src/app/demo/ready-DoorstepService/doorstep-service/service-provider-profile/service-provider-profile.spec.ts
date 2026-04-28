@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { MyUnderService } from './my-under-service';
+import { ServiceProviderProfile } from './service-provider-profile';
 
-describe('MyUnderService', () => {
-  let component: MyUnderService;
-  let fixture: ComponentFixture<MyUnderService>;
+describe('ServiceProviderProfile', () => {
+  let component: ServiceProviderProfile;
+  let fixture: ComponentFixture<ServiceProviderProfile>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [MyUnderService]
+      imports: [ServiceProviderProfile]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(MyUnderService);
+    fixture = TestBed.createComponent(ServiceProviderProfile);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

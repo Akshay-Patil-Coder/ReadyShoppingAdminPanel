@@ -28,17 +28,29 @@ const routes: Routes = [
         path: 'service-banner',
         loadComponent: () => import('./service-banner/service-banner').then(c => c.ServiceBanner)
       },
-       {
+      {
         path: 'time-slot-managment',
         loadComponent: () => import('./manage-time-slot/manage-time-slot').then(c => c.ManageTimeSlot)
       },
-       {
+      {
         path: 'appointments-management',
         loadComponent: () => import('./appointments-management/appointments-management').then(c => c.AppointmentsManagement)
       },
       {
         path: 'manage-time-slot',
         loadComponent: () => import('./manage-appointments/manage-appointments').then(c => c.ManageAppointments)
+      },
+      {
+        path: 'manage-appointments',
+        loadComponent: () => import('./service-provider-slot-and-order-management/service-provider-slot-and-order-management').then(c => c.ServiceProviderSlotAndOrderManagement)
+      },
+       {
+        path: 'service-provider-profile',
+        loadComponent: () => import('./service-provider-profile/service-provider-profile').then(c => c.ServiceProviderProfile)
+      },
+       {
+        path: 'add-service-provider-product',
+        loadComponent: () => import('./add-service-provider-product/add-service-provider-product').then(c => c.AddServiceProviderProduct)
       }
 
     ]

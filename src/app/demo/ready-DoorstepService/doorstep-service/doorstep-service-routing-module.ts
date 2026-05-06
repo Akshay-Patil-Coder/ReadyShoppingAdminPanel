@@ -1,5 +1,6 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
+import { roleGuard } from 'src/app/core/guard/role-guard';
 
 import { Role } from 'src/app/theme/shared/components/_helpers/role';
 
@@ -44,14 +45,27 @@ const routes: Routes = [
         path: 'manage-appointments',
         loadComponent: () => import('./service-provider-slot-and-order-management/service-provider-slot-and-order-management').then(c => c.ServiceProviderSlotAndOrderManagement)
       },
-       {
+      {
         path: 'service-provider-profile',
         loadComponent: () => import('./service-provider-profile/service-provider-profile').then(c => c.ServiceProviderProfile)
       },
-       {
+      {
         path: 'add-service-provider-product',
         loadComponent: () => import('./add-service-provider-product/add-service-provider-product').then(c => c.AddServiceProviderProduct)
+      },
+      {
+        path: 'order',
+        loadComponent: () => import('./order/order').then(c => c.Order)
+      },
+      {
+        path: 'order/:providerId',
+        loadComponent: () => import('./order/order').then(c => c.Order)
+      },
+      {
+        path: 'service-order-management',
+        loadComponent: () => import('./service-order-management/service-order-management').then(c => c.ServiceOrderManagement)
       }
+
 
     ]
   }

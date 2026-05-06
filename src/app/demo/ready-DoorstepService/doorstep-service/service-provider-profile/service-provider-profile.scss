@@ -1,7 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
 
 // ─── Tokens ────────────────────────────────────────────────────────────────
-$green-50:  #f0fdf4;
+$green-50: #f0fdf4;
 $green-100: #dcfce7;
 $green-200: #bbf7d0;
 $green-300: #86efac;
@@ -12,14 +12,14 @@ $green-700: #15803d;
 $green-800: #166534;
 $green-900: #14532d;
 
-$teal-50:  #f0fdfa;
+$teal-50: #f0fdfa;
 $teal-100: #ccfbf1;
 $teal-400: #2dd4bf;
 $teal-600: #0d9488;
 $teal-700: #0f766e;
 $teal-800: #115e59;
 
-$blue-50:  #eff6ff;
+$blue-50: #eff6ff;
 $blue-100: #dbeafe;
 $blue-200: #bfdbfe;
 $blue-300: #93c5fd;
@@ -28,19 +28,19 @@ $blue-500: #3b82f6;
 $blue-600: #2563eb;
 $blue-700: #1d4ed8;
 
-$amber-50:  #fffbeb;
+$amber-50: #fffbeb;
 $amber-100: #fef3c7;
 $amber-200: #fde68a;
 $amber-400: #fbbf24;
 $amber-500: #f59e0b;
 $amber-600: #d97706;
 
-$red-50:   #fef2f2;
-$red-100:  #fee2e2;
-$red-500:  #ef4444;
-$red-600:  #dc2626;
+$red-50: #fef2f2;
+$red-100: #fee2e2;
+$red-500: #ef4444;
+$red-600: #dc2626;
 
-$slate-50:  #f8fafc;
+$slate-50: #f8fafc;
 $slate-100: #f1f5f9;
 $slate-200: #e2e8f0;
 $slate-300: #cbd5e1;
@@ -59,10 +59,10 @@ $radius-md: 12px;
 $radius-lg: 18px;
 $radius-xl: 24px;
 
-$shadow-sm: 0 1px 3px rgba(0,0,0,.07), 0 1px 2px rgba(0,0,0,.05);
-$shadow-md: 0 4px 16px rgba(0,0,0,.08), 0 2px 6px rgba(0,0,0,.05);
-$shadow-lg: 0 12px 32px rgba(0,0,0,.1), 0 4px 12px rgba(0,0,0,.06);
-$shadow-float: 0 20px 48px rgba(22,101,52,.12), 0 8px 20px rgba(22,101,52,.08);
+$shadow-sm: 0 1px 3px rgba(0, 0, 0, .07), 0 1px 2px rgba(0, 0, 0, .05);
+$shadow-md: 0 4px 16px rgba(0, 0, 0, .08), 0 2px 6px rgba(0, 0, 0, .05);
+$shadow-lg: 0 12px 32px rgba(0, 0, 0, .1), 0 4px 12px rgba(0, 0, 0, .06);
+$shadow-float: 0 20px 48px rgba(22, 101, 52, .12), 0 8px 20px rgba(22, 101, 52, .08);
 
 // ─── Base ───────────────────────────────────────────────────────────────────
 .profile-container {
@@ -99,15 +99,31 @@ $shadow-float: 0 20px 48px rgba(22,101,52,.12), 0 8px 20px rgba(22,101,52,.08);
     border: 3px solid transparent;
     border-top-color: $green-500;
     border-radius: 50%;
-    animation: spin .9s cubic-bezier(.5,.1,.5,.9) infinite;
+    animation: spin .9s cubic-bezier(.5, .1, .5, .9) infinite;
 
-    &:nth-child(2) { border-top-color: $teal-400; animation-delay: .15s; inset: 5px; }
-    &:nth-child(3) { border-top-color: $green-300; animation-delay: .3s; inset: 10px; }
-    &:nth-child(4) { display: none; }
+    &:nth-child(2) {
+      border-top-color: $teal-400;
+      animation-delay: .15s;
+      inset: 5px;
+    }
+
+    &:nth-child(3) {
+      border-top-color: $green-300;
+      animation-delay: .3s;
+      inset: 10px;
+    }
+
+    &:nth-child(4) {
+      display: none;
+    }
   }
 }
 
-@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
 
 // ─── Error ───────────────────────────────────────────────────────────────────
 .error-state {
@@ -130,11 +146,25 @@ $shadow-float: 0 20px 48px rgba(22,101,52,.12), 0 8px 20px rgba(22,101,52,.08);
     justify-content: center;
     margin: 0 auto 1rem;
 
-    svg { width: 28px; height: 28px; stroke: $red-500; }
+    svg {
+      width: 28px;
+      height: 28px;
+      stroke: $red-500;
+    }
   }
 
-  h3 { font-size: 1.1rem; font-weight: 600; color: $slate-800; margin-bottom: .5rem; }
-  p  { font-size: .9rem; color: $slate-500; margin-bottom: 1.5rem; }
+  h3 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: $slate-800;
+    margin-bottom: .5rem;
+  }
+
+  p {
+    font-size: .9rem;
+    color: $slate-500;
+    margin-bottom: 1.5rem;
+  }
 
   .retry-btn {
     display: inline-flex;
@@ -151,21 +181,38 @@ $shadow-float: 0 20px 48px rgba(22,101,52,.12), 0 8px 20px rgba(22,101,52,.08);
     cursor: pointer;
     transition: background .2s, transform .15s;
 
-    svg { width: 15px; height: 15px; stroke: #fff; }
+    svg {
+      width: 15px;
+      height: 15px;
+      stroke: #fff;
+    }
 
-    &:hover { background: $green-700; transform: translateY(-1px); }
-    &:active { transform: translateY(0); }
+    &:hover {
+      background: $green-700;
+      transform: translateY(-1px);
+    }
+
+    &:active {
+      transform: translateY(0);
+    }
   }
 }
 
 // ─── Profile Content ─────────────────────────────────────────────────────────
 .profile-content {
-  animation: fadeUp .55s cubic-bezier(.22,1,.36,1) both;
+  animation: fadeUp .55s cubic-bezier(.22, 1, .36, 1) both;
 }
 
 @keyframes fadeUp {
-  from { opacity: 0; transform: translateY(24px); }
-  to   { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 // ─── Banner ──────────────────────────────────────────────────────────────────
@@ -179,8 +226,8 @@ $shadow-float: 0 20px 48px rgba(22,101,52,.12), 0 8px 20px rgba(22,101,52,.08);
     position: absolute;
     inset: 0;
     background-image:
-      radial-gradient(circle at 20% 80%, rgba(255,255,255,.06) 0%, transparent 40%),
-      radial-gradient(circle at 80% 20%, rgba(255,255,255,.08) 0%, transparent 40%);
+      radial-gradient(circle at 20% 80%, rgba(255, 255, 255, .06) 0%, transparent 40%),
+      radial-gradient(circle at 80% 20%, rgba(255, 255, 255, .08) 0%, transparent 40%);
   }
 
   .banner-shapes {
@@ -191,22 +238,30 @@ $shadow-float: 0 20px 48px rgba(22,101,52,.12), 0 8px 20px rgba(22,101,52,.08);
   .shape {
     position: absolute;
     border-radius: 50%;
-    border: 1px solid rgba(255,255,255,.08);
+    border: 1px solid rgba(255, 255, 255, .08);
 
     &.s1 {
-      width: 320px; height: 320px;
-      right: -80px; top: -120px;
-      background: rgba(255,255,255,.04);
+      width: 320px;
+      height: 320px;
+      right: -80px;
+      top: -120px;
+      background: rgba(255, 255, 255, .04);
     }
+
     &.s2 {
-      width: 180px; height: 180px;
-      left: 5%; bottom: -60px;
-      background: rgba(255,255,255,.03);
+      width: 180px;
+      height: 180px;
+      left: 5%;
+      bottom: -60px;
+      background: rgba(255, 255, 255, .03);
     }
+
     &.s3 {
-      width: 100px; height: 100px;
-      left: 35%; top: 20px;
-      border: 1.5px solid rgba(255,255,255,.1);
+      width: 100px;
+      height: 100px;
+      left: 35%;
+      top: 20px;
+      border: 1.5px solid rgba(255, 255, 255, .1);
       background: transparent;
     }
   }
@@ -218,7 +273,7 @@ $shadow-float: 0 20px 48px rgba(22,101,52,.12), 0 8px 20px rgba(22,101,52,.08);
   border-radius: $radius-xl;
   margin: -56px 2rem 1.5rem;
   box-shadow: $shadow-float;
-  border: 1px solid rgba(22,101,52,.08);
+  border: 1px solid rgba(22, 101, 52, .08);
   overflow: hidden;
   position: relative;
   z-index: 10;
@@ -247,6 +302,7 @@ $shadow-float: 0 20px 48px rgba(22,101,52,.12), 0 8px 20px rgba(22,101,52,.08);
     box-shadow: $shadow-md;
     display: block;
     object-fit: cover;
+    margin-top: 50px;
   }
 
   .avatar-initials {
@@ -269,8 +325,14 @@ $shadow-float: 0 20px 48px rgba(22,101,52,.12), 0 8px 20px rgba(22,101,52,.08);
     border-radius: 50%;
     border: 3px solid #fff;
 
-    &.active   { background: $green-500; box-shadow: 0 0 0 3px rgba(34,197,94,.25); }
-    &.inactive { background: $red-500; }
+    &.active {
+      background: $green-500;
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, .25);
+    }
+
+    &.inactive {
+      background: $red-500;
+    }
   }
 }
 
@@ -301,8 +363,15 @@ $shadow-float: 0 20px 48px rgba(22,101,52,.12), 0 8px 20px rgba(22,101,52,.08);
     text-transform: uppercase;
     letter-spacing: .5px;
 
-    &.active   { background: $green-100; color: $green-700; }
-    &.inactive { background: $red-100;   color: $red-600;   }
+    &.active {
+      background: $green-100;
+      color: $green-700;
+    }
+
+    &.inactive {
+      background: $red-100;
+      color: $red-600;
+    }
   }
 
   .provider-id {
@@ -323,8 +392,16 @@ $shadow-float: 0 20px 48px rgba(22,101,52,.12), 0 8px 20px rgba(22,101,52,.08);
     padding: .3rem .75rem;
     border-radius: $radius-sm;
 
-    svg { width: 13px; height: 13px; stroke: $slate-400; }
-    strong { color: $slate-700; font-weight: 600; }
+    svg {
+      width: 13px;
+      height: 13px;
+      stroke: $slate-400;
+    }
+
+    strong {
+      color: $slate-700;
+      font-weight: 600;
+    }
   }
 }
 
@@ -386,8 +463,13 @@ $shadow-float: 0 20px 48px rgba(22,101,52,.12), 0 8px 20px rgba(22,101,52,.08);
     border-right: 1px solid $slate-100;
     transition: background .15s;
 
-    &:last-child { border-right: none; }
-    &:hover { background: $slate-50; }
+    &:last-child {
+      border-right: none;
+    }
+
+    &:hover {
+      background: $slate-50;
+    }
 
     .chip-icon {
       width: 38px;
@@ -398,12 +480,42 @@ $shadow-float: 0 20px 48px rgba(22,101,52,.12), 0 8px 20px rgba(22,101,52,.08);
       justify-content: center;
       flex-shrink: 0;
 
-      svg { width: 16px; height: 16px; }
+      svg {
+        width: 16px;
+        height: 16px;
+      }
 
-      &.email-icon    { background: $blue-50;   svg { stroke: $blue-600;  } }
-      &.phone-icon    { background: $green-50;  svg { stroke: $green-600; } }
-      &.location-icon { background: $teal-50;   svg { stroke: $teal-600;  } }
-      &.calendar-icon { background: $amber-50;  svg { stroke: $amber-600; } }
+      &.email-icon {
+        background: $blue-50;
+
+        svg {
+          stroke: $blue-600;
+        }
+      }
+
+      &.phone-icon {
+        background: $green-50;
+
+        svg {
+          stroke: $green-600;
+        }
+      }
+
+      &.location-icon {
+        background: $teal-50;
+
+        svg {
+          stroke: $teal-600;
+        }
+      }
+
+      &.calendar-icon {
+        background: $amber-50;
+
+        svg {
+          stroke: $amber-600;
+        }
+      }
     }
 
     .chip-label {
@@ -434,7 +546,8 @@ $shadow-float: 0 20px 48px rgba(22,101,52,.12), 0 8px 20px rgba(22,101,52,.08);
   }
 }
 
-.left-col, .right-col {
+.left-col,
+.right-col {
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
@@ -479,15 +592,59 @@ $shadow-float: 0 20px 48px rgba(22,101,52,.12), 0 8px 20px rgba(22,101,52,.08);
     justify-content: center;
     flex-shrink: 0;
 
-    svg { width: 15px; height: 15px; }
+    svg {
+      width: 15px;
+      height: 15px;
+    }
   }
 
-  &.address-header .card-header-icon { background: $teal-50;  svg { stroke: $teal-600;  } }
-  &.biz-header     .card-header-icon { background: $blue-50;  svg { stroke: $blue-600;  } }
-  &.time-header    .card-header-icon { background: $amber-50; svg { stroke: $amber-600; } }
-  &.head-svc-header .card-header-icon { background: $green-50; svg { stroke: $green-600; } }
-  &.sub-svc-header  .card-header-icon { background: $blue-50;  svg { stroke: $blue-600;  } }
-  &.staff-header    .card-header-icon { background: $slate-100; svg { stroke: $slate-600; } }
+  &.address-header .card-header-icon {
+    background: $teal-50;
+
+    svg {
+      stroke: $teal-600;
+    }
+  }
+
+  &.biz-header .card-header-icon {
+    background: $blue-50;
+
+    svg {
+      stroke: $blue-600;
+    }
+  }
+
+  &.time-header .card-header-icon {
+    background: $amber-50;
+
+    svg {
+      stroke: $amber-600;
+    }
+  }
+
+  &.head-svc-header .card-header-icon {
+    background: $green-50;
+
+    svg {
+      stroke: $green-600;
+    }
+  }
+
+  &.sub-svc-header .card-header-icon {
+    background: $blue-50;
+
+    svg {
+      stroke: $blue-600;
+    }
+  }
+
+  &.staff-header .card-header-icon {
+    background: $slate-100;
+
+    svg {
+      stroke: $slate-600;
+    }
+  }
 }
 
 .card-body {
@@ -503,8 +660,15 @@ $shadow-float: 0 20px 48px rgba(22,101,52,.12), 0 8px 20px rgba(22,101,52,.08);
   background: $green-100;
   color: $green-700;
 
-  &.sub   { background: $blue-100;  color: $blue-700;  }
-  &.staff { background: $slate-100; color: $slate-600; }
+  &.sub {
+    background: $blue-100;
+    color: $blue-700;
+  }
+
+  &.staff {
+    background: $slate-100;
+    color: $slate-600;
+  }
 }
 
 // ─── Address Block ───────────────────────────────────────────────────────────
@@ -526,11 +690,25 @@ $shadow-float: 0 20px 48px rgba(22,101,52,.12), 0 8px 20px rgba(22,101,52,.08);
     flex-shrink: 0;
     margin-top: .55rem;
 
-    &.street  { background: $teal-400;  }
-    &.city    { background: $green-400; }
-    &.state   { background: $blue-400;  }
-    &.country { background: $amber-400; }
-    &.pin     { background: $slate-400; }
+    &.street {
+      background: $teal-400;
+    }
+
+    &.city {
+      background: $green-400;
+    }
+
+    &.state {
+      background: $blue-400;
+    }
+
+    &.country {
+      background: $amber-400;
+    }
+
+    &.pin {
+      background: $slate-400;
+    }
   }
 
   .addr-label {
@@ -563,8 +741,14 @@ $shadow-float: 0 20px 48px rgba(22,101,52,.12), 0 8px 20px rgba(22,101,52,.08);
   padding: .85rem 0;
   border-bottom: 1px solid $slate-100;
 
-  &:last-child { border-bottom: none; padding-bottom: 0; }
-  &:first-child { padding-top: 0; }
+  &:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  &:first-child {
+    padding-top: 0;
+  }
 
   .biz-label {
     display: flex;
@@ -576,7 +760,11 @@ $shadow-float: 0 20px 48px rgba(22,101,52,.12), 0 8px 20px rgba(22,101,52,.08);
     color: $slate-400;
     margin-bottom: .4rem;
 
-    svg { width: 12px; height: 12px; stroke: $slate-400; }
+    svg {
+      width: 12px;
+      height: 12px;
+      stroke: $slate-400;
+    }
   }
 
   .biz-val {
@@ -584,8 +772,16 @@ $shadow-float: 0 20px 48px rgba(22,101,52,.12), 0 8px 20px rgba(22,101,52,.08);
     font-weight: 600;
     color: $slate-800;
 
-    &.mono  { font-family: $font-mono; font-size: .88rem; letter-spacing: .5px; }
-    &.small { font-size: .75rem; color: $slate-500; }
+    &.mono {
+      font-family: $font-mono;
+      font-size: .88rem;
+      letter-spacing: .5px;
+    }
+
+    &.small {
+      font-size: .75rem;
+      color: $slate-500;
+    }
   }
 }
 
@@ -626,8 +822,15 @@ $shadow-float: 0 20px 48px rgba(22,101,52,.12), 0 8px 20px rgba(22,101,52,.08);
     }
   }
 
-  &.created .tl-dot { background: $green-50;  border-color: $green-500; }
-  &.updated .tl-dot { background: $blue-50;   border-color: $blue-500;  }
+  &.created .tl-dot {
+    background: $green-50;
+    border-color: $green-500;
+  }
+
+  &.updated .tl-dot {
+    background: $blue-50;
+    border-color: $blue-500;
+  }
 }
 
 .tl-line {
@@ -654,9 +857,15 @@ $shadow-float: 0 20px 48px rgba(22,101,52,.12), 0 8px 20px rgba(22,101,52,.08);
   border: 1px solid $slate-100;
   transition: border-color .2s, background .2s;
 
-  &:hover { border-color: $green-200; background: $green-50; }
+  &:hover {
+    border-color: $green-200;
+    background: $green-50;
+  }
 
-  &.sub-tile:hover { border-color: $blue-200; background: $blue-50; }
+  &.sub-tile:hover {
+    border-color: $blue-200;
+    background: $blue-50;
+  }
 
   .tile-rank {
     width: 24px;
@@ -671,7 +880,10 @@ $shadow-float: 0 20px 48px rgba(22,101,52,.12), 0 8px 20px rgba(22,101,52,.08);
     justify-content: center;
     flex-shrink: 0;
 
-    &.sub { background: $blue-100; color: $blue-700; }
+    &.sub {
+      background: $blue-100;
+      color: $blue-700;
+    }
   }
 
   .tile-icon {
@@ -684,9 +896,19 @@ $shadow-float: 0 20px 48px rgba(22,101,52,.12), 0 8px 20px rgba(22,101,52,.08);
     justify-content: center;
     flex-shrink: 0;
 
-    svg { width: 16px; height: 16px; stroke: $green-600; }
+    svg {
+      width: 16px;
+      height: 16px;
+      stroke: $green-600;
+    }
 
-    &.sub { background: $blue-50; svg { stroke: $blue-600; } }
+    &.sub {
+      background: $blue-50;
+
+      svg {
+        stroke: $blue-600;
+      }
+    }
   }
 
   .tile-info {
@@ -726,8 +948,15 @@ $shadow-float: 0 20px 48px rgba(22,101,52,.12), 0 8px 20px rgba(22,101,52,.08);
     color: $slate-500;
     flex-shrink: 0;
 
-    &.active     { background: $green-100; color: $green-700; }
-    &.active.sub { background: $blue-100;  color: $blue-700;  }
+    &.active {
+      background: $green-100;
+      color: $green-700;
+    }
+
+    &.active.sub {
+      background: $blue-100;
+      color: $blue-700;
+    }
   }
 }
 
@@ -749,10 +978,17 @@ $shadow-float: 0 20px 48px rgba(22,101,52,.12), 0 8px 20px rgba(22,101,52,.08);
     align-items: center;
     justify-content: center;
 
-    svg { width: 22px; height: 22px; stroke: $slate-400; }
+    svg {
+      width: 22px;
+      height: 22px;
+      stroke: $slate-400;
+    }
   }
 
-  p { font-size: .85rem; color: $slate-400; }
+  p {
+    font-size: .85rem;
+    color: $slate-400;
+  }
 }
 
 // ─── No Data State ───────────────────────────────────────────────────────────
@@ -767,53 +1003,106 @@ $shadow-float: 0 20px 48px rgba(22,101,52,.12), 0 8px 20px rgba(22,101,52,.08);
     margin: 0 auto 1.25rem;
   }
 
-  h3 { font-size: 1.2rem; font-weight: 700; color: $slate-800; margin-bottom: .4rem; }
-  p  { font-size: .9rem; color: $slate-500; }
+  h3 {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: $slate-800;
+    margin-bottom: .4rem;
+  }
+
+  p {
+    font-size: .9rem;
+    color: $slate-500;
+  }
 }
 
 // ─── Responsive ───────────────────────────────────────────────────────────────
 @media (max-width: 1100px) {
-  .floating-card { margin-left: 1.5rem; margin-right: 1.5rem; }
-  .content-grid  { padding: 0 1.5rem; }
+  .floating-card {
+    margin-left: 1.5rem;
+    margin-right: 1.5rem;
+  }
+
+  .content-grid {
+    padding: 0 1.5rem;
+  }
 }
 
 @media (max-width: 768px) {
-  .profile-banner { height: 160px; }
+  .profile-banner {
+    height: 160px;
+  }
 
-  .floating-card { margin: -44px 1rem 1.25rem; }
+  .floating-card {
+    margin: -44px 1rem 1.25rem;
+  }
 
-  .identity-row { flex-direction: column; align-items: flex-start; gap: 1rem; }
+  .identity-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
 
-  .stats-cluster { width: 100%; justify-content: center; }
+  .stats-cluster {
+    width: 100%;
+    justify-content: center;
+  }
 
-  .content-grid { padding: 0 1rem; }
+  .content-grid {
+    padding: 0 1rem;
+  }
 
   .contact-strip .contact-chip {
     min-width: 50%;
     border-right: none;
     border-bottom: 1px solid $slate-100;
 
-    &:last-child { border-bottom: none; }
+    &:last-child {
+      border-bottom: none;
+    }
   }
 
-  .identity-info .provider-name { font-size: 1.35rem; }
+  .identity-info .provider-name {
+    font-size: 1.35rem;
+  }
 }
 
 @media (max-width: 480px) {
-  .profile-banner { height: 130px; }
-  .floating-card  { margin-left: .75rem; margin-right: .75rem; }
-  .content-grid   { padding: 0 .75rem; }
+  .profile-banner {
+    height: 130px;
+  }
 
-  .contact-strip .contact-chip { min-width: 100%; }
+  .floating-card {
+    margin-left: .75rem;
+    margin-right: .75rem;
+  }
+
+  .content-grid {
+    padding: 0 .75rem;
+  }
+
+  .contact-strip .contact-chip {
+    min-width: 100%;
+  }
 
   .avatar-wrap .avatar-img,
-  .avatar-wrap .avatar-initials { width: 86px; height: 86px; font-size: 1.75rem; }
-  .avatar-img {margin-top: 50px;}
-  
+  .avatar-wrap .avatar-initials {
+    width: 86px;
+    height: 86px;
+    font-size: 1.75rem;
+  }
+
+  .avatar-img {
+    margin-top: 50px;
+  }
+
 }
 
 
 img.avatar-img {
-    margin-top: 50px;
+  margin-top: 50px;
 }
 
+.avatar-img {
+  margin-top: 50px;
+}

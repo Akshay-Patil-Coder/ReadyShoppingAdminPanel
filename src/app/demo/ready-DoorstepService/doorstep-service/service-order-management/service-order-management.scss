@@ -1,0 +1,87 @@
+/* Container Grid */
+.provider-container {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  padding: 20px;
+}
+
+/* Card Layout */
+.provider-card {
+  display: flex;
+  flex-direction: column; /* important for grid */
+  background: #fff;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+  transition: 0.3s;
+}
+
+.provider-card:hover {
+  transform: translateY(-5px);
+}
+
+/* Image */
+.provider-image img {
+  width: 100%;
+  height: 180px;
+  object-fit: contain;
+}
+
+/* Content */
+.provider-details {
+  padding: 15px;
+}
+
+.provider-title {
+  font-size: 18px;
+  margin-bottom: 10px;
+  color: #1A6B55;
+}
+
+/* Info */
+.info-row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.icon {
+  margin-right: 10px;
+}
+
+.info-row label {
+  font-size: 12px;
+  color: #777;
+}
+
+.info-row p {
+  margin: 0;
+  font-size: 14px;
+}
+
+/* Button */
+.order-btn {
+  margin-top: 15px;
+  width: 100%;
+  padding: 10px;
+  border: none;
+  border-radius: 8px;
+  background: #1A6B55;
+  color: #fff;
+  cursor: pointer;
+}
+
+/* ✅ Tablet */
+@media (max-width: 992px) {
+  .provider-container {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* ✅ Mobile */
+@media (max-width: 576px) {
+  .provider-container {
+    grid-template-columns: 1fr;
+  }
+}

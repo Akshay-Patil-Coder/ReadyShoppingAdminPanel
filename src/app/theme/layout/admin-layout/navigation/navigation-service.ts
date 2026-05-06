@@ -284,6 +284,14 @@ export class NavigationService implements OnInit {
               url: '/doorstep-service/manage-time-slot',
               breadcrumbs: false,
               role: [Role.Admin, Role.User]
+            },
+             {
+              id: 'service-order-management',
+              title: 'Service Order Management',
+              type: 'item',
+              url: '/doorstep-service/service-order-management',
+              breadcrumbs: false,
+              role: [Role.Admin, Role.User]
             }
             // Add more Doorstep items here as needed 
           ]
@@ -315,6 +323,14 @@ export class NavigationService implements OnInit {
       title: 'Add Service Provider Product',
       type: 'item',
       url: '/doorstep-service/add-service-provider-product',
+      breadcrumbs: false,
+      role: [Role.Admin, Role.User]
+    },
+     {
+      id: 'order',
+      title: 'All Order',
+      type: 'item',
+      url: '/doorstep-service/order',
       breadcrumbs: false,
       role: [Role.Admin, Role.User]
     },

@@ -453,4 +453,12 @@ export class AddServiceProviderProduct implements OnInit {
   }
 
 
+  limitWords(text: string, limit: number = 15): string {
+  if (!text) return '—';
+  const words = text.trim().split(/\s+/);
+  return words.length > limit 
+    ? words.slice(0, limit).join(' ') + '...' 
+    : text;
+}
+
 }

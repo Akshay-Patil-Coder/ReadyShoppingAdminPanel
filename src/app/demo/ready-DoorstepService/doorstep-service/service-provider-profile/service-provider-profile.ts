@@ -51,11 +51,16 @@ export class ServiceProviderProfile implements OnInit {
     });
   }
 
-  getImageUrl(imagePath: string): string {
-    if (!imagePath) return 'assets/default-avatar.png';
-    return this.global.serviceProviderImage + imagePath;
-  }
+ getImageUrl(imagePath: string): string {
+  if (!imagePath) return '';
+  return this.global.serviceProviderImage + imagePath;
+}
 
+handleImageError(event: any, provider: any) {
+  event.target.style.display = 'none';
+  provider.ProviderImage = ''; // This will trigger the initials to show
+  // Force change detection if needed
+}
   hasAddress(): boolean {
     if (!this.providerData || !this.providerData[0]) return false;
     const p = this.providerData[0];

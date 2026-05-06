@@ -1,0 +1,42 @@
+<div class="provider-container">
+
+  <div class="provider-card" *ngFor="let p of providerdata">
+
+    <div class="provider-image">
+      <img [src]="global.serviceProviderImage + p.ProviderImage" [alt]="p.FirstName" (error)="onImgError($event)">
+    </div>
+
+    <div class="provider-details">
+
+      <div class="info-row">
+        <span class="icon">👤</span>
+        <div>
+          <label>Name</label>
+          <p>{{p.FirstName}} {{p.LastName}}</p>
+        </div>
+      </div>
+
+      <div class="info-row">
+        <span class="icon">📧</span>
+        <div>
+          <label>Email</label>
+          <p>{{p.Email}}</p>
+        </div>
+      </div>
+
+      <div class="info-row">
+        <span class="icon">📞</span>
+        <div>
+          <label>Phone</label>
+          <p>+91 {{p.Phone}}</p>
+        </div>
+      </div>
+
+      <!-- FIX: was loadOrderS(p) (typo), now loadOrder(p) -->
+      <button class="order-btn" (click)="loadOrder(p)">🛒 View Order</button>
+
+    </div>
+
+  </div>
+
+</div>

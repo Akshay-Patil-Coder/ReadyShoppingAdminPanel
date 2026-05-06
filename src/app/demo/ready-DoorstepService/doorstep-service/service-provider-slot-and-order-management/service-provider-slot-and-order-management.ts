@@ -34,7 +34,7 @@ export interface Vendor {
   styleUrl: './service-provider-slot-and-order-management.scss'
 })
 export class ServiceProviderSlotAndOrderManagement implements OnInit {
-
+  
   // ── Image base paths (same pattern as service-provider.ts) ──
   serviceProviderImage: any;
   serviceProductImage: any;

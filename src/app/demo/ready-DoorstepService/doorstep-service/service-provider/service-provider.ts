@@ -399,15 +399,17 @@ export class ServiceProvider implements OnInit {
       }
     }
   }
-
+  locationData: any;
   selectPlace(place: any) {
     if (!this.showEditModal) {
       this.searchControl.setValue(place.display_name, { emitEvent: false });
+      this.locationData = place;
       this.suggestions = [];
       this.addServiceProviderForm.get('googleLocation')?.patchValue(place.display_name);
     } else {
       this.UpdateSearchControl.setValue(place.display_name, { emitEvent: false });
       this.UpdateSuggestions = [];
+      this.locationData = place;
       this.updateGoogleLocation = place.display_name;
     }
   }
@@ -472,7 +474,15 @@ export class ServiceProvider implements OnInit {
       data.append('Phone', this.addServiceProviderForm.get('Phone')?.value);
       data.append('PanCardNo', this.addServiceProviderForm.get('PanCardNo')?.value);
       data.append('GstNo', this.addServiceProviderForm.get('GstNo')?.value);
-      data.append('googleLocation', this.addServiceProviderForm.get('googleLocation')?.value);
+      let obj = {
+        LocationName: this.locationData.display_name,
+        Lattitude: this.locationData.lat,
+        Lottitude: this.locationData.lot
+      }
+      if (!obj.Lattitude && obj.Lottitude && obj.LocationName) {
+        return this.toaster.error('location not found properly')
+      }
+      data.append('googleLocation', JSON.stringify(obj));
       data.append('ProviderImage', this.file1);
       data.append('companyId', this.global.companyId);
       data.append('Password', this.addServiceProviderForm.get('Password')?.value);
@@ -551,7 +561,7 @@ export class ServiceProvider implements OnInit {
     let HeadServiceId: any = [];
     let SubServiceId: any = [];
 
-    if (!this.updateId || !this.FirstName || !this.LastName || !this.Street || !this.City || !this.Country || !this.State || !this.GstNo || !this.PanCardNo || !this.Phone || !this.PostalCode || !this.Email || !this.updateGoogleLocation) {
+    if (!this.updateId || !this.FirstName || !this.LastName || !this.Street || !this.City || !this.Country || !this.State || !this.GstNo || !this.PanCardNo || !this.Phone || !this.PostalCode || !this.Email ) {
       this.toaster.error('please provide all information');
       return;
     }
@@ -582,7 +592,16 @@ export class ServiceProvider implements OnInit {
       data.append('Phone', this.Phone);
       data.append('PanCardNo', this.PanCardNo);
       data.append('GstNo', this.GstNo);
-      data.append('googleLocation', this.updateGoogleLocation);
+      let obj = {
+        LocationName: this.locationData.display_name,
+        Lattitude: this.locationData.lat,
+        Lottitude: this.locationData.lot
+      }
+      if (!obj.Lattitude && obj.Lottitude && obj.LocationName) {
+        return this.toaster.error('location not found properly')
+      }
+
+      data.append('googleLocation', JSON.stringify(obj));
       data.append('ServiceProviderId', this.updateId);
       data.append('HeadServiceId', JSON.stringify(HeadServiceId));
       data.append('SubServiceId', JSON.stringify(SubServiceId));
@@ -625,7 +644,8 @@ export class ServiceProvider implements OnInit {
     this.PostalCode = data.PostalCode;
     this.Email = data.Email;
     this.updateId = data._id;
-    this.updateGoogleLocation = data.googleLocation;
+    this.updateGoogleLocation = data.googleLocation.LocationName;
+    this.locationData = data.googleLocation
     this.UpdateSearchControl.setValue(data.googleLocation, { emitEvent: false });
     this.imagePreviewUrlforupdate = this.serviceProviderImage + data.ProviderImage;
     this.HeadServiceIds = data.HeadServiceId;

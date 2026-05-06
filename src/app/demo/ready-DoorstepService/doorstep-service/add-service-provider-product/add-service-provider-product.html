@@ -337,7 +337,10 @@
                                 '' }}</span>
                         </div>
                     </td>
-                    <td class="sp-service-name">{{ product?.ServiceName || '—' }}</td>
+                    <!-- <td class="sp-service-name">{{ product?.ServiceName || '—' }}</td> -->
+                     <td class="sp-service-name">
+  {{ limitWords(product?.ServiceName, 15) }}
+</td>
                     <td>
                         <div class="sp-action-wrap">
                             <button class="sp-img-btn icon-only" title="Edit" (click)="editProduct(product._id)">

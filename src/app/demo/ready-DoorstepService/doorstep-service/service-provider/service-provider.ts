@@ -8,6 +8,7 @@ import { of } from 'rxjs';
 import { DoorstepProviderservice } from '../../services-doorstep/doorstep-providerservice';
 import { Categoryservice } from '../../services-doorstep/categoryservice';
 import { CommonModule } from '@angular/common';
+import Swal from 'sweetalert2';
 
 @Component({
   selector: 'app-service-provider',
@@ -65,6 +66,19 @@ export class ServiceProvider implements OnInit {
   // Modal visibility
   showAddModal: boolean = false;
   showEditModal: boolean = false;
+
+
+  subServiceLoading: boolean = false;
+  updateSubServiceLoading: boolean = false;
+
+
+
+
+
+  addLoading: boolean = false;
+  updateLoading: boolean = false;
+
+
 
   constructor(
     private fb: FormBuilder,
@@ -297,6 +311,40 @@ export class ServiceProvider implements OnInit {
     }
   }
 
+  // async onselectHead(_id: any, categoryName: any, imageName: any, event: Event) {
+  //   try {
+  //     const isChecked = (event.target as HTMLInputElement).checked;
+
+  //     if (!this.showEditModal) {
+  //       this.allSubCategoryList = [];
+  //       this.HeadId = _id;
+  //     } else {
+  //       this.UpdateAllSubCategoryList = [];
+  //       this.UpdateHeadId = _id;
+  //     }
+
+  //     if (isChecked) {
+  //       await this.onHeadServiceChange(_id, categoryName, imageName);
+  //       if (!this.showEditModal) {
+  //         this.subServicesMap[this.HeadId] = [...this.allSubCategoryList];
+  //       } else {
+  //         this.UpdateSubServicesMap[this.UpdateHeadId] = [...this.UpdateAllSubCategoryList];
+  //       }
+  //     } else {
+  //       if (!this.showEditModal) {
+  //         delete this.subServicesMap[_id];
+  //         this.selectedServices = this.selectedServices.filter(service => service.headServiceId !== _id);
+  //       } else {
+  //         delete this.UpdateSubServicesMap[_id];
+  //         this.updateSelectedServices = this.updateSelectedServices.filter(service => service.headServiceId !== _id);
+  //       }
+  //     }
+  //   } catch (error) {
+  //     console.error('Error in onselectHead:', error);
+  //   }
+  // }
+
+
   async onselectHead(_id: any, categoryName: any, imageName: any, event: Event) {
     try {
       const isChecked = (event.target as HTMLInputElement).checked;
@@ -310,11 +358,21 @@ export class ServiceProvider implements OnInit {
       }
 
       if (isChecked) {
+        // Set loading true
+        if (!this.showEditModal) {
+          this.subServiceLoading = true;
+        } else {
+          this.updateSubServiceLoading = true;
+        }
+
         await this.onHeadServiceChange(_id, categoryName, imageName);
+
         if (!this.showEditModal) {
           this.subServicesMap[this.HeadId] = [...this.allSubCategoryList];
+          this.subServiceLoading = false;
         } else {
           this.UpdateSubServicesMap[this.UpdateHeadId] = [...this.UpdateAllSubCategoryList];
+          this.updateSubServiceLoading = false;
         }
       } else {
         if (!this.showEditModal) {
@@ -327,6 +385,8 @@ export class ServiceProvider implements OnInit {
       }
     } catch (error) {
       console.error('Error in onselectHead:', error);
+      this.subServiceLoading = false;
+      this.updateSubServiceLoading = false;
     }
   }
 
@@ -439,8 +499,75 @@ export class ServiceProvider implements OnInit {
     }
   }
 
+  // addServiceProvider() {
+  //   try {
+  //     let HeadServiceId: any = [];
+  //     let SubServiceId: any = [];
+
+  //     if (this.addServiceProviderForm.invalid || !this.file1) {
+  //       this.toaster.error('Please fill all required fields and upload an image.');
+  //       return;
+  //     }
+
+  //     if (!this.selectedServices || this.selectedServices.length == 0) {
+  //       return this.toaster.error('please provide service category ids');
+  //     } else {
+  //       this.selectedServices.forEach((data) => {
+  //         HeadServiceId.push(data.headServiceId);
+  //         if (data.subServiceIds) {
+  //           data.subServiceIds.forEach((result) => {
+  //             SubServiceId.push(result);
+  //           });
+  //         }
+  //       });
+  //     }
+
+  //     let data = new FormData();
+  //     data.append('FirstName', this.addServiceProviderForm.get('FirstName')?.value);
+  //     data.append('LastName', this.addServiceProviderForm.get('LastName')?.value);
+  //     data.append('Street', this.addServiceProviderForm.get('Street')?.value);
+  //     data.append('City', this.addServiceProviderForm.get('City')?.value);
+  //     data.append('State', this.addServiceProviderForm.get('State')?.value);
+  //     data.append('Country', this.addServiceProviderForm.get('Country')?.value);
+  //     data.append('PostalCode', this.addServiceProviderForm.get('PostalCode')?.value);
+  //     data.append('Email', this.addServiceProviderForm.get('Email')?.value);
+  //     data.append('Phone', this.addServiceProviderForm.get('Phone')?.value);
+  //     data.append('PanCardNo', this.addServiceProviderForm.get('PanCardNo')?.value);
+  //     data.append('GstNo', this.addServiceProviderForm.get('GstNo')?.value);
+  //     let obj = {
+  //       LocationName: this.locationData.display_name,
+  //       Lattitude: this.locationData.lat,
+  //       Longitude: this.locationData.lon
+  //     }
+  //     if (!obj.Lattitude && obj.Longitude && obj.LocationName) {
+  //       return this.toaster.error('location not found properly')
+  //     }
+  //     data.append('googleLocation', JSON.stringify(obj));
+  //     data.append('ProviderImage', this.file1);
+  //     data.append('companyId', this.global.companyId);
+  //     data.append('Password', this.addServiceProviderForm.get('Password')?.value);
+  //     data.append('HeadServiceId', JSON.stringify(HeadServiceId));
+  //     data.append('SubServiceId', JSON.stringify(SubServiceId));
+
+  //     this.providerService.addServiceProvider(data).subscribe({
+  //       next: (result: any) => {
+  //         if (!result) return this.toaster.error('service provider not added');
+  //         this.toaster.success('service provider added successfully');
+  //         this.closeAddModal();
+  //         this.allserviceProvider();
+  //       },
+  //       error: () => this.toaster.error('service provider not added')
+  //     });
+  //   } catch (error: any) {
+  //     console.log(error.message);
+  //   }
+  // }
+
+
   addServiceProvider() {
     try {
+      if (this.addLoading) return;
+
       let HeadServiceId: any = [];
       let SubServiceId: any = [];
 
@@ -449,7 +576,10 @@ export class ServiceProvider implements OnInit {
         return;
       }
 
+      this.addLoading = true;
+
       if (!this.selectedServices || this.selectedServices.length == 0) {
+        this.addLoading = false;
         return this.toaster.error('please provide service category ids');
       } else {
         this.selectedServices.forEach((data) => {
@@ -474,14 +604,18 @@ export class ServiceProvider implements OnInit {
       data.append('Phone', this.addServiceProviderForm.get('Phone')?.value);
       data.append('PanCardNo', this.addServiceProviderForm.get('PanCardNo')?.value);
       data.append('GstNo', this.addServiceProviderForm.get('GstNo')?.value);
+
       let obj = {
         LocationName: this.locationData.display_name,
         Lattitude: this.locationData.lat,
-        Lottitude: this.locationData.lot
+        Longitude: this.locationData.lon
       }
-      if (!obj.Lattitude && obj.Lottitude && obj.LocationName) {
-        return this.toaster.error('location not found properly')
+
+      if (!obj.Lattitude && obj.Longitude && obj.LocationName) {
+        this.addLoading = false;
+        return this.toaster.error('location not found properly');
       }
+
       data.append('googleLocation', JSON.stringify(obj));
       data.append('ProviderImage', this.file1);
       data.append('companyId', this.global.companyId);
@@ -491,17 +625,27 @@ export class ServiceProvider implements OnInit {
 
       this.providerService.addServiceProvider(data).subscribe({
         next: (result: any) => {
-          if (!result) return this.toaster.error('service provider not added');
+          this.addLoading = false;
+          if (!result) {
+            this.toaster.error('service provider not added');
+            return;
+          }
           this.toaster.success('service provider added successfully');
           this.closeAddModal();
           this.allserviceProvider();
         },
-        error: () => this.toaster.error('service provider not added')
+        error: (error: any) => {
+          this.addLoading = false;
+          this.toaster.error(error.error?.message || 'service provider not added');
+        }
       });
     } catch (error: any) {
+      this.addLoading = false;
       console.log(error.message);
+      this.toaster.error('Something went wrong');
     }
   }
+
 
   reset() {
     this.resetAddForm();
@@ -557,11 +701,92 @@ export class ServiceProvider implements OnInit {
     }
   }
 
+  // UpdateServiceProviderLast() {
+  //   let HeadServiceId: any = [];
+  //   let SubServiceId: any = [];
+
+  //   if (!this.updateId || !this.FirstName || !this.LastName || !this.Street || !this.City || !this.Country || !this.State || !this.GstNo || !this.PanCardNo || !this.Phone || !this.PostalCode || !this.Email) {
+  //     this.toaster.error('please provide all information');
+  //     return;
+  //   }
+
+  //   try {
+  //     if (!this.updateSelectedServices || this.updateSelectedServices.length == 0) {
+  //       return this.toaster.error('please provide service category ids');
+  //     } else {
+  //       this.updateSelectedServices.forEach((data) => {
+  //         HeadServiceId.push(data.headServiceId);
+  //         if (data.subServiceIds) {
+  //           data.subServiceIds.forEach((result) => {
+  //             SubServiceId.push(result);
+  //           });
+  //         }
+  //       });
+  //     }
+
+  //     const data = new FormData();
+  //     data.append('FirstName', this.FirstName);
+  //     data.append('LastName', this.LastName);
+  //     data.append('Street', this.Street);
+  //     data.append('City', this.City);
+  //     data.append('State', this.State);
+  //     data.append('Country', this.Country);
+  //     data.append('PostalCode', this.PostalCode);
+  //     data.append('Email', this.Email);
+  //     data.append('Phone', this.Phone);
+  //     data.append('PanCardNo', this.PanCardNo);
+  //     data.append('GstNo', this.GstNo);
+  //     let obj = {
+  //       LocationName:
+  //         this.locationData?.display_name ||
+  //         this.locationData?.LocationName,
+
+  //       Lattitude:
+  //         this.locationData?.lat ||
+  //         this.locationData?.Lattitude,
+
+  //       Longitude:
+  //         this.locationData?.lon ||
+  //         this.locationData?.Longitude
+  //     };
+
+  //     if (!obj.LocationName || !obj.Lattitude || !obj.Longitude) {
+  //       return this.toaster.error('location not found properly');
+  //     }
+
+  //     data.append('googleLocation', JSON.stringify(obj));
+  //     data.append('ServiceProviderId', this.updateId);
+  //     data.append('HeadServiceId', JSON.stringify(HeadServiceId));
+  //     data.append('SubServiceId', JSON.stringify(SubServiceId));
+  //     if (this.file2) {
+  //       data.append('ProviderImage', this.file2);
+  //     }
+
+  //     this.providerService.updateServiceProviderDetail(data).subscribe({
+  //       next: (result: any) => {
+  //         if (!result) {
+  //           this.toaster.error('not updated');
+  //         } else {
+  //           this.toaster.success('updated successfully');
+  //           this.closeEditModal();
+  //           this.allserviceProvider();
+  //         }
+  //       },
+  //       error: () => this.toaster.error('not updated')
+  //     });
+  //   } catch (error) {
+  //     console.log(error);
+  //   }
+  // }
+
+
   UpdateServiceProviderLast() {
     let HeadServiceId: any = [];
     let SubServiceId: any = [];
 
-    if (!this.updateId || !this.FirstName || !this.LastName || !this.Street || !this.City || !this.Country || !this.State || !this.GstNo || !this.PanCardNo || !this.Phone || !this.PostalCode || !this.Email ) {
+    if (this.updateLoading) return;
+
+    if (!this.updateId || !this.FirstName || !this.LastName || !this.Street || !this.City || !this.Country || !this.State || !this.GstNo || !this.PanCardNo || !this.Phone || !this.PostalCode || !this.Email) {
       this.toaster.error('please provide all information');
       return;
     }
@@ -580,6 +805,8 @@ export class ServiceProvider implements OnInit {
         });
       }
 
+      this.updateLoading = true;
+
       const data = new FormData();
       data.append('FirstName', this.FirstName);
       data.append('LastName', this.LastName);
@@ -592,25 +819,30 @@ export class ServiceProvider implements OnInit {
       data.append('Phone', this.Phone);
       data.append('PanCardNo', this.PanCardNo);
       data.append('GstNo', this.GstNo);
+
       let obj = {
-        LocationName: this.locationData.display_name,
-        Lattitude: this.locationData.lat,
-        Lottitude: this.locationData.lot
-      }
-      if (!obj.Lattitude && obj.Lottitude && obj.LocationName) {
-        return this.toaster.error('location not found properly')
+        LocationName: this.locationData?.display_name || this.locationData?.LocationName,
+        Lattitude: this.locationData?.lat || this.locationData?.Lattitude,
+        Longitude: this.locationData?.lon || this.locationData?.Longitude
+      };
+
+      if (!obj.LocationName || !obj.Lattitude || !obj.Longitude) {
+        this.updateLoading = false;
+        return this.toaster.error('location not found properly');
       }
 
       data.append('googleLocation', JSON.stringify(obj));
       data.append('ServiceProviderId', this.updateId);
       data.append('HeadServiceId', JSON.stringify(HeadServiceId));
       data.append('SubServiceId', JSON.stringify(SubServiceId));
+
       if (this.file2) {
         data.append('ProviderImage', this.file2);
       }
 
       this.providerService.updateServiceProviderDetail(data).subscribe({
         next: (result: any) => {
+          this.updateLoading = false;
           if (!result) {
             this.toaster.error('not updated');
           } else {
@@ -619,12 +851,18 @@ export class ServiceProvider implements OnInit {
             this.allserviceProvider();
           }
         },
-        error: () => this.toaster.error('not updated')
+        error: (error: any) => {
+          this.updateLoading = false;
+          this.toaster.error(error.error?.message || 'not updated');
+        }
       });
     } catch (error) {
+      this.updateLoading = false;
       console.log(error);
+      this.toaster.error('Something went wrong');
     }
   }
+
 
   async UpdateCompany(data: any) {
     this.Operation = true;
@@ -646,7 +884,10 @@ export class ServiceProvider implements OnInit {
     this.updateId = data._id;
     this.updateGoogleLocation = data.googleLocation.LocationName;
     this.locationData = data.googleLocation
-    this.UpdateSearchControl.setValue(data.googleLocation, { emitEvent: false });
+    this.UpdateSearchControl.setValue(
+      data.googleLocation.LocationName,
+      { emitEvent: false }
+    );
     this.imagePreviewUrlforupdate = this.serviceProviderImage + data.ProviderImage;
     this.HeadServiceIds = data.HeadServiceId;
     this.SubServicesIds = data.SubServiceId;
@@ -654,31 +895,104 @@ export class ServiceProvider implements OnInit {
     this.Operation = false;
   }
 
+  // DeleteServiceProvider(_id: any) {
+  //   try {
+  //     if (!_id) {
+  //       this.toaster.error('id not got');
+  //       return;
+  //     }
+
+  //     this.providerService.deleteServiceProvider(_id).subscribe({
+  //       next: (result: any) => {
+  //         if (!result) {
+  //           this.toaster.error('not deleted');
+  //         } else {
+  //           this.toaster.success('deleted successfully');
+  //           this.allserviceProvider();
+  //         }
+  //       },
+  //       error: () => this.toaster.error('not deleted')
+  //     });
+  //   } catch (error) {
+  //     console.log(error);
+  //   }
+  // }
+
+
   DeleteServiceProvider(_id: any) {
     try {
       if (!_id) {
-        this.toaster.error('id not got');
+        this.toaster.error('ID not found');
         return;
       }
 
-      this.providerService.deleteServiceProvider(_id).subscribe({
-        next: (result: any) => {
-          if (!result) {
-            this.toaster.error('not deleted');
-          } else {
-            this.toaster.success('deleted successfully');
-            this.allserviceProvider();
-          }
-        },
-        error: () => this.toaster.error('not deleted')
+      // SweetAlert confirmation popup
+      Swal.fire({
+        title: 'Are you sure?',
+        text: "You won't be able to revert this!",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#d33',
+        cancelButtonColor: '#3085d6',
+        confirmButtonText: 'Yes, delete it!',
+        cancelButtonText: 'Cancel',
+        reverseButtons: true
+      }).then((result) => {
+        if (result.isConfirmed) {
+          // Show loading state
+          Swal.fire({
+            title: 'Deleting...',
+            text: 'Please wait',
+            allowOutsideClick: false,
+            didOpen: () => {
+              Swal.showLoading();
+            }
+          });
+
+          this.providerService.deleteServiceProvider(_id).subscribe({
+            next: (result: any) => {
+              Swal.close();
+              if (!result) {
+                Swal.fire({
+                  title: 'Error!',
+                  text: 'Service provider not deleted',
+                  icon: 'error',
+                  confirmButtonColor: '#3085d6'
+                });
+              } else {
+                Swal.fire({
+                  title: 'Deleted!',
+                  text: 'Service provider deleted successfully',
+                  icon: 'success',
+                  confirmButtonColor: '#3085d6',
+                  timer: 2000,
+                  showConfirmButton: false
+                });
+                this.allserviceProvider();
+              }
+            },
+            error: (error: any) => {
+              Swal.close();
+              Swal.fire({
+                title: 'Error!',
+                text: error.error?.message || 'Failed to delete service provider',
+                icon: 'error',
+                confirmButtonColor: '#3085d6'
+              });
+            }
+          });
+        }
       });
     } catch (error) {
       console.log(error);
+      Swal.fire({
+        title: 'Error!',
+        text: 'Something went wrong',
+        icon: 'error',
+        confirmButtonColor: '#3085d6'
+      });
     }
   }
-
-
-
 
 
 

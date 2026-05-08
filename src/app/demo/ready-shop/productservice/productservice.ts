@@ -28,10 +28,7 @@ export class ProductserviceComponent implements OnInit {
   displayupadte = false;
   serviceForm!: FormGroup;
 
-  headCategoryList: any[] = [];
-  subCategoryList: any[] = [];
-
-  selectedImages: { file: File; preview: string }[] = [];
+  selectedImages: { file: File | null; preview: string; isExisting?: boolean; imageName?: string }[] = [];
   services: any[] = [];
 
   // For image modal
@@ -45,9 +42,12 @@ export class ProductserviceComponent implements OnInit {
   headCategories: any[] = [];
   leafCategories: any[] = [];
 
-  selectedHeadCategoryId: string = '';
-  selectedLeafCategoryId: string = '';
-  companyId:any;
+  // Loading states
+  isLoading = false;
+  isSubmitting = false;
+  isDeletingImage = false;
+
+  companyId: any;
   ProductServiceImagePath = `${environment.apiUrl}/ProductServiceImage/`;
 
   @ViewChild('imageModal') imageModal: any;
@@ -61,6 +61,13 @@ export class ProductserviceComponent implements OnInit {
   ) { }
 
   ngOnInit(): void {
+    this.initializeForm();
+    this.loadServices();
+    this.loadHeadCategories();
+    this.companyId = localStorage.getItem('companyId');
+  }
+
+  initializeForm() {
     this.serviceForm = this.fb.group({
       headCategoryId: ['', Validators.required],
       subCategoryId: ['', Validators.required],
@@ -69,9 +76,6 @@ export class ProductserviceComponent implements OnInit {
       descriptionText: [''],
       points: this.fb.array([this.fb.group({ point: [''] })])
     });
-    this.loadServices();
-    this.loadHeadCategories();
-    this.companyId = localStorage.getItem('companyId');
   }
 
   loadHeadCategories() {
@@ -90,17 +94,23 @@ export class ProductserviceComponent implements OnInit {
       return;
     }
 
-    this.categoryService.getCategoryWithLeafNodes( headId)
+    this.isLoading = true;
+    this.categoryService.getCategoryWithLeafNodes(headId)
       .subscribe({
         next: (res: any) => {
           const data = res?.data || [];
           this.leafCategories = data.length ? data[0].leafCategories : [];
+          this.isLoading = false;
         },
-        error: () => this.toastr.error("Failed to load leaf categories")
+        error: () => {
+          this.toastr.error("Failed to load leaf categories");
+          this.isLoading = false;
+        }
       });
   }
 
   loadServices() {
+    this.isLoading = true;
     this.productApi.getProductServiceList().subscribe({
       next: (res: any) => {
         const data = res?.data || [];
@@ -112,8 +122,12 @@ export class ProductserviceComponent implements OnInit {
           ),
           rawImages: s.ServiceImages || []
         }));
+        this.isLoading = false;
       },
-      error: () => this.toastr.error("Failed to load services")
+      error: () => {
+        this.toastr.error("Failed to load services");
+        this.isLoading = false;
+      }
     });
   }
 
@@ -127,12 +141,23 @@ export class ProductserviceComponent implements OnInit {
   }
 
   resetForm() {
-    this.serviceForm.reset();
-    while (this.points.length > 1) this.points.removeAt(0);
-    this.points.reset();
+    this.serviceForm.reset({
+      headCategoryId: '',
+      subCategoryId: '',
+      serviceName: '',
+      descriptionHead: '',
+      descriptionText: ''
+    });
+
+    while (this.points.length) {
+      this.points.removeAt(0);
+    }
+    this.points.push(this.fb.group({ point: [''] }));
+
     this.selectedImages = [];
     this.isEdit = false;
     this.currentEditingServiceId = null;
+    this.leafCategories = [];
   }
 
   onFileSelected(event: any) {
@@ -145,7 +170,11 @@ export class ProductserviceComponent implements OnInit {
 
       const reader = new FileReader();
       reader.onload = (e: any) => {
-        this.selectedImages.push({ file: file, preview: e.target.result });
+        this.selectedImages.push({
+          file: file,
+          preview: e.target.result,
+          isExisting: false
+        });
       };
       reader.readAsDataURL(file);
     }
@@ -153,7 +182,28 @@ export class ProductserviceComponent implements OnInit {
   }
 
   removeImage(index: number) {
-    this.selectedImages.splice(index, 1);
+    const image = this.selectedImages[index];
+
+    if (image.isExisting && image.imageName && this.currentEditingServiceId) {
+      this.isDeletingImage = true;
+      this.productApi
+        .deleteServiceImage(this.currentEditingServiceId, image.imageName)
+        .subscribe({
+          next: () => {
+            this.toastr.success("Image deleted successfully");
+            this.selectedImages.splice(index, 1);
+            this.loadServices();
+            this.isDeletingImage = false;
+          },
+          error: () => {
+            this.toastr.error("Failed to delete image");
+            this.isDeletingImage = false;
+          }
+        });
+    } else {
+      this.selectedImages.splice(index, 1);
+      this.toastr.info("Image removed");
+    }
   }
 
   get points(): FormArray {
@@ -169,17 +219,22 @@ export class ProductserviceComponent implements OnInit {
     else this.points.at(0).reset();
   }
 
-  onSubmit() {
+  // ✅ Separate ADD Function
+  addProductService() {
     if (this.serviceForm.invalid) {
       this.serviceForm.markAllAsTouched();
       this.toastr.warning("Please fill required fields");
       return;
     }
 
+    const pointsValue = this.points.value
+      .map((p: any) => p.point)
+      .filter((p: string) => p && p.trim() !== '');
+
     const payloadDescription = {
-      head: this.serviceForm.value.descriptionHead,
-      text: this.serviceForm.value.descriptionText,
-      points: this.serviceForm.value.points.map((p: any) => p.point).filter((x: any) => x)
+      Head: this.serviceForm.value.descriptionHead || '',
+      TextDescription: this.serviceForm.value.descriptionText || '',
+      Points: pointsValue
     };
 
     const formData = new FormData();
@@ -189,99 +244,181 @@ export class ProductserviceComponent implements OnInit {
     formData.append('ServiceName', this.serviceForm.value.serviceName);
     formData.append('Description', JSON.stringify(payloadDescription));
 
+    // Add only new images
     this.selectedImages.forEach(img => {
-      formData.append('ProductServiceImages', img.file);
+      if (img.file && !img.isExisting) {
+        formData.append('ProductServiceImages', img.file);
+      }
     });
 
-    if (this.isEdit && this.currentEditingServiceId) {
-      formData.append('ServiceProductId', this.currentEditingServiceId);
+    this.isSubmitting = true;
+    this.productApi.addProductService(formData)
+      .subscribe({
+        next: (res: any) => {
+          this.toastr.success("Product service added successfully");
+          this.closedialog();
+          this.loadServices();
+          this.isSubmitting = false;
+        },
+        error: (err: any) => {
+          console.error("Add error:", err);
+          this.toastr.error("Failed to add product service");
+          this.isSubmitting = false;
+        }
+      });
+  }
 
-      this.productApi.updateProductService(formData, this.currentEditingServiceId)
-        .subscribe({
-          next: () => {
-            this.toastr.success("Service updated successfully");
-            this.closedialog();
-            this.loadServices();
-          },
-          error: () => this.toastr.error("Failed to update service")
-        });
+  // ✅ Separate UPDATE Function
+  updateProductService() {
+    if (this.serviceForm.invalid) {
+      this.serviceForm.markAllAsTouched();
+      this.toastr.warning("Please fill required fields");
+      return;
+    }
 
+    const pointsValue = this.points.value
+      .map((p: any) => p.point)
+      .filter((p: string) => p && p.trim() !== '');
+
+    const payloadDescription = {
+      Head: this.serviceForm.value.descriptionHead || '',
+      TextDescription: this.serviceForm.value.descriptionText || '',
+      Points: pointsValue
+    };
+
+    const formData = new FormData();
+    formData.append('companyId', this.companyId);
+    formData.append('HeadCategoryId', this.serviceForm.value.headCategoryId);
+    formData.append('SubCategoryId', this.serviceForm.value.subCategoryId);
+    formData.append('ServiceName', this.serviceForm.value.serviceName);
+    formData.append('Description', JSON.stringify(payloadDescription));
+    formData.append('ServiceProductId', this.currentEditingServiceId!);
+
+    // Add only new images (not existing ones)
+    this.selectedImages.forEach(img => {
+      if (img.file && !img.isExisting) {
+        formData.append('ProductServiceImages', img.file);
+      }
+    });
+
+    this.isSubmitting = true;
+    this.productApi.updateProductService(formData, this.currentEditingServiceId!)
+      .subscribe({
+        next: (res: any) => {
+          this.toastr.success("Service updated successfully");
+          this.closedialog();
+          this.loadServices();
+          this.isSubmitting = false;
+        },
+        error: (err: any) => {
+          console.error("Update error:", err);
+          this.toastr.error("Failed to update service");
+          this.isSubmitting = false;
+        }
+      });
+  }
+
+  // ✅ Main Submit Function (Calls Add or Update based on mode)
+  onSubmit() {
+    if (this.isEdit) {
+      this.updateProductService();
     } else {
-      this.productApi.addProductService(formData)
-        .subscribe({
-          next: () => {
-            this.toastr.success("Product service added successfully");
-            this.closedialog();
-            this.loadServices();
-          },
-          error: () => this.toastr.error("Failed to add product service")
-        });
+      this.addProductService();
     }
   }
 
+  // ✅ Edit Service Function
   editService(service: any) {
-    console.log("resservice,,,......",service)
+    console.log("Full service object:", service);
+
     this.isEdit = true;
     this.currentEditingServiceId = service._id;
-    this.displayupadte = true;
-  
-    // Correct Description mapping
+    // this.displayupadte = true;
+
     let descObj: any = {};
     if (service.Description) {
-      try {
-        descObj = JSON.parse(service.Description); // parse only if exists
-      } catch (e) {
-        console.error("Description parse error:", e);
-        descObj = {}; // fallback
+      if (typeof service.Description === 'string') {
+        try {
+          descObj = JSON.parse(service.Description);
+        } catch (e) {
+          console.error("Description parse error:", e);
+          descObj = {};
+        }
+      } else {
+        descObj = service.Description;
       }
-    } else {
-      descObj = {}; // when undefined
     }
-    
-    console.log("descObj.... ", descObj);
 
-    const headValue = descObj.head || "";
-    const textValue = descObj.text || "";
-    const pointsValue = descObj.points || [];
-  
-    // Step 1: patch head category & service name first
+    // Patch basic values
     this.serviceForm.patchValue({
       headCategoryId: service.HeadCategoryId,
       serviceName: service.ServiceName,
-      descriptionHead: headValue,
-      descriptionText: textValue
+      descriptionHead: descObj.Head || "",
+      descriptionText: descObj.TextDescription || ""
     });
-  
-    // Step 2: Load leaf categories for this head category
+
+    // Load leaf categories
+    this.isLoading = true;
     this.categoryService.getCategoryWithLeafNodes(service.HeadCategoryId)
       .subscribe({
         next: (res: any) => {
           const data = res?.data || [];
           this.leafCategories = data.length ? data[0].leafCategories : [];
-  
-          // Step 3: Patch correct SUB CATEGORY ID
           this.serviceForm.patchValue({
             subCategoryId: service.SubCategoryId
           });
+          
+          this.displayupadte = true;
+
+          this.isLoading = false;
+        },
+        error: (err) => {
+          console.error("Error loading leaf categories:", err);
+          this.isLoading = false;
         }
       });
-  
-    // Clear and set points
-    while (this.points.length) this.points.removeAt(0);
-    
+
+    // Set points array
+    const pointsValue = descObj.Points || [];
+    while (this.points.length) {
+      this.points.removeAt(0);
+    }
+
     if (pointsValue.length > 0) {
-      pointsValue.forEach((p: any) =>
-        this.points.push(this.fb.group({ point: [p] }))
-      );
+      pointsValue.forEach((point: string) => {
+        this.points.push(this.fb.group({ point: [point] }));
+      });
     } else {
       this.points.push(this.fb.group({ point: [''] }));
     }
-  
-    // Reset selected new images
+
+    // Load existing images
     this.selectedImages = [];
+    if (service.ServiceImages && service.ServiceImages.length > 0) {
+      service.ServiceImages.forEach((imageName: string) => {
+        const imageUrl = `${environment.apiUrl}/ProductServiceImage/${imageName}`;
+        this.selectedImages.push({
+          file: null,
+          preview: imageUrl,
+          isExisting: true,
+          imageName: imageName
+        });
+      });
+    }
   }
-  
-  
+
+  // Helper methods for readonly display
+  getHeadCategoryName(categoryId: string): string {
+    if (!categoryId) return 'Not selected';
+    const category = this.headCategories.find(c => c._id === categoryId);
+    return category ? category.categoryName : 'Unknown Category';
+  }
+
+  getSubCategoryName(categoryId: string): string {
+    if (!categoryId) return 'Not selected';
+    const category = this.leafCategories.find(c => c._id === categoryId);
+    return category ? category.categoryName : 'Unknown Category';
+  }
 
   openImageModal(service: any) {
     this.currentServiceIdForImages = service._id;
@@ -295,79 +432,49 @@ export class ProductserviceComponent implements OnInit {
     this.currentImageIndex = 0;
     this.modalService.open(this.imageModal, { size: 'lg', centered: true });
   }
- 
+
   onImageError(event: any) {
     event.target.src = 'assets/images/Defult/image_not_found.png';
   }
-  
+
   nextImage() {
     if (this.currentImages.length) {
-      this.currentImageIndex =
-        (this.currentImageIndex + 1) % this.currentImages.length;
+      this.currentImageIndex = (this.currentImageIndex + 1) % this.currentImages.length;
     }
   }
 
   prevImage() {
     if (this.currentImages.length) {
-      this.currentImageIndex =
-        (this.currentImageIndex - 1 + this.currentImages.length) %
-        this.currentImages.length;
+      this.currentImageIndex = (this.currentImageIndex - 1 + this.currentImages.length) % this.currentImages.length;
     }
   }
 
-  deleteServiceImage(service: any, imageName: string) {
-    Swal.fire({
-      title: "Are you sure?",
-      text: "This image will be deleted permanently.",
-      icon: "warning",
-      showCancelButton: true,
-      confirmButtonText: "Yes, delete it!",
-      cancelButtonText: "Cancel"
-    }).then((result) => {
-      if (result.isConfirmed) {
-  
-        this.productApi.deleteServiceImage(service._id, imageName)
-          .subscribe({
-            next: () => {
-              this.toastr.success("Image deleted successfully");
-  
-              // Refresh service list
-              this.loadServices();
-            },
-            error: () => {
-              this.toastr.error("Failed to delete image");
-            }
-          });
-  
-      }
-    });
-  }
-  
-  
-  
-
   deleteCurrentImage() {
     if (!this.currentImages.length || !this.currentServiceIdForImages) return;
-  
+
     const url = this.currentImages[this.currentImageIndex];
     const filename = url.split('/').pop();
-  
+
+    this.isDeletingImage = true;
     this.productApi.deleteServiceImage(this.currentServiceIdForImages, filename!)
       .subscribe({
         next: () => {
           this.toastr.success("Image deleted");
           this.currentImages.splice(this.currentImageIndex, 1);
-  
+
           if (!this.currentImages.length) {
             this.modalService.dismissAll();
           } else {
             this.currentImageIndex = 0;
           }
-  
+
           this.loadServices();
+          this.isDeletingImage = false;
         },
-        error: () => this.toastr.error("Failed to delete image")
+        error: () => {
+          this.toastr.error("Failed to delete image");
+          this.isDeletingImage = false;
+        }
       });
   }
-  
 }

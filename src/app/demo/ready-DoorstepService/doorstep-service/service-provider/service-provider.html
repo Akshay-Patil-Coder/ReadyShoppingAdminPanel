@@ -6,9 +6,9 @@
     <div class="sp-header-left">
       <div class="sp-icon-wrap">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/>
-          <circle cx="9" cy="7" r="4"/>
-          <path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/>
+          <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
+          <circle cx="9" cy="7" r="4" />
+          <path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" />
         </svg>
       </div>
       <div>
@@ -18,8 +18,8 @@
     </div>
     <button class="btn-primary" (click)="openAddModal()">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-        <line x1="12" y1="5" x2="12" y2="19"/>
-        <line x1="5" y1="12" x2="19" y2="12"/>
+        <line x1="12" y1="5" x2="12" y2="19" />
+        <line x1="5" y1="12" x2="19" y2="12" />
       </svg>
       Add New Provider
     </button>
@@ -43,7 +43,7 @@
     </div>
     <button class="btn-ghost" (click)="resetFilter()">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <path d="M3 6h18M8 12h8M11 18h2"/>
+        <path d="M3 6h18M8 12h8M11 18h2" />
       </svg>
       Reset Filters
     </button>
@@ -67,10 +67,8 @@
 
         <!-- LEFT AVATAR -->
         <div class="sp-card-left">
-          <img class="sp-avatar"
-               *ngIf="p.ProviderImage"
-               [src]="serviceProviderImage + p.ProviderImage"
-               [alt]="p.FirstName"/>
+          <img class="sp-avatar" *ngIf="p.ProviderImage" [src]="serviceProviderImage + p.ProviderImage"
+            [alt]="p.FirstName" />
           <div class="sp-avatar-init" *ngIf="!p.ProviderImage">
             {{ p.FirstName?.charAt(0) }}{{ p.LastName?.charAt(0) }}
           </div>
@@ -105,22 +103,22 @@
             </div>
             <div class="sp-detail-row sp-full" *ngIf="p.googleLocation">
               <span class="sp-detail-label">Location</span>
-              <span class="sp-detail-value">{{ p.googleLocation }}</span>
+              <span class="sp-detail-value"> {{ p.googleLocation?.LocationName }}</span>
             </div>
           </div>
           <div class="sp-card-footer">
             <button class="sp-btn-edit" (click)="openEditModal(p)">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/>
-                <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" />
+                <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" />
               </svg>
               Edit
             </button>
             <button class="sp-btn-del" (click)="DeleteServiceProvider(p._id)">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <polyline points="3 6 5 6 21 6"/>
-                <path d="M19 6l-1 14H6L5 6"/>
-                <path d="M10 11v6M14 11v6"/>
+                <polyline points="3 6 5 6 21 6" />
+                <path d="M19 6l-1 14H6L5 6" />
+                <path d="M10 11v6M14 11v6" />
               </svg>
               Delete
             </button>
@@ -134,9 +132,9 @@
   <!-- EMPTY STATE -->
   <div class="sp-empty" *ngIf="serviceProviderList?.length === 0">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-      <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/>
-      <circle cx="9" cy="7" r="4"/>
-      <path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/>
+      <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
+      <circle cx="9" cy="7" r="4" />
+      <path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" />
     </svg>
     <h3>No providers found</h3>
     <p>Click "Add New Provider" to get started</p>
@@ -161,21 +159,17 @@
         <div class="sp-section-title">Select Services</div>
         <div class="sp-service-bg">
           <div class="sp-head-grid">
-            <div class="sp-head-item" *ngFor="let head of headServices">
+            <!-- <div class="sp-head-item" *ngFor="let head of headServices">
               <div class="sp-head-item-header">
                 <label class="sp-chip-label">
-                  <input type="checkbox"
-                         [value]="head._id"
-                         [checked]="isHeadSelected(head._id)"
-                         (change)="onselectHead(head._id, head.serviceCategoryName, head.serviceImage, $event)"/>
+                  <input type="checkbox" [value]="head._id" [checked]="isHeadSelected(head._id)"
+                    (change)="onselectHead(head._id, head.serviceCategoryName, head.serviceImage, $event)" />
                   {{ head.serviceCategoryName }}
                 </label>
-                <button class="sp-dropdown-btn"
-                        *ngIf="subServicesMap[head._id]?.length"
-                        (click)="toggleDropdown(head._id)"
-                        [class.open]="openDropdowns[head._id]">
+                <button class="sp-dropdown-btn" *ngIf="subServicesMap[head._id]?.length"
+                  (click)="toggleDropdown(head._id)" [class.open]="openDropdowns[head._id]">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <polyline points="6 9 12 15 18 9"/>
+                    <polyline points="6 9 12 15 18 9" />
                   </svg>
                 </button>
               </div>
@@ -184,10 +178,41 @@
                   <span class="sp-sub-label">Sub-services</span>
                   <div class="sp-sub-chips">
                     <label class="sp-sub-chip" *ngFor="let sub of subServicesMap[head._id]">
-                      <input type="checkbox"
-                             [value]="sub.id"
-                             [checked]="isSubSelected(head._id, sub.id)"
-                             (change)="onselectSub(head._id, sub.id, $event)"/>
+                      <input type="checkbox" [value]="sub.id" [checked]="isSubSelected(head._id, sub.id)"
+                        (change)="onselectSub(head._id, sub.id, $event)" />
+                      {{ sub.name }}
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div> -->
+            <div class="sp-head-item" *ngFor="let head of headServices">
+              <div class="sp-head-item-header">
+                <label class="sp-chip-label">
+                  <input type="checkbox" [value]="head._id" [checked]="isHeadSelected(head._id)"
+                    (change)="onselectHead(head._id, head.serviceCategoryName, head.serviceImage, $event)" />
+                  {{ head.serviceCategoryName }}
+                </label>
+
+                <!-- Loader for sub-services -->
+                <div class="sp-sub-loader" *ngIf="subServiceLoading && HeadId === head._id">
+                  <div class="spinner-small"></div>
+                </div>
+
+                <button class="sp-dropdown-btn" *ngIf="subServicesMap[head._id]?.length"
+                  (click)="toggleDropdown(head._id)" [class.open]="openDropdowns[head._id]">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="6 9 12 15 18 9" />
+                  </svg>
+                </button>
+              </div>
+              <div class="sp-sub-area" *ngIf="subServicesMap[head._id]?.length && openDropdowns[head._id]">
+                <div class="sp-sub-area-inner">
+                  <span class="sp-sub-label">Sub-services</span>
+                  <div class="sp-sub-chips">
+                    <label class="sp-sub-chip" *ngFor="let sub of subServicesMap[head._id]">
+                      <input type="checkbox" [value]="sub.id" [checked]="isSubSelected(head._id, sub.id)"
+                        (change)="onselectSub(head._id, sub.id, $event)" />
                       {{ sub.name }}
                     </label>
                   </div>
@@ -206,89 +231,89 @@
           <div class="sp-form-row">
             <div class="sp-form-field">
               <label>First Name <span class="sp-req">*</span></label>
-              <input type="text" class="sp-input" placeholder="Enter first name" formControlName="FirstName"/>
+              <input type="text" class="sp-input" placeholder="Enter first name" formControlName="FirstName" />
             </div>
             <div class="sp-form-field">
               <label>Last Name <span class="sp-req">*</span></label>
-              <input type="text" class="sp-input" placeholder="Enter last name" formControlName="LastName"/>
+              <input type="text" class="sp-input" placeholder="Enter last name" formControlName="LastName" />
             </div>
           </div>
 
           <div class="sp-form-field sp-full-field">
             <label>Provider Photo <span class="sp-req">*</span></label>
             <div class="sp-img-prev" *ngIf="imagePreviewUrl">
-              <img [src]="imagePreviewUrl" alt="Preview"/>
+              <img [src]="imagePreviewUrl" alt="Preview" />
             </div>
             <label for="inputFile1" class="sp-upload">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
-                <polyline points="17 8 12 3 7 8"/>
-                <line x1="12" y1="3" x2="12" y2="15"/>
+                <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
               </svg>
               <span>{{ imageName || 'Click to upload photo' }}</span>
-              <input type="file" id="inputFile1" (change)="uploadServiceProviderImage($event)" style="display:none"/>
+              <input type="file" id="inputFile1" (change)="uploadServiceProviderImage($event)" style="display:none" />
             </label>
           </div>
 
           <div class="sp-form-row">
             <div class="sp-form-field">
               <label>Street <span class="sp-req">*</span></label>
-              <input type="text" class="sp-input" placeholder="Street address" formControlName="Street"/>
+              <input type="text" class="sp-input" placeholder="Street address" formControlName="Street" />
             </div>
             <div class="sp-form-field">
               <label>City <span class="sp-req">*</span></label>
-              <input type="text" class="sp-input" placeholder="City" formControlName="City"/>
+              <input type="text" class="sp-input" placeholder="City" formControlName="City" />
             </div>
           </div>
 
           <div class="sp-form-row">
             <div class="sp-form-field">
               <label>State <span class="sp-req">*</span></label>
-              <input type="text" class="sp-input" placeholder="State" formControlName="State"/>
+              <input type="text" class="sp-input" placeholder="State" formControlName="State" />
             </div>
             <div class="sp-form-field">
               <label>Country <span class="sp-req">*</span></label>
-              <input type="text" class="sp-input" placeholder="Country" formControlName="Country"/>
+              <input type="text" class="sp-input" placeholder="Country" formControlName="Country" />
             </div>
           </div>
 
           <div class="sp-form-row">
             <div class="sp-form-field">
               <label>Postal Code <span class="sp-req">*</span></label>
-              <input type="text" class="sp-input" placeholder="Postal code" formControlName="PostalCode"/>
+              <input type="text" class="sp-input" placeholder="Postal code" formControlName="PostalCode" />
             </div>
             <div class="sp-form-field">
               <label>Email <span class="sp-req">*</span></label>
-              <input type="email" class="sp-input" placeholder="Email address" formControlName="Email"/>
+              <input type="email" class="sp-input" placeholder="Email address" formControlName="Email" />
             </div>
           </div>
 
           <div class="sp-form-row">
             <div class="sp-form-field">
               <label>Phone No <span class="sp-req">*</span></label>
-              <input type="text" class="sp-input" placeholder="Phone number" formControlName="Phone"/>
+              <input type="text" class="sp-input" placeholder="Phone number" formControlName="Phone" />
             </div>
             <div class="sp-form-field">
               <label>PAN Card No <span class="sp-req">*</span></label>
-              <input type="text" class="sp-input" placeholder="PAN card number" formControlName="PanCardNo"/>
+              <input type="text" class="sp-input" placeholder="PAN card number" formControlName="PanCardNo" />
             </div>
           </div>
 
           <div class="sp-form-row">
             <div class="sp-form-field">
               <label>GST No <span class="sp-req">*</span></label>
-              <input type="text" class="sp-input" placeholder="GST number" formControlName="GstNo"/>
+              <input type="text" class="sp-input" placeholder="GST number" formControlName="GstNo" />
             </div>
             <div class="sp-form-field">
               <label>Password <span class="sp-req">*</span></label>
-              <input type="password" class="sp-input" placeholder="Min 6 characters" formControlName="Password"/>
+              <input type="password" class="sp-input" placeholder="Min 6 characters" formControlName="Password" />
             </div>
           </div>
 
           <div class="sp-form-field sp-full-field">
             <label>Google Location <span class="sp-req">*</span></label>
             <div class="sp-location-wrap">
-              <input type="text" class="sp-input" placeholder="Search for a place..." [formControl]="searchControl"/>
+              <input type="text" class="sp-input" placeholder="Search for a place..." [formControl]="searchControl" />
               <div class="sp-spinner" *ngIf="isLoading"></div>
               <ul class="sp-suggestions" *ngIf="suggestions.length">
                 <li *ngFor="let place of suggestions; trackBy: trackByFn" (click)="selectPlace(place)">
@@ -302,7 +327,7 @@
       </div>
     </div>
 
-    <div class="sp-modal-footer">
+    <!-- <div class="sp-modal-footer">
       <button class="btn-ghost" (click)="closeAddModal()">Cancel</button>
       <button class="btn-primary"
               (click)="addServiceProvider()"
@@ -311,6 +336,19 @@
           <polyline points="20 6 9 17 4 12"/>
         </svg>
         Submit Provider
+      </button>
+    </div> -->
+
+    <div class="sp-modal-footer">
+      <button class="btn-ghost" [disabled]="addLoading" (click)="closeAddModal()">Cancel</button>
+      <button class="btn-primary" (click)="addServiceProvider()"
+        [disabled]="addServiceProviderForm.invalid || !file1 || addLoading">
+        <svg *ngIf="!addLoading" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="20 6 9 17 4 12" />
+        </svg>
+        <div class="spinner" *ngIf="addLoading"></div>
+        <span *ngIf="!addLoading">Submit Provider</span>
+        <span *ngIf="addLoading">Adding...</span>
       </button>
     </div>
 
@@ -334,34 +372,60 @@
         <div class="sp-section-title">Select Services</div>
         <div class="sp-service-bg">
           <div class="sp-head-grid">
-            <div class="sp-head-item" *ngFor="let head of headServices">
+            <!-- <div class="sp-head-item" *ngFor="let head of headServices">
               <div class="sp-head-item-header">
                 <label class="sp-chip-label">
-                  <input type="checkbox"
-                         [value]="head._id"
-                         [checked]="HeadServiceIds?.includes(head._id) || false"
-                         (change)="onselectHead(head._id, head.serviceCategoryName, head.serviceImage, $event)"/>
+                  <input type="checkbox" [value]="head._id" [checked]="HeadServiceIds?.includes(head._id) || false"
+                    (change)="onselectHead(head._id, head.serviceCategoryName, head.serviceImage, $event)" />
                   {{ head.serviceCategoryName }}
                 </label>
-                <button class="sp-dropdown-btn"
-                        *ngIf="UpdateSubServicesMap[head._id]?.length"
-                        (click)="toggleUpdateDropdown(head._id)"
-                        [class.open]="updateOpenDropdowns[head._id]">
+                <button class="sp-dropdown-btn" *ngIf="UpdateSubServicesMap[head._id]?.length"
+                  (click)="toggleUpdateDropdown(head._id)" [class.open]="updateOpenDropdowns[head._id]">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <polyline points="6 9 12 15 18 9"/>
+                    <polyline points="6 9 12 15 18 9" />
                   </svg>
                 </button>
               </div>
-              <div class="sp-sub-area"
-                   *ngIf="UpdateSubServicesMap[head._id]?.length && updateOpenDropdowns[head._id]">
+              <div class="sp-sub-area" *ngIf="UpdateSubServicesMap[head._id]?.length && updateOpenDropdowns[head._id]">
                 <div class="sp-sub-area-inner">
                   <span class="sp-sub-label">Sub-services</span>
                   <div class="sp-sub-chips">
                     <label class="sp-sub-chip" *ngFor="let sub of UpdateSubServicesMap[head._id]">
-                      <input type="checkbox"
-                             [value]="sub.id"
-                             [checked]="SubServicesIds?.includes(sub.id) || false"
-                             (change)="onselectSub(head._id, sub.id, $event)"/>
+                      <input type="checkbox" [value]="sub.id" [checked]="SubServicesIds?.includes(sub.id) || false"
+                        (change)="onselectSub(head._id, sub.id, $event)" />
+                      {{ sub.name }}
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div> -->
+            <div class="sp-head-item" *ngFor="let head of headServices">
+              <div class="sp-head-item-header">
+                <label class="sp-chip-label">
+                  <input type="checkbox" [value]="head._id" [checked]="HeadServiceIds?.includes(head._id) || false"
+                    (change)="onselectHead(head._id, head.serviceCategoryName, head.serviceImage, $event)" />
+                  {{ head.serviceCategoryName }}
+                </label>
+
+                <!-- Loader for sub-services in edit mode -->
+                <div class="sp-sub-loader" *ngIf="updateSubServiceLoading && UpdateHeadId === head._id">
+                  <div class="spinner-small"></div>
+                </div>
+
+                <button class="sp-dropdown-btn" *ngIf="UpdateSubServicesMap[head._id]?.length"
+                  (click)="toggleUpdateDropdown(head._id)" [class.open]="updateOpenDropdowns[head._id]">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="6 9 12 15 18 9" />
+                  </svg>
+                </button>
+              </div>
+              <div class="sp-sub-area" *ngIf="UpdateSubServicesMap[head._id]?.length && updateOpenDropdowns[head._id]">
+                <div class="sp-sub-area-inner">
+                  <span class="sp-sub-label">Sub-services</span>
+                  <div class="sp-sub-chips">
+                    <label class="sp-sub-chip" *ngFor="let sub of UpdateSubServicesMap[head._id]">
+                      <input type="checkbox" [value]="sub.id" [checked]="SubServicesIds?.includes(sub.id) || false"
+                        (change)="onselectSub(head._id, sub.id, $event)" />
                       {{ sub.name }}
                     </label>
                   </div>
@@ -379,85 +443,86 @@
         <div class="sp-form-row">
           <div class="sp-form-field">
             <label>First Name <span class="sp-req">*</span></label>
-            <input type="text" class="sp-input" placeholder="First name" [(ngModel)]="FirstName"/>
+            <input type="text" class="sp-input" placeholder="First name" [(ngModel)]="FirstName" />
           </div>
           <div class="sp-form-field">
             <label>Last Name <span class="sp-req">*</span></label>
-            <input type="text" class="sp-input" placeholder="Last name" [(ngModel)]="LastName"/>
+            <input type="text" class="sp-input" placeholder="Last name" [(ngModel)]="LastName" />
           </div>
         </div>
 
         <div class="sp-form-field sp-full-field">
           <label>Provider Photo</label>
           <div class="sp-img-prev" *ngIf="imagePreviewUrlforupdate">
-            <img [src]="imagePreviewUrlforupdate" alt="Preview"/>
+            <img [src]="imagePreviewUrlforupdate" alt="Preview" />
           </div>
           <label for="inputFile2" class="sp-upload">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
-              <polyline points="17 8 12 3 7 8"/>
-              <line x1="12" y1="3" x2="12" y2="15"/>
+              <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
+              <polyline points="17 8 12 3 7 8" />
+              <line x1="12" y1="3" x2="12" y2="15" />
             </svg>
             <span>{{ imageName2 || 'Click to change photo' }}</span>
-            <input type="file" id="inputFile2" (change)="updateServiceProviderImage($event)" style="display:none"/>
+            <input type="file" id="inputFile2" (change)="updateServiceProviderImage($event)" style="display:none" />
           </label>
         </div>
 
         <div class="sp-form-row">
           <div class="sp-form-field">
             <label>Street <span class="sp-req">*</span></label>
-            <input type="text" class="sp-input" placeholder="Street address" [(ngModel)]="Street"/>
+            <input type="text" class="sp-input" placeholder="Street address" [(ngModel)]="Street" />
           </div>
           <div class="sp-form-field">
             <label>City <span class="sp-req">*</span></label>
-            <input type="text" class="sp-input" placeholder="City" [(ngModel)]="City"/>
+            <input type="text" class="sp-input" placeholder="City" [(ngModel)]="City" />
           </div>
         </div>
 
         <div class="sp-form-row">
           <div class="sp-form-field">
             <label>State <span class="sp-req">*</span></label>
-            <input type="text" class="sp-input" placeholder="State" [(ngModel)]="State"/>
+            <input type="text" class="sp-input" placeholder="State" [(ngModel)]="State" />
           </div>
           <div class="sp-form-field">
             <label>Country <span class="sp-req">*</span></label>
-            <input type="text" class="sp-input" placeholder="Country" [(ngModel)]="Country"/>
+            <input type="text" class="sp-input" placeholder="Country" [(ngModel)]="Country" />
           </div>
         </div>
 
         <div class="sp-form-row">
           <div class="sp-form-field">
             <label>Postal Code <span class="sp-req">*</span></label>
-            <input type="text" class="sp-input" placeholder="Postal code" [(ngModel)]="PostalCode"/>
+            <input type="text" class="sp-input" placeholder="Postal code" [(ngModel)]="PostalCode" />
           </div>
           <div class="sp-form-field">
             <label>Email <span class="sp-req">*</span></label>
-            <input type="email" class="sp-input" placeholder="Email address" [(ngModel)]="Email"/>
+            <input type="email" class="sp-input" placeholder="Email address" [(ngModel)]="Email" />
           </div>
         </div>
 
         <div class="sp-form-row">
           <div class="sp-form-field">
             <label>Phone No <span class="sp-req">*</span></label>
-            <input type="text" class="sp-input" placeholder="Phone number" [(ngModel)]="Phone"/>
+            <input type="text" class="sp-input" placeholder="Phone number" [(ngModel)]="Phone" />
           </div>
           <div class="sp-form-field">
             <label>PAN Card No <span class="sp-req">*</span></label>
-            <input type="text" class="sp-input" placeholder="PAN card number" [(ngModel)]="PanCardNo"/>
+            <input type="text" class="sp-input" placeholder="PAN card number" [(ngModel)]="PanCardNo" />
           </div>
         </div>
 
         <div class="sp-form-row">
           <div class="sp-form-field">
             <label>GST No <span class="sp-req">*</span></label>
-            <input type="text" class="sp-input" placeholder="GST number" [(ngModel)]="GstNo"/>
+            <input type="text" class="sp-input" placeholder="GST number" [(ngModel)]="GstNo" />
           </div>
         </div>
 
         <div class="sp-form-field sp-full-field">
           <label>Google Location <span class="sp-req">*</span></label>
           <div class="sp-location-wrap">
-            <input type="text" class="sp-input" placeholder="Search for a place..." [formControl]="UpdateSearchControl"/>
+            <input type="text" class="sp-input" placeholder="Search for a place..."
+              [formControl]="UpdateSearchControl" />
             <div class="sp-spinner" *ngIf="UpdateIsLoading"></div>
             <ul class="sp-suggestions" *ngIf="UpdateSuggestions.length">
               <li *ngFor="let place of UpdateSuggestions; trackBy: trackByFn" (click)="selectPlace(place)">
@@ -470,7 +535,7 @@
       </div>
     </div>
 
-    <div class="sp-modal-footer">
+    <!-- <div class="sp-modal-footer">
       <button class="btn-ghost" (click)="closeEditModal()">Cancel</button>
       <button class="btn-primary" (click)="UpdateServiceProviderLast()">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -478,7 +543,17 @@
         </svg>
         Save Changes
       </button>
+    </div> -->
+    <div class="sp-modal-footer">
+      <button class="btn-ghost" [disabled]="updateLoading" (click)="closeEditModal()">Cancel</button>
+      <button class="btn-primary" (click)="UpdateServiceProviderLast()" [disabled]="updateLoading">
+        <svg *ngIf="!updateLoading" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="20 6 9 17 4 12" />
+        </svg>
+        <div class="spinner" *ngIf="updateLoading"></div>
+        <span *ngIf="!updateLoading">Save Changes</span>
+        <span *ngIf="updateLoading">Saving...</span>
+      </button>
     </div>
-
   </div>
 </div>

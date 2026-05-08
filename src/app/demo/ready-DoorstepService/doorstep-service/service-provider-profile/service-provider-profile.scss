@@ -1106,3 +1106,72 @@ img.avatar-img {
 .avatar-img {
   margin-top: 50px;
 }
+
+.contact-strip {
+  display: flex;
+  gap: 0;
+  border-top: 1px solid $slate-100;
+  flex-wrap: wrap;
+
+  .contact-chip {
+    display: flex;
+    align-items: center;
+    gap: .85rem;
+    padding: 1rem 1.5rem;
+    flex: 1 1 200px;  // Changed from just "flex: 1"
+    min-width: 200px;
+    border-right: 1px solid $slate-100;
+    transition: background .15s;
+
+    &:last-child {
+      border-right: none;
+    }
+
+    // Add this media query for mobile
+    @media (max-width: 768px) {
+      flex: 1 1 100%;  // Full width on mobile
+      border-right: none;
+      border-bottom: 1px solid $slate-100;
+      
+      &:last-child {
+        border-bottom: none;
+      }
+    }
+
+    &:hover {
+      background: $slate-50;
+    }
+
+    .chip-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: $radius-sm;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+
+      svg {
+        width: 18px;  // Slightly larger
+        height: 18px;
+      }
+      // ... rest of your icon styles
+    }
+
+    .chip-label {
+      font-size: .7rem;  // Slightly larger
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      color: $slate-400;
+      margin-bottom: .2rem;  // Slightly more space
+    }
+
+    .chip-value {
+      font-size: .9rem;  // Slightly larger
+      font-weight: 600;
+      color: $slate-800;
+      word-break: break-word;  // Prevent overflow
+      max-width: 100%;  // Ensure text wraps
+    }
+  }
+}

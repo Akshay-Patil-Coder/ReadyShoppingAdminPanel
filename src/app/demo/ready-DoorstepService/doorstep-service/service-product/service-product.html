@@ -1,19 +1,22 @@
 <div class="card border-1">
   <div class="card-body">
-    <h5 class="mb-4 text-start">Service Products</h5>
 
-    <!-- Add Product Button -->
-    <div class="row">
-      <div class="col-md-12 d-flex justify-content-end">
-        <button class="btn btn-primary" (click)="addProduct()">
-          + Add Product
-        </button>
-      </div>
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+      <h5 class="mb-0">Service Products</h5>
+
+      <button class="btn btn-primary" (click)="addProduct()">
+        <i class="fas fa-plus me-2"></i>
+        Add Product
+      </button>
+
     </div>
 
     <!-- Search -->
-    <div class="row mt-3">
+    <div class="row mt-4">
       <div class="col-md-4">
+
         <input
           type="text"
           class="form-control"
@@ -21,71 +24,174 @@
           [(ngModel)]="searchText"
           (input)="filterProducts()"
         />
+
       </div>
     </div>
 
-    <!-- Product List Table -->
-    <div class="table-responsive mt-4">
-      <table class="table table-bordered text-center">
-        <thead class="table-light">
-          <tr>
-            <th>Sr No</th>
-            <th>Service Category Name</th>
-            <th>Service Provider Name</th>
-            <th>Service Product Name</th>
-            <th>Action</th>
-          </tr>
-        </thead>
+    <!-- Product Cards -->
+    <div class="row mt-4 g-4">
 
-        <tbody>
-          <tr *ngFor="let product of paginatedProducts; let i = index">
-            <td>{{ (currentPage - 1) * itemsPerPage + i + 1 }}</td>
-            <td>{{ product?.SubServices?.[0]?.serviceCategoryName || '-' }}</td>
-            <td>{{ product?.Providers?.[0]?.FirstName || '' }} {{ product?.Providers?.[0]?.LastName || '' }}</td>
-            <td>{{ product?.ServiceName || '-' }}</td>
+      <div
+        class="col-12 col-md-6 col-xl-4"
+        *ngFor="let product of paginatedProducts; let i = index"
+      >
 
-            <!-- 3 dots action menu -->
-            <td>
-              <div ngbDropdown container="body">
-                <button class="btn btn-light border-0" ngbDropdownToggle>⋮</button>
-                <div ngbDropdownMenu>
-                  <button class="dropdown-item" (click)="editProduct(product._id)">
-                    Edit
-                  </button>
-                  <button class="dropdown-item text-danger" (click)="onClickDeleteProduct(product._id)">
-                    Delete
-                  </button>
-                </div>
+        <div class="service-card">
+
+          <!-- Top -->
+          <div class="service-card-top">
+
+            <div class="service-index">
+              #{{ (currentPage - 1) * itemsPerPage + i + 1 }}
+            </div>
+
+            <!-- Action -->
+            <div ngbDropdown container="body">
+
+              <button
+                class="action-btn"
+                ngbDropdownToggle
+              >
+                ⋮
+              </button>
+
+              <div ngbDropdownMenu>
+
+                <button
+                  class="dropdown-item"
+                  (click)="editProduct(product._id)"
+                >
+                  Edit
+                </button>
+
+                <button
+                  class="dropdown-item text-danger"
+                  (click)="onClickDeleteProduct(product._id)"
+                >
+                  Delete
+                </button>
+
               </div>
-            </td>
-          </tr>
 
-          <tr *ngIf="paginatedProducts.length === 0">
-            <td colspan="5" class="text-muted">No Products Found</td>
-          </tr>
-        </tbody>
-      </table>
+            </div>
+
+          </div>
+
+          <!-- Category -->
+          <div class="category-badge">
+            {{ product?.SubServices?.[0]?.serviceCategoryName || '-' }}
+          </div>
+
+          <!-- Service Name -->
+          <h4 class="service-name">
+            {{ product?.ServiceName || '-' }}
+          </h4>
+
+          <!-- Provider -->
+          <div class="provider-section">
+
+            <!-- Avatar -->
+            <div class="provider-avatar">
+
+              {{
+                (
+                  product?.Providers?.[0]?.FirstName ||
+                  'S'
+                ).charAt(0)
+              }}
+
+            </div>
+
+            <!-- Info -->
+            <div class="provider-info">
+
+              <span class="provider-label">
+                Service Provider
+              </span>
+
+              <h6>
+
+                {{ product?.Providers?.[0]?.FirstName || '' }}
+
+                {{ product?.Providers?.[0]?.LastName || '' }}
+
+              </h6>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Empty -->
+      <div
+        class="col-12"
+        *ngIf="paginatedProducts.length === 0"
+      >
+
+        <div class="empty-card">
+          No Products Found
+        </div>
+
+      </div>
+
     </div>
 
     <!-- Pagination -->
-    <nav *ngIf="totalPages > 1">
+    <nav *ngIf="totalPages > 1" class="mt-4">
+
       <ul class="pagination justify-content-center">
-        <li class="page-item" [class.disabled]="currentPage === 1">
-          <button class="page-link" (click)="changePage(currentPage - 1)">Previous</button>
+
+        <!-- Prev -->
+        <li
+          class="page-item"
+          [class.disabled]="currentPage === 1"
+        >
+
+          <button
+            class="page-link"
+            (click)="changePage(currentPage - 1)"
+          >
+            Previous
+          </button>
+
         </li>
 
+        <!-- Pages -->
         <li
           class="page-item"
           *ngFor="let page of pages"
           [class.active]="page === currentPage"
         >
-          <button class="page-link" (click)="changePage(page)">{{ page }}</button>
+
+          <button
+            class="page-link"
+            (click)="changePage(page)"
+          >
+            {{ page }}
+          </button>
+
         </li>
 
-        <li class="page-item" [class.disabled]="currentPage === totalPages">
-          <button class="page-link" (click)="changePage(currentPage + 1)">Next</button>
+        <!-- Next -->
+        <li
+          class="page-item"
+          [class.disabled]="currentPage === totalPages"
+        >
+
+          <button
+            class="page-link"
+            (click)="changePage(currentPage + 1)"
+          >
+            Next
+          </button>
+
         </li>
+
       </ul>
+
     </nav>
 
   </div>

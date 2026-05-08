@@ -854,3 +854,137 @@ $radius-xl:  16px;
   .sp-upload-box { padding: 18px; }
   .sp-image-grid { grid-template-columns: repeat(3, 1fr); }
 }
+
+// ─────────────────────────────
+// SERVICE CARD GRID
+// ─────────────────────────────
+
+.sp-service-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 18px;
+  padding: 1.2rem;
+}
+
+.sp-service-card {
+  background: $white;
+  border: 1px solid $primary-border;
+  border-radius: 18px;
+  overflow: hidden;
+  transition: all 0.25s ease;
+  box-shadow: 0 4px 14px rgba(26, 107, 85, 0.06);
+
+  &:hover {
+    transform: translateY(-4px);
+    border-color: $primary;
+    box-shadow: 0 14px 32px rgba(26, 107, 85, 0.14);
+  }
+}
+
+// Top
+.sp-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px;
+}
+
+.sp-provider-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  h4 {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 700;
+    color: $primary-text;
+  }
+
+  span {
+    font-size: 11px;
+    color: $gray-400;
+  }
+}
+
+.sp-card-actions {
+  display: flex;
+  gap: 6px;
+}
+
+// Image
+.sp-service-image {
+  width: 100%;
+  height: 180px;
+  background: $gray-100;
+  overflow: hidden;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.sp-no-image {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: $gray-400;
+  font-size: 13px;
+}
+
+// Content
+.sp-card-content {
+  padding: 14px;
+}
+
+.sp-service-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: $primary-text;
+  margin-bottom: 6px;
+}
+
+.sp-service-desc {
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: $gray-600;
+  margin-bottom: 14px;
+  min-height: 40px;
+}
+
+.sp-service-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sp-price {
+  font-size: 18px;
+  font-weight: 800;
+  color: $primary;
+}
+
+.sp-time {
+  background: $primary-light;
+  color: $primary;
+  border: 1px solid $primary-border;
+  padding: 5px 10px;
+  border-radius: 30px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+@media (max-width: 640px) {
+  .sp-service-grid {
+    grid-template-columns: 1fr;
+    padding: 0.8rem;
+  }
+
+  .sp-service-image {
+    height: 160px;
+  }
+}

@@ -102,7 +102,7 @@
                             <label class="sp-label">Service Duration</label>
                             <div class="sp-input-row">
                                 <input type="number" class="sp-input sp-input-affixed" formControlName="serviceTime"
-                                    placeholder="60" min="1"  (keypress)="preventNegative($event)">
+                                    placeholder="60" min="1" (keypress)="preventNegative($event)">
                                 <span class="sp-affix sp-affix-right">mins</span>
                             </div>
                         </div>
@@ -302,97 +302,100 @@
 
 
 <!-- ===== TABLE ===== -->
-<div class="sp-main-card">
+<div class="sp-service-grid">
 
-    <div class="sp-table-topbar">
-        <span class="sp-table-count">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path
-                    d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
-            </svg>
-            {{ filteredProducts.length }} services listed
-        </span>
-    </div>
+  <div class="sp-service-card"
+       *ngFor="let product of paginatedProducts; let i = index">
 
-    <div class="sp-table-wrap">
-        <table class="sp-table">
-            <thead>
-                <tr>
-                    <th style="width:50px">#</th>
-                    <th>Category</th>
-                    <th>Provider</th>
-                    <th>Service Name</th>
-                    <th style="width:90px; text-align:center">Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr class="sp-table-row" *ngFor="let product of paginatedProducts; let i = index">
-                    <td class="sp-td-num">{{ (currentPage - 1) * itemsPerPage + i + 1 }}</td>
-                    <td><span class="sp-cat-badge">{{ product?.SubServices?.[0]?.serviceCategoryName || '—' }}</span>
-                    </td>
-                    <td>
-                        <div class="sp-provider-cell">
-                            <div class="sp-avatar">{{ (product?.Providers?.[0]?.FirstName || '?')[0] }}</div>
-                            <span>{{ product?.Providers?.[0]?.FirstName || '' }} {{ product?.Providers?.[0]?.LastName ||
-                                '' }}</span>
-                        </div>
-                    </td>
-                    <!-- <td class="sp-service-name">{{ product?.ServiceName || '—' }}</td> -->
-                     <td class="sp-service-name">
-  {{ limitWords(product?.ServiceName, 15) }}
-</td>
-                    <td>
-                        <div class="sp-action-wrap">
-                            <button class="sp-img-btn icon-only" title="Edit" (click)="editProduct(product._id)">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2">
-                                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
-                                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
-                                </svg>
-                            </button>
-                            <button class="sp-img-btn icon-only delete" title="Delete"
-                                (click)="onClickDeleteProduct(product._id)">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2">
-                                    <polyline points="3 6 5 6 21 6" />
-                                    <path d="M19 6l-1 14H6L5 6" />
-                                    <path d="M10 11v6" />
-                                    <path d="M14 11v6" />
-                                    <path d="M9 6V4h6v2" />
-                                </svg>
-                            </button>
-                        </div>
-                    </td>
-                </tr>
+    <!-- Top -->
+    <div class="sp-card-top">
 
-                <tr *ngIf="paginatedProducts.length === 0">
-                    <td colspan="5" class="sp-empty-row">
-                        <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#a8d5c5" stroke-width="1.5">
-                            <path
-                                d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
-                        </svg>
-                        <p>No services found</p>
-                        <span>Add a service to get started</span>
-                    </td>
-                </tr>
-            </tbody>
-        </table>
-    </div>
+      <div class="sp-provider-info">
+        <div class="sp-avatar">
+          {{ (product?.Providers?.[0]?.FirstName || '?')[0] }}
+        </div>
 
-    <!-- Pagination -->
-    <div class="sp-pagination" *ngIf="totalPages > 1">
-        <button class="sp-page-btn" (click)="changePage(currentPage - 1)" [disabled]="currentPage === 1">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                <polyline points="15 18 9 12 15 6" />
-            </svg>
+        <div>
+          <h4>
+            {{ product?.Providers?.[0]?.FirstName || '' }}
+            {{ product?.Providers?.[0]?.LastName || '' }}
+          </h4>
+
+          <span>
+            {{ product?.SubServices?.[0]?.serviceCategoryName || 'Category' }}
+          </span>
+        </div>
+      </div>
+
+      <div class="sp-card-actions">
+
+        <button class="sp-img-btn icon-only"
+                title="Edit"
+                (click)="editProduct(product._id)">
+          <svg width="14" height="14" viewBox="0 0 24 24"
+               fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+          </svg>
         </button>
-        <button class="sp-page-btn" *ngFor="let p of pages" [class.active]="p === currentPage"
-            (click)="changePage(p)">{{ p }}</button>
-        <button class="sp-page-btn" (click)="changePage(currentPage + 1)" [disabled]="currentPage === totalPages">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                <polyline points="9 18 15 12 9 6" />
-            </svg>
+
+        <button class="sp-img-btn icon-only delete"
+                title="Delete"
+                (click)="onClickDeleteProduct(product._id)">
+          <svg width="14" height="14" viewBox="0 0 24 24"
+               fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="3 6 5 6 21 6"/>
+            <path d="M19 6l-1 14H6L5 6"/>
+            <path d="M10 11v6"/>
+            <path d="M14 11v6"/>
+            <path d="M9 6V4h6v2"/>
+          </svg>
         </button>
+
+      </div>
+
     </div>
+
+    <!-- Image -->
+    <div class="sp-service-image">
+
+      <img *ngIf="product?.serviceImages?.length"
+           [src]="serviceProductImage + product.serviceImages[0]"
+           alt="service">
+
+      <div class="sp-no-image"
+           *ngIf="!product?.serviceImages?.length">
+        No Image
+      </div>
+
+    </div>
+
+    <!-- Content -->
+    <div class="sp-card-content">
+
+      <h3 class="sp-service-title">
+        {{ limitWords(product?.ServiceName, 8) }}
+      </h3>
+
+      <p class="sp-service-desc">
+        {{ limitWords(product?.service_description, 18) }}
+      </p>
+
+      <div class="sp-service-bottom">
+
+        <div class="sp-price">
+          ₹{{ product?.service_base_price || 0 }}
+        </div>
+
+        <div class="sp-time"
+             *ngIf="product?.serviceTime">
+          {{ product?.serviceTime }} mins
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
 
 </div>

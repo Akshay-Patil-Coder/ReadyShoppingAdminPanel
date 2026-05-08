@@ -1,6 +1,6 @@
 <div class="card border-0 shadow-sm mb-4">
     <div class="card-body d-flex justify-content-end">
-        <button type="button" class="btn btn-primary" (click)="showupadatemodal()">
+        <button type="button" class="btn btn-primary" (click)="showupadatemodal()" [disabled]="isLoading">
             <i class="fas fa-plus me-2"></i>Add New Product Service
         </button>
     </div>
@@ -23,23 +23,45 @@
             <!-- Head Category -->
             <div class="col-md-6">
                 <label class="form-label fw-semibold">Select Head Category</label>
-                <select class="form-select" formControlName="headCategoryId" (change)="onHeadCategoryChange($event)">
-                    <option value="">Select Head Category</option>
-                    <option *ngFor="let head of headCategories" [value]="head._id">
-                        {{ head.categoryName }}
-                    </option>
-                </select>
+                
+                <!-- Edit mode: Readonly display -->
+                <div *ngIf="isEdit; else headCategorySelect">
+                    <input type="text" class="form-control" 
+                           [value]="getHeadCategoryName(serviceForm.value.headCategoryId)" 
+                           readonly disabled>
+                </div>
+                
+                <!-- Add mode: Dropdown -->
+                <ng-template #headCategorySelect>
+                    <select class="form-select" formControlName="headCategoryId" (change)="onHeadCategoryChange($event)">
+                        <option value="">Select Head Category</option>
+                        <option *ngFor="let head of headCategories" [value]="head._id">
+                            {{ head.categoryName }}
+                        </option>
+                    </select>
+                </ng-template>
             </div>
 
             <!-- Sub Category -->
             <div class="col-md-6">
                 <label class="form-label fw-semibold">Select Sub Category</label>
-                <select class="form-select" formControlName="subCategoryId">
-                    <option value="">Select Sub Category</option>
-                    <option *ngFor="let leaf of leafCategories" [value]="leaf._id">
-                        {{ leaf.categoryName }}
-                    </option>
-                </select>
+                
+                <!-- Edit mode: Readonly display -->
+                <div *ngIf="isEdit; else subCategorySelect">
+                    <input type="text" class="form-control" 
+                           [value]="getSubCategoryName(serviceForm.value.subCategoryId)" 
+                           readonly disabled>
+                </div>
+                
+                <!-- Add mode: Dropdown -->
+                <ng-template #subCategorySelect>
+                    <select class="form-select" formControlName="subCategoryId">
+                        <option value="">Select Sub Category</option>
+                        <option *ngFor="let leaf of leafCategories" [value]="leaf._id">
+                            {{ leaf.categoryName }}
+                        </option>
+                    </select>
+                </ng-template>
             </div>
 
             <!-- Service Name -->
@@ -72,7 +94,6 @@
                     </div>
                 </div>
 
-
                 <button type="button" class="btn btn-outline-primary btn-sm" (click)="addPoint()">
                     + Add More Point
                 </button>
@@ -85,11 +106,11 @@
 
                 <div class="image-preview-container mt-2">
                     <div *ngFor="let img of selectedImages; let i = index" class="preview-box position-relative">
-                        <img [src]="img.preview" class="preview-img">
-                        <button type="button" class="btn btn-danger btn-sm img-remove-btn"
-                            (click)="deleteServiceImage(service, img)">
+                        <img [src]="img.preview" class="preview-img" (error)="onImageError($event)">
+                        <button type="button" class="btn btn-danger btn-sm img-remove-btn" (click)="removeImage(i)">
                             <i class="fa-solid fa-xmark"></i>
                         </button>
+                        <span *ngIf="img.isExisting" class="existing-badge">Existing</span>
                     </div>
                 </div>
             </div>
@@ -98,8 +119,11 @@
 
         <!-- Modal Action Buttons -->
         <div class="modal-actions">
-            <button class="btn btn-secondary px-4" type="button" (click)="closedialog()">Cancel</button>
-            <button class="btn btn-primary px-4" type="submit">{{ isEdit ? 'Update' : 'Save' }}</button>
+            <button class="btn btn-secondary px-4" type="button" (click)="closedialog()" [disabled]="isSubmitting">Cancel</button>
+            <button class="btn btn-primary px-4" type="submit" [disabled]="isSubmitting">
+                <span *ngIf="isSubmitting" class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                {{ isSubmitting ? (isEdit ? 'Updating...' : 'Saving...') : (isEdit ? 'Update' : 'Save') }}
+            </button>
         </div>
 
     </form>
@@ -113,7 +137,15 @@
     </div>
 
     <div class="card-body table-responsive">
-        <table class="table align-middle">
+        <!-- Loading Overlay -->
+        <div *ngIf="isLoading" class="text-center py-5">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-2 text-muted">Loading services...</p>
+        </div>
+
+        <table class="table align-middle" *ngIf="!isLoading">
             <thead>
                 <tr>
                     <th>SR.NO</th>
@@ -127,11 +159,9 @@
                 <tr *ngFor="let service of services; let i = index">
                     <td>{{ i + 1 }}</td>
                     <td>{{ service.ServiceName || service.name }}</td>
-
                     <td>
                         <i class="fa-solid fa-eye text-primary cursor-pointer" (click)="openImageModal(service)"></i>
                     </td>
-
                     <td class="text-end">
                         <div ngbDropdown class="d-inline-block">
                             <button class="btn btn-light btn-sm p-1" ngbDropdownToggle>
@@ -141,9 +171,6 @@
                                 <button class="dropdown-item" (click)="editService(service)">
                                     <i class="fa-solid fa-edit me-2"></i>Edit
                                 </button>
-                                <!-- <button class="dropdown-item" (click)="deleteService(service)">
-                                      <i class="fa-solid fa-trash me-2"></i>Delete
-                                  </button> -->
                             </div>
                         </div>
                     </td>
@@ -165,13 +192,25 @@
     </div>
 
     <div class="modal-body text-center">
-        <img [src]="currentImages[currentImageIndex]" (error)="onImageError($event)"
-            class="img-fluid rounded mb-3 preview-large">
+        <div *ngIf="isDeletingImage" class="text-center py-5">
+            <div class="spinner-border text-danger" role="status">
+                <span class="visually-hidden">Deleting...</span>
+            </div>
+            <p class="mt-2">Deleting image...</p>
+        </div>
+        
+        <div *ngIf="!isDeletingImage">
+            <img [src]="currentImages[currentImageIndex]" (error)="onImageError($event)"
+                class="img-fluid rounded mb-3 preview-large">
 
-        <div class="d-flex justify-content-between">
-            <button class="btn btn-outline-primary btn-sm" (click)="prevImage()">Previous</button>
-            <button class="btn btn-outline-danger btn-sm" (click)="deleteCurrentImage()">Delete</button>
-            <button class="btn btn-outline-primary btn-sm" (click)="nextImage()">Next</button>
+            <div class="d-flex justify-content-between">
+                <button class="btn btn-outline-primary btn-sm" (click)="prevImage()">Previous</button>
+                <button class="btn btn-outline-danger btn-sm" (click)="deleteCurrentImage()" [disabled]="isDeletingImage">
+                    <span *ngIf="isDeletingImage" class="spinner-border spinner-border-sm me-1"></span>
+                    Delete
+                </button>
+                <button class="btn btn-outline-primary btn-sm" (click)="nextImage()">Next</button>
+            </div>
         </div>
     </div>
 </ng-template>

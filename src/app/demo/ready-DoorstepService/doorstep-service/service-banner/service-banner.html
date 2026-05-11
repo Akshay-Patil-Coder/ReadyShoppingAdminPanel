@@ -296,95 +296,131 @@
 
                 <!-- Remove Products -->
                 <!-- delete product -->
-                <div *ngIf="productEditTab === 'delete'" class="tab-pane fade show active">
+                <!-- REMOVE PRODUCTS -->
+                <div *ngIf="productEditTab === 'delete'" class="remove-products-wrapper">
 
+                    <!-- PRODUCT LIST -->
                     <div *ngIf="ProductsAlltoDelete && ProductsAlltoDelete.length > 0">
 
-                        <div *ngFor="let product of ProductsAlltoDelete" class="row mb-4">
-                            <div class="col-12">
-                                <div class="card shadow-sm border rounded-3">
+                        <div *ngFor="let product of ProductsAlltoDelete" class="remove-product-card">
 
-                                    <div class="product-card">
-                                        <div class="row align-items-center">
+                            <!-- LEFT -->
+                            <div class="remove-left-section">
 
-                                            <!-- IMAGE -->
-                                            <div class="col-12 col-md-2 text-center">
-                                                <img *ngIf="product.serviceImages?.length > 0; else elseblock"
-                                                    [src]="productImg + product.serviceImages[0]"
-                                                    [alt]="product.ServiceName" class="product-img" />
+                                <!-- IMAGE -->
+                                <div class="remove-image-box">
 
-                                                <ng-template #elseblock>
-                                                    <img src="../../../assets/default/image-not-found.jpg"
-                                                        class="product-img" />
-                                                </ng-template>
-                                            </div>
+                                    <img *ngIf="product.serviceImages?.length > 0; else noImage"
+                                        [src]="productImg + product.serviceImages[0]"
+                                        class="remove-product-img" />
 
-                                            <!-- DETAILS -->
-                                            <div class="col-12 col-md-4">
-                                                <h5 class="title">{{ product.ServiceName }}</h5>
+                                    <ng-template #noImage>
+                                        <img src="../../../assets/default/image-not-found.jpg"
+                                            class="remove-product-img" />
+                                    </ng-template>
 
-                                                <!-- Provider -->
-                                                <p class="sub-text" *ngIf="product.Providers?.length > 0">
-                                                    👤 {{product.Providers[0].FirstName}}
-                                                    {{product.Providers[0].LastName}}
-                                                </p>
+                                </div>
 
-                                                <!-- ✅ FIXED SUB SERVICE -->
-                                                <p class="sub-text" *ngIf="product.SubServices?.length > 0">
-                                                    📂 {{product.SubServices[0].serviceCategoryName}}
-                                                </p>
+                                <!-- DETAILS -->
+                                <div class="remove-details">
 
-                                                <p class="sub-text">⏱ {{ product.serviceTime }} mins</p>
+                                    <div class="remove-top-row">
 
-                                                <p class="desc">
-                                                    {{ product.service_description }}
-                                                </p>
-                                            </div>
+                                        <h4 class="remove-title">
+                                            {{ product.ServiceName }}
+                                        </h4>
 
-                                            <!-- PARTS -->
-                                            <div class="col-12 col-md-3" *ngIf="product.service_parts?.length">
+                                        <div class="remove-price">
+                                            ₹{{ product.service_base_price }}
+                                        </div>
 
-                                                <h6 class="parts-title">Service Parts</h6>
+                                    </div>
 
-                                                <div class="parts-list">
-                                                    <div *ngFor="let entry of product.service_parts">
-                                                        {{ entry.partName }} :
-                                                        <span>₹{{ entry.partPrice }}</span>
-                                                    </div>
-                                                </div>
-                                            </div>
+                                    <!-- INFO -->
+                                    <div class="remove-info-row">
 
-                                            <!-- PRICE + DELETE -->
-                                            <div class="col-12 col-md-3 text-center action-section">
+                                        <span *ngIf="product.Providers?.length > 0">
+                                            👤
+                                            {{product.Providers[0].FirstName}}
+                                            {{product.Providers[0].LastName}}
+                                        </span>
 
-                                                <div class="price">
-                                                    ₹{{ product.service_base_price }}
-                                                </div>
+                                        <span *ngIf="product.SubServices?.length > 0">
+                                            📂
+                                            {{product.SubServices[0].serviceCategoryName}}
+                                        </span>
 
-                                                <button class="delete-btn"
-                                                    (click)="DeleteProductFromBanner(product._id)">
-                                                    🗑 Delete
-                                                </button>
+                                        <span>
+                                            ⏱ {{ product.serviceTime }} mins
+                                        </span>
+
+                                    </div>
+
+                                    <!-- DESC -->
+                                    <p class="remove-desc">
+                                        {{ product.service_description }}
+                                    </p>
+
+                                    <!-- PARTS -->
+                                    <div class="remove-parts-wrapper" *ngIf="product.service_parts?.length">
+
+                                        <div class="remove-parts-title">
+                                            Service Parts
+                                        </div>
+
+                                        <div class="remove-parts">
+
+                                            <div class="remove-part-chip" *ngFor="let entry of product.service_parts">
+
+                                                {{ entry.partName }}
+
+                                                <span>
+                                                    ₹{{ entry.partPrice }}
+                                                </span>
 
                                             </div>
 
                                         </div>
+
                                     </div>
 
                                 </div>
+
                             </div>
+
+                            <!-- RIGHT -->
+                            <div class="remove-right-section">
+
+                                <button class="remove-product-btn" (click)="DeleteProductFromBanner(product._id)">
+
+                                    <i class="fas fa-trash-alt"></i>
+                                    Remove
+
+                                </button>
+
+                            </div>
+
                         </div>
 
                     </div>
 
-                    <!-- Empty -->
-                    <div *ngIf="!ProductsAlltoDelete || ProductsAlltoDelete.length === 0" class="row">
-                        <div class="col-12 text-center p-4">
-                            <p class="text-muted">No products linked to this banner.</p>
-                        </div>
+                    <!-- EMPTY -->
+                    <div *ngIf="!ProductsAlltoDelete || ProductsAlltoDelete.length === 0" class="empty-remove-state">
+
+                        <div class="empty-icon">📦</div>
+
+                        <h5>No Products Found</h5>
+
+                        <p>
+                            No products linked to this banner yet.
+                        </p>
+
                     </div>
 
                 </div>
+
+
+
             </div>
         </div>
 

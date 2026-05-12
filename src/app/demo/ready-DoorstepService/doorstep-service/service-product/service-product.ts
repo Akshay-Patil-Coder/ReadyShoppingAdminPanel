@@ -9,6 +9,7 @@ import { DialogModule } from 'primeng/dialog';
 import { NgbDropdownModule } from '@ng-bootstrap/ng-bootstrap';
 import { FormsModule } from '@angular/forms';
 import Swal from 'sweetalert2';
+import { Globalservice } from 'src/app/core/global_service/globalservice';
 
 @Component({
   selector: 'app-service-product',
@@ -48,7 +49,8 @@ export class ServiceProduct implements OnInit {
     private toastr: ToastrService,
     private router: Router,
     private categoryService: Categoryservice,
-    private productService: DoorstepProductservice
+    private productService: DoorstepProductservice,
+    private globalservice: Globalservice
   ) {
     this.companyId = localStorage.getItem('companyId');
   }
@@ -90,19 +92,19 @@ export class ServiceProduct implements OnInit {
   // ─── Search & Filter ─────────────────────────────────────────────────────────
 
 
-filterProducts() {
-  const query = this.searchText.toLowerCase().trim();
+  filterProducts() {
+    const query = this.searchText.toLowerCase().trim();
 
-  this.filteredProducts = this.productList.filter(product =>
-    (product.ServiceName || '').toLowerCase().includes(query) ||
-    (product?.SubServices?.[0]?.serviceCategoryName || '').toLowerCase().includes(query) ||
-    (product?.Providers?.[0]?.FirstName || '').toLowerCase().includes(query) ||
-    (product?.Providers?.[0]?.LastName || '').toLowerCase().includes(query)
-  );
+    this.filteredProducts = this.productList.filter(product =>
+      (product.ServiceName || '').toLowerCase().includes(query) ||
+      (product?.SubServices?.[0]?.serviceCategoryName || '').toLowerCase().includes(query) ||
+      (product?.Providers?.[0]?.FirstName || '').toLowerCase().includes(query) ||
+      (product?.Providers?.[0]?.LastName || '').toLowerCase().includes(query)
+    );
 
-  this.currentPage = 1;
-  this.updatePagination();
-}
+    this.currentPage = 1;
+    this.updatePagination();
+  }
   // ─── Category Dropdown ───────────────────────────────────────────────────────
 
   onCategoryChange(selectedValue: any) {

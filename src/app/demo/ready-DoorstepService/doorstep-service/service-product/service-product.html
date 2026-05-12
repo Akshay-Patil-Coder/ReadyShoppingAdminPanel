@@ -17,59 +17,57 @@
     <div class="row mt-4">
       <div class="col-md-4">
 
-        <input
-          type="text"
-          class="form-control"
-          placeholder="Search by name, category or provider..."
-          [(ngModel)]="searchText"
-          (input)="filterProducts()"
-        />
+        <input type="text" class="form-control" placeholder="Search by name, category or provider..."
+          [(ngModel)]="searchText" (input)="filterProducts()" />
 
       </div>
     </div>
 
     <!-- Product Cards -->
+    <!-- Product Cards -->
     <div class="row mt-4 g-4">
 
-      <div
-        class="col-12 col-md-6 col-xl-4"
-        *ngFor="let product of paginatedProducts; let i = index"
-      >
+      <div class="col-12 col-md-6 col-xl-4" *ngFor="let product of paginatedProducts; let i = index">
 
         <div class="service-card">
 
-          <!-- Top -->
-          <div class="service-card-top">
+          <!-- IMAGE -->
+          <div class="service-image-wrapper">
 
-            <div class="service-index">
-              #{{ (currentPage - 1) * itemsPerPage + i + 1 }}
+            <img *ngIf="product?.serviceImages?.length"
+              [src]="globalservice.serviceProductImage + product.serviceImages[0]" alt="service-image"
+              class="service-image" />
+
+            <!-- No Image -->
+            <div *ngIf="!product?.serviceImages?.length" class="service-image-placeholder">
+              No Image
             </div>
 
-            <!-- Action -->
-            <div ngbDropdown container="body">
+            <!-- TOP -->
+            <div class="service-card-top">
 
-              <button
-                class="action-btn"
-                ngbDropdownToggle
-              >
-                ⋮
-              </button>
+              <div class="service-index">
+                #{{ (currentPage - 1) * itemsPerPage + i + 1 }}
+              </div>
 
-              <div ngbDropdownMenu>
+              <!-- ACTION -->
+              <div ngbDropdown container="body">
 
-                <button
-                  class="dropdown-item"
-                  (click)="editProduct(product._id)"
-                >
-                  Edit
+                <button class="action-btn" ngbDropdownToggle>
+                  ⋮
                 </button>
 
-                <button
-                  class="dropdown-item text-danger"
-                  (click)="onClickDeleteProduct(product._id)"
-                >
-                  Delete
-                </button>
+                <div ngbDropdownMenu>
+
+                  <button class="dropdown-item" (click)="editProduct(product._id)">
+                    Edit
+                  </button>
+
+                  <button class="dropdown-item text-danger" (click)="onClickDeleteProduct(product._id)">
+                    Delete
+                  </button>
+
+                </div>
 
               </div>
 
@@ -77,45 +75,61 @@
 
           </div>
 
-          <!-- Category -->
-          <div class="category-badge">
-            {{ product?.SubServices?.[0]?.serviceCategoryName || '-' }}
-          </div>
+          <!-- BODY -->
+          <div class="service-card-body">
 
-          <!-- Service Name -->
-          <h4 class="service-name">
-            {{ product?.ServiceName || '-' }}
-          </h4>
+            <!-- Category -->
+            <div class="category-badge">
+              {{ product?.SubServices?.[0]?.serviceCategoryName || '-' }}
+            </div>
 
-          <!-- Provider -->
-          <div class="provider-section">
+            <!-- Service Name -->
+            <h4 class="service-name">
+              {{ product?.ServiceName || '-' }}
+            </h4>
 
-            <!-- Avatar -->
-            <div class="provider-avatar">
+            <!-- Price -->
+            <div class="service-price">
 
-              {{
-                (
-                  product?.Providers?.[0]?.FirstName ||
-                  'S'
-                ).charAt(0)
-              }}
+              ₹{{ product?.service_base_price || 0 }}
+
+              <span *ngIf="product?.offerPercentage">
+                {{ product?.offerPercentage }}% OFF
+              </span>
 
             </div>
 
-            <!-- Info -->
-            <div class="provider-info">
+            <!-- Provider -->
+            <div class="provider-section">
 
-              <span class="provider-label">
-                Service Provider
-              </span>
+              <!-- Avatar -->
+              <div class="provider-avatar">
 
-              <h6>
+                {{
+                (
+                product?.Providers?.[0]?.FirstName ||
+                'S'
+                ).charAt(0)
+                }}
 
-                {{ product?.Providers?.[0]?.FirstName || '' }}
+              </div>
 
-                {{ product?.Providers?.[0]?.LastName || '' }}
+              <!-- Info -->
+              <div class="provider-info">
 
-              </h6>
+                <span class="provider-label">
+                  Service Provider
+                </span>
+
+                <h6>
+
+                  {{ product?.Providers?.[0]?.FirstName || '' }}
+
+                  {{ product?.Providers?.[0]?.LastName || '' }}
+
+                </h6>
+
+              </div>
 
             </div>
 
@@ -126,10 +140,7 @@
       </div>
 
       <!-- Empty -->
-      <div
-        class="col-12"
-        *ngIf="paginatedProducts.length === 0"
-      >
+      <div class="col-12" *ngIf="paginatedProducts.length === 0">
 
         <div class="empty-card">
           No Products Found
@@ -145,46 +156,27 @@
       <ul class="pagination justify-content-center">
 
         <!-- Prev -->
-        <li
-          class="page-item"
-          [class.disabled]="currentPage === 1"
-        >
+        <li class="page-item" [class.disabled]="currentPage === 1">
 
-          <button
-            class="page-link"
-            (click)="changePage(currentPage - 1)"
-          >
+          <button class="page-link" (click)="changePage(currentPage - 1)">
             Previous
           </button>
 
         </li>
 
         <!-- Pages -->
-        <li
-          class="page-item"
-          *ngFor="let page of pages"
-          [class.active]="page === currentPage"
-        >
+        <li class="page-item" *ngFor="let page of pages" [class.active]="page === currentPage">
 
-          <button
-            class="page-link"
-            (click)="changePage(page)"
-          >
+          <button class="page-link" (click)="changePage(page)">
             {{ page }}
           </button>
 
         </li>
 
         <!-- Next -->
-        <li
-          class="page-item"
-          [class.disabled]="currentPage === totalPages"
-        >
+        <li class="page-item" [class.disabled]="currentPage === totalPages">
 
-          <button
-            class="page-link"
-            (click)="changePage(currentPage + 1)"
-          >
+          <button class="page-link" (click)="changePage(currentPage + 1)">
             Next
           </button>
 

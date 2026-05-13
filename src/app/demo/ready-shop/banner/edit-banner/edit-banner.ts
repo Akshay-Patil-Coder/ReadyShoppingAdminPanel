@@ -91,7 +91,7 @@ export class EditBanner {
     this.UpdateBannerName = banner.BannerName;
     this.updatedId = banner._id;
     this.UpdateImagePreviewUrl = banner.BannerImage ? this.BannerImagePath + banner.BannerImage : null;
-    this.selectedVariants = banner?.VariantsProductsIds ? banner.VariantsProductsIds.map((id: any) => id.toString()): [];
+    this.selectedVariants = banner?.VariantsProductsIds ? banner.VariantsProductsIds.map((id: any) => id.toString()) : [];
     console.log("existing", this.selectedVariants);
     this.loadAllCategoryProducts(banner);
     const modal = new bootstrap.Modal(document.getElementById('editBannerModal'));
@@ -153,10 +153,18 @@ export class EditBanner {
     formData.append('BannerId', this.updatedId);
     formData.append('BannerName', this.UpdateBannerName);
     formData.append('BannerType', this.selectedBanner.BannerType);
+
+    if (this.selectedBanner?.BannerType === 'Offer') {
+      formData.append(
+        'OfferPercentage',
+        this.selectedBanner.OfferPercentage?.toString() || '0'
+      );
+    }
+
     this.selectedVariants.forEach(id => {
       formData.append('VariantsProductsId', id);
     });
-  
+
     if (this.fileToUpload) {
       formData.append('BannerImage', this.fileToUpload);
     }

@@ -102,13 +102,22 @@
               </label>
             </div>
           </div>
+
+          <div class="col-md-6" *ngIf="selectedBanner?.BannerType === 'Offer'">
+            <label class="form-label">
+              Offer Percentage
+            </label>
+
+            <input type="number" class="form-control" min="1" max="99" placeholder="Enter Offer Percentage"
+              [(ngModel)]="selectedBanner.OfferPercentage" />
+          </div>
         </div>
 
         <!-- Offer Banner Product Section -->
         <div *ngIf="selectedBanner?.BannerType === 'Offer'" class="mt-4">
           <h5 class="fw-semibold mb-3">Manage Offer Products</h5>
 
-   
+
           <div *ngIf="allProductsForOffer?.length > 0; else noProducts">
             <div class="row g-3">
               <div *ngFor="let product of allProductsForOffer" class="col-12 col-md-6 col-lg-4">
@@ -127,8 +136,8 @@
                     <!-- Product Image -->
                     <div class="text-center mb-2">
                       <img *ngIf="product.VariantProductImage?.length > 0; else noImage"
-                        [src]="ProductImagePath + product.VariantProductImage[0]" class="img-fluid rounded shadow-sm border"
-                        style="height: 120px; object-fit: contain;" />
+                        [src]="ProductImagePath + product.VariantProductImage[0]"
+                        class="img-fluid rounded shadow-sm border" style="height: 120px; object-fit: contain;" />
                       <ng-template #noImage>
                         <img src="assets/default/image-not-found.jpg" class="img-fluid rounded shadow-sm border"
                           style="height: 120px; object-fit: contain;" />

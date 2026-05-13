@@ -128,8 +128,8 @@
 
 
 
-<p-dialog [(visible)]="deleteDialogVisible" [modal]="true" [style]="{width: '720px'}"
-    [draggable]="false" [closable]="true" styleClass="modern-delete-dialog">
+<p-dialog [(visible)]="deleteDialogVisible" [modal]="true" [style]="{width: '720px'}" [draggable]="false"
+    [closable]="true" styleClass="modern-delete-dialog">
 
     <div class="dialog-wrapper">
 
@@ -197,9 +197,8 @@
                     <div class="fw-semibold">{{ p.ProductName }}</div>
 
                     <div class="product-images">
-                        <img *ngFor="let img of p.CommonImages | slice:0:2"
-                             [src]="global.ProductImage + img"
-                             onerror="this.src='assets/images/Defult/image_not_found.png'">
+                        <img *ngFor="let img of p.CommonImages | slice:0:2" [src]="global.ProductImage + img"
+                            onerror="this.src='assets/images/Defult/image_not_found.png'">
                     </div>
 
                     <div *ngIf="p.VariantProducts?.length" class="variant-box">
@@ -218,8 +217,8 @@
                             </div>
 
                             <img *ngIf="v.VariantProductImage?.length"
-                                 [src]="global.ProductImage + v.VariantProductImage[0]"
-                                 onerror="this.src='assets/images/Defult/image_not_found.png'">
+                                [src]="global.ProductImage + v.VariantProductImage[0]"
+                                onerror="this.src='assets/images/Defult/image_not_found.png'">
                         </div>
 
                     </div>
@@ -234,9 +233,7 @@
                         <div class="fw-semibold">{{ b.BannerName }}</div>
                         <small class="text-muted">{{ b.BannerType }} • {{ b.Position }}</small>
                     </div>
-                    <img [src]="b.BannerImage ? (global.BannerImagePath + encodeURIComponent(b.BannerImage)) 
-                          : 'assets/images/Defult/image_not_found.png'"
-                         (error)="onImgError($event)">
+                    <img [src]="b.BannerImage ? (global.BannerImagePath + b.BannerImage): 'assets/images/Defult/image_not_found.png'">
                 </div>
 
                 <div *ngIf="!deletePreviewData.banners?.length" class="empty-state">
@@ -255,15 +252,11 @@
     <!-- FOOTER -->
     <ng-template pTemplate="footer">
         <div class="delete-footer">
-            <button class="btn btn-light" 
-                    (click)="deleteDialogVisible = false"
-                    [disabled]="isDeleting">
+            <button class="btn btn-light" (click)="deleteDialogVisible = false" [disabled]="isDeleting">
                 Cancel
             </button>
 
-            <button class="btn btn-danger"
-                    (click)="confirmDelete()"
-                    [disabled]="isDeleting">
+            <button class="btn btn-danger" (click)="confirmDelete()" [disabled]="isDeleting">
 
                 <span *ngIf="!isDeleting">Delete Permanently</span>
                 <span *ngIf="isDeleting">

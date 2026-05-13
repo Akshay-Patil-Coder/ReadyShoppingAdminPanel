@@ -9,7 +9,6 @@ import { PaginatorModule } from 'primeng/paginator';
 import { Globalservice } from 'src/app/core/global_service/globalservice';
 import { BrandManagementservice } from 'src/app/demo/shopping services/brand-managementservice';
 import { ToastrService } from 'ngx-toastr';
-import { error } from 'console';
 
 
 

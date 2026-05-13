@@ -5,6 +5,7 @@ import { ToastrService } from 'ngx-toastr';
 import { Categoryservice } from 'src/app/demo/shopping services/categoryservice';
 import { Bannerservice } from 'src/app/demo/shopping services/bannerservice';
 import { environment } from 'src/environments/environment';
+import { Globalservice } from 'src/app/core/global_service/globalservice';
 
 @Component({
   selector: 'app-offer-banner',
@@ -33,12 +34,21 @@ export class OfferBanner {
   companyId: any;
   SelectedHeadCategoryId: any;
 
+  isSubmitting: boolean = false;
+
   constructor(
     private fb: FormBuilder,
     private toastr: ToastrService,
     private categoryService: Categoryservice,
-    private bannerService: Bannerservice
+    private bannerService: Bannerservice,
+    public globalService: Globalservice
   ) { }
+
+
+
+  ProductImage = this.globalService.ProductImage;
+
+
 
   ngOnInit(): void {
     this.addBannerFormOfOffers = this.fb.group({
@@ -98,21 +108,21 @@ export class OfferBanner {
   getAllProducts() {
     const subId = this.addBannerFormOfOffers.get('SubCategoryId')?.value;
     if (!subId) return;
-  
+
     this.SubCategoryIdForOffer = subId;
-  
+
     this.bannerService.getProductsBySubCategory(subId).subscribe({
       next: (res: any) => {
         console.log("res product:", res);
-  
+
         let products = [];
-  
+
         if (Array.isArray(res)) {
           products = res;
         } else if (Array.isArray(res?.data)) {
           products = res.data;
         }
-  
+
         // ✅ Simple if–else
         if (products.length > 0) {
           this.allProductListInSubCategory = products;
@@ -127,9 +137,11 @@ export class OfferBanner {
       },
     });
   }
-  
-  
 
+
+  onImageError(event: any) {
+    event.target.src = '../../../assets/default/image-not-found.jpg';
+  }
 
   // ✅ Image upload
   uploadOfferImage(event: any) {
@@ -167,6 +179,8 @@ export class OfferBanner {
       return;
     }
 
+    this.isSubmitting = true;
+
     const formData = new FormData();
     formData.append('BannerName', this.addBannerFormOfOffers.get('BannerName')?.value);
     formData.append('BannerImage', this.file2);
@@ -180,6 +194,7 @@ export class OfferBanner {
 
     this.bannerService.addBanner(formData).subscribe({
       next: (res: any) => {
+        this.isSubmitting = false;
         if (res?.success) {
           this.toastr.success('Offer Banner added successfully');
           this.addBannerFormOfOffers.reset();

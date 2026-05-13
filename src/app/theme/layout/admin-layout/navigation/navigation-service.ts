@@ -197,34 +197,7 @@ export class NavigationService implements OnInit {
       ]
     },
 
-    {
-      id: 'UserProfile',
-      type: 'group',
-      classes: 'first-group',
-      icon: 'icon-navigation',
-      role: [Role.Admin, Role.User],
-      children: [
-        {
-          id: 'UserProfile',
-          title: 'User Profile',
-          type: 'collapse',
-          icon: 'user',
-          groupClasses: 'arrow-edge',
-          role: [Role.Admin, Role.User],
-          children: [
-            {
-              id: 'AddUser',
-              title: 'User List',
-              type: 'item',
-              url: '/user-list/user-list',
-              breadcrumbs: false,
-              role: [Role.Admin, Role.User]
-            },
-          ]
-        },
-      ]
-    },
-
+    
   ]
 
 
@@ -297,7 +270,35 @@ export class NavigationService implements OnInit {
           ]
         }
       ]
-    }
+    },
+    {
+      id: 'UserProfile',
+      type: 'group',
+      classes: 'first-group',
+      icon: 'icon-navigation',
+      role: [Role.Admin, Role.User],
+      children: [
+        {
+          id: 'UserProfile',
+          title: 'User Profile',
+          type: 'collapse',
+          icon: 'user',
+          groupClasses: 'arrow-edge',
+          role: [Role.Admin, Role.User],
+          children: [
+            {
+              id: 'AddUser',
+              title: 'User List',
+              type: 'item',
+              url: '/user-list/user-list',
+              breadcrumbs: false,
+              role: [Role.Admin, Role.User]
+            },
+          ]
+        },
+      ]
+    },
+
   ];
 
 

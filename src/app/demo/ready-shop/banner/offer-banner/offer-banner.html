@@ -1,10 +1,5 @@
-<div
-  *ngIf="AddBannerType === 'AddOfferBanner'"
-  class="tab-pane fade show active"
-  id="v-pills-AddOfferBanner"
-  role="tabpanel"
-  aria-labelledby="v-pills-AddOfferBanner-tab"
->
+<div *ngIf="AddBannerType === 'AddOfferBanner'" class="tab-pane fade show active" id="v-pills-AddOfferBanner"
+  role="tabpanel" aria-labelledby="v-pills-AddOfferBanner-tab">
   <div class="container-fluid px-0 px-md-2 mt-3">
     <div class="card-header bg-light fs-5">Add Offer's Related Banner</div>
 
@@ -26,12 +21,8 @@
             <!-- Sub Category -->
             <div class="col-md-6" *ngIf="allSubCategoryListOfOffer?.length > 0">
               <label>Select Sub Category</label>
-              <select
-                class="form-control"
-                (change)="getAllProducts()"
-                formControlName="SubCategoryId"
-              >
-              <option value="" disabled>Select a Sub Category</option>
+              <select class="form-control" (change)="getAllProducts()" formControlName="SubCategoryId">
+                <option value="" disabled>Select a Sub Category</option>
                 <option *ngFor="let sub of allSubCategoryListOfOffer" [value]="sub._id">
                   {{ sub.categoryName }}
                 </option>
@@ -51,124 +42,116 @@
             <!-- Banner Name -->
             <div class="col-md-6">
               <label>Banner Name<span class="text-danger">*</span></label>
-              <input
-                type="text"
-                class="form-control"
-                placeholder="Enter Banner Name"
-                formControlName="BannerName"
-              />
+              <input type="text" class="form-control" placeholder="Enter Banner Name" formControlName="BannerName" />
             </div>
 
             <!-- Offer Percentage -->
             <div class="col-md-6">
               <label>Offer Percentage<span class="text-danger">*</span></label>
-              <input
-                type="number"
-                class="form-control"
-                placeholder="Enter Offer Percentage"
-                formControlName="OfferPercentage"
-              />
+              <input type="number" class="form-control" placeholder="Enter Offer Percentage"
+                formControlName="OfferPercentage" />
             </div>
 
             <!-- Banner Image -->
             <div class="col-md-6 mb-3">
               <label class="form-label fw-semibold">Upload Banner Image</label>
               <input type="file" class="form-control" (change)="uploadOfferImage($event)" />
-            
+
               <div *ngIf="imagePreviewUrlForOffers" class="mt-3 text-center">
-                <img
-                  [src]="imagePreviewUrlForOffers"
-                  alt="Preview"
-                  class="img-fluid rounded shadow-sm border"
-                  style="max-height: 200px;"
-                />
+                <img [src]="imagePreviewUrlForOffers" alt="Preview" class="img-fluid rounded shadow-sm border"
+                  style="max-height: 200px;" />
               </div>
             </div>
-            
+
           </div>
 
           <!-- Submit -->
-          <div class="text-end mt-3">
+          <!-- <div class="text-end mt-3">
             <button
               type="submit"
               class="btn btn-success"
               
             >
-            <!-- [disabled]="addBannerFormOfOffers.invalid || !file2 || productListToAdd.length === 0" -->
+            [disabled]="addBannerFormOfOffers.invalid || !file2 || productListToAdd.length === 0" 
               Submit
             </button>
+          </div> -->
+
+
+          <div class="text-end mt-3">
+            <button type="submit" class="btn btn-success" [disabled]="isSubmitting">
+              <span *ngIf="!isSubmitting">
+                Submit
+              </span>
+              <span *ngIf="isSubmitting">
+                <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                Adding Banner...
+              </span>
+            </button>
           </div>
+
         </form>
       </div>
     </div>
   </div>
 
   <!-- Product Selection Section -->
-  <div
-  *ngIf="changable === 'Add' && allProductListInSubCategory?.length > 0"
-  class="container mt-4"
->
-  <h5 class="mb-3 fw-semibold">Select Products</h5>
+  <div *ngIf="changable === 'Add' && allProductListInSubCategory?.length > 0" class="container mt-4">
+    <h5 class="mb-3 fw-semibold">Select Products</h5>
 
-  <div class="row g-3">
-    <div *ngFor="let product of allProductListInSubCategory" class="col-12 col-md-6 col-lg-4">
-      <div class="card shadow-sm h-100 border-0">
-        <div class="card-body">
-          
-          <!-- Checkbox -->
-          <div class="form-check mb-2">
-            <input
-              class="form-check-input"
-              type="checkbox"
-              [checked]="productListToAdd.includes(product._id)"
-              (change)="addProductInOfferList(product._id, $event)"
-            />
-            <label class="form-check-label fw-semibold">
-              {{ product.VariantProductName }}
-            </label>
+    <div class="row g-3">
+      <div *ngFor="let product of allProductListInSubCategory" class="col-12 col-md-6 col-lg-4">
+        <div class="card shadow-sm h-100 border-0">
+          <div class="card-body">
+
+            <!-- Checkbox -->
+            <div class="form-check mb-2">
+              <input class="form-check-input" type="checkbox" [checked]="productListToAdd.includes(product._id)"
+                (change)="addProductInOfferList(product._id, $event)" />
+              <label class="form-check-label fw-semibold">
+                {{ product.VariantProductName }}
+              </label>
+            </div>
+
+            <!-- Product Image -->
+            <!-- <div class="text-center mb-2">
+              <img *ngIf="product.VariantProductImage?.length > 0; else noImage" [src]="product.VariantProductImage[0]"
+                class="img-fluid rounded" style="height: 120px; width: auto" />
+              <ng-template #noImage>
+                <img src="../../../assets/default/image-not-found.jpg" class="img-fluid rounded"
+                  style="height: 120px" />
+              </ng-template>
+            </div> -->
+
+
+            <div class="text-center mb-2">
+
+              <img *ngIf="product?.VariantProductImage?.length > 0"
+                [src]="ProductImage + product.VariantProductImage[0]" class="img-fluid rounded product-img"
+                alt="product image" (error)="onImageError($event)" />
+
+              <ng-container *ngIf="!product?.VariantProductImage?.length">
+                <img src="../../../assets/default/image-not-found.jpg" class="img-fluid rounded product-img"
+                  alt="no image" />
+              </ng-container>
+
+            </div>
+
+
+
+            <!-- Product Basic Info -->
+            <p class="text-muted small mb-1">{{ product.Price }} </p>
+            <p class="text-muted small mb-1">{{ product.OfferPercentage }} </p>
+            <p class="text-warning mb-1">⭐ {{ product.RatingStar || 0 }} ({{ product.TotalReviews }} reviews)</p>
+
           </div>
-
-          <!-- Product Image -->
-          <div class="text-center mb-2">
-            <img
-              *ngIf="product.VariantProductImage?.length > 0; else noImage"
-              [src]="product.VariantProductImage[0]"
-              class="img-fluid rounded"
-              style="height: 120px; width: auto"
-            />
-            <ng-template #noImage>
-              <img
-                src="../../../assets/default/image-not-found.jpg"
-                class="img-fluid rounded"
-                style="height: 120px"
-              />
-            </ng-template>
-          </div>
-
-          <!-- Product Basic Info -->
-          <p class="text-muted small mb-1">{{ product.Price }} </p>
-          <p class="text-muted small mb-1">{{ product.OfferPercentage }} </p>
-          <p class="text-warning mb-1">⭐ {{ product.RatingStar || 0 }} ({{ product.TotalReviews }} reviews)</p>
-
-          <!-- Variants -->
-        
-
-          <!-- Services -->
-       
-
-          <!-- Price -->
-          
         </div>
       </div>
     </div>
   </div>
-</div>
 
 
-  <div
-    *ngIf="changable === 'Add' && allProductListInSubCategory?.length === 0"
-    class="container mt-3 text-center"
-  >
+  <div *ngIf="changable === 'Add' && allProductListInSubCategory?.length === 0" class="container mt-3 text-center">
     <p class="text-muted">No products found for the selected category.</p>
   </div>
 </div>

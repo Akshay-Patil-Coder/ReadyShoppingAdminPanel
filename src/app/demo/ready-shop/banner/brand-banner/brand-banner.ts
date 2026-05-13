@@ -28,7 +28,7 @@ export class BrandBanner {
   file: File | null = null;
   SelectedHeadCategoryId: any
   companyId: any
-
+  isSubmitting: boolean = false;
   constructor(
     private fb: FormBuilder,
     private toastr: ToastrService,
@@ -53,7 +53,7 @@ export class BrandBanner {
     this.categoryService.getCategoryWithLeafNodes(this.companyId).subscribe({
       next: (res: any) => {
         if (res.success && Array.isArray(res.data)) {
-          this.MainCategories = res.data; 
+          this.MainCategories = res.data;
         } else {
           this.MainCategories = [];
         }
@@ -70,7 +70,7 @@ export class BrandBanner {
 
   // ✅ When Head Category changes → Load Subcategories (Leaf nodes)
   onHeadCategoryChange(event: any) {
-    console.log("event.....",event)
+    console.log("event.....", event)
     const headId = event.target.value;
     this.subCategories = [];
     if (!headId) return;
@@ -143,6 +143,8 @@ export class BrandBanner {
       return;
     }
 
+    this.isSubmitting = true;
+
     const data = new FormData();
     const formValue = this.addBannerForm.value;
     data.append('BannerName', formValue.BannerName);
@@ -164,6 +166,9 @@ export class BrandBanner {
         this.file = null;
         this.subCategories = [];
         this.brandList = [];
+
+         this.isSubmitting = false;
+         
         setTimeout(() => {
           window.location.reload();
         }, 500);

@@ -1,114 +1,170 @@
-<div class="card border-5">
-  <div class="card-body">
-    <h5 class="mb-4 text-start">Add Product</h5>
+<!-- LOADER -->
+<div class="loader-wrapper" *ngIf="isLoading">
+  <div class="custom-loader"></div>
+</div>
 
-    <!-- Add Product Button -->
-    <div class="row">
-      <div class="col-md-12 d-flex justify-content-end">
-        <button class="btn btn-primary" (click)="addProduct()">
-          + Add Product
+<div class="product-wrapper">
+
+  <!-- Header Card -->
+  <div class="card border-0 shadow-sm main-card">
+
+    <div class="card-body">
+
+      <!-- Top Header -->
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+
+        <h4 class="page-title mb-0">
+          Product Management
+        </h4>
+
+        <!-- Add Button -->
+        <button class="btn add-btn" (click)="addProduct()">
+          <i class="fas fa-plus me-2"></i>
+          Add Product
         </button>
+
       </div>
-    </div>
 
-    <!-- Search -->
-    <div class="row mt-3">
-      <div class="col-md-4">
-        <input type="text" class="form-control" placeholder="Search by name..." [(ngModel)]="searchText"
-          (input)="filterUsers()" />
+      <!-- Search -->
+      <div class="row mt-4">
+
+        <div class="col-lg-4 col-md-6">
+
+          <div class="search-box">
+
+            <i class="fas fa-search"></i>
+
+            <input type="text" class="form-control" placeholder="Search products..." [(ngModel)]="searchText"
+              (input)="filterUsers()" />
+
+          </div>
+
+        </div>
+
       </div>
+
     </div>
-
-    <!-- User List Table -->
-    <div class="table-responsive mt-4">
-      <table class="table table-bordered text-center">
-        <thead class="table-light">
-          <tr>
-            <th>Sr No</th>
-            <th>Product Name</th>
-            <th>Brand Name</th>
-            <th>Price</th>
-            <th>Action</th>
-          </tr>
-        </thead>
-
-        <tbody>
-          <tr *ngFor="let user of paginatedUsers; let i = index">
-            <td>{{ (currentPage - 1) * itemsPerPage + i + 1 }}</td>
-            <td>{{ user.ProductName }}</td>
-            <td>{{ user.BrandName }}</td>
-            <td>{{ user.Price }}</td>
-
-            <!-- 3 dots action menu -->
-            <td>
-              <div ngbDropdown>
-                <button class="btn btn-light border-0" ngbDropdownToggle> ⋮ </button>
-                <div ngbDropdownMenu>
-                  <button class="dropdown-item" (click)="editUser(user)">Edit</button>
-                  <button class="dropdown-item text-danger" (click)="deleteUser(user._id)">
-                    Delete
-                  </button>
-                </div>
-              </div>
-            </td>
-          </tr>
-
-          <tr *ngIf="paginatedUsers.length === 0">
-            <td colspan="5" class="text-muted">No Users Found</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    <!-- Pagination -->
-    <nav *ngIf="totalPages > 1">
-      <ul class="pagination justify-content-center flex-wrap">
-
-        <!-- Previous -->
-        <li class="page-item" [class.disabled]="currentPage === 1">
-          <button class="page-link" (click)="changePage(currentPage - 1)">
-            Prev
-          </button>
-        </li>
-
-        <!-- First page -->
-        <li class="page-item" *ngIf="currentPage > 3">
-          <button class="page-link" (click)="changePage(1)">1</button>
-        </li>
-
-        <!-- Left dots -->
-        <li class="page-item disabled" *ngIf="currentPage > 4">
-          <span class="page-link">...</span>
-        </li>
-
-        <!-- Middle pages -->
-        <li class="page-item" *ngFor="let page of visiblePages" [class.active]="page === currentPage">
-          <button class="page-link" (click)="changePage(page)">
-            {{ page }}
-          </button>
-        </li>
-
-        <!-- Right dots -->
-        <li class="page-item disabled" *ngIf="currentPage < totalPages - 3">
-          <span class="page-link">...</span>
-        </li>
-
-        <!-- Last page -->
-        <li class="page-item" *ngIf="currentPage < totalPages - 2">
-          <button class="page-link" (click)="changePage(totalPages)">
-            {{ totalPages }}
-          </button>
-        </li>
-
-        <!-- Next -->
-        <li class="page-item" [class.disabled]="currentPage === totalPages">
-          <button class="page-link" (click)="changePage(currentPage + 1)">
-            Next
-          </button>
-        </li>
-
-      </ul>
-    </nav>
 
   </div>
+
+  <!-- Product Cards -->
+  <div class="row mt-4">
+
+    <div class="col-xxl-3 col-xl-4 col-md-6 mb-4" *ngFor="let user of paginatedUsers; let i = index">
+
+      <div class="product-card">
+
+        <!-- Top -->
+        <div class="product-top">
+
+          <div class="product-id">
+            #{{ (currentPage - 1) * itemsPerPage + i + 1 }}
+          </div>
+
+          <div class="product-action">
+
+            <!-- Edit -->
+            <button class="btn small-action-btn edit-btn" (click)="editUser(user)">
+              <i class="fas fa-pen"></i>
+            </button>
+
+            <!-- Delete -->
+            <button class="btn small-action-btn delete-btn" (click)="deleteUser(user._id)">
+              <i class="fas fa-trash"></i>
+            </button>
+
+          </div>
+
+        </div>
+
+        <!-- Product Info -->
+        <div class="product-info">
+          <!-- IMAGE -->
+          <div class="product-image-wrapper">
+
+            <img [src]="user.ProductImage" alt="product" class="product-image" />
+            
+          </div>
+
+          <!-- Product Name -->
+          <div class="product-name">
+            {{ user.ProductName }}
+          </div>
+
+          <!-- Brand -->
+          <div class="brand-name">
+            {{ user.BrandName }}
+          </div>
+
+          <!-- Divider -->
+          <div class="product-divider"></div>
+
+          <!-- Price -->
+          <div class="price-row">
+
+            <span class="price-label">
+              Price
+            </span>
+
+            <div class="price-box">
+              ₹ {{ user.Price }}
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Empty -->
+    <div *ngIf="paginatedUsers.length === 0 && !isLoading" class="col-12">
+
+      <div class="empty-box">
+
+        <i class="fas fa-box-open mb-3"></i>
+
+        <h5>No Products Found</h5>
+
+        <p class="mb-0">
+          Products will appear here
+        </p>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Pagination -->
+  <nav *ngIf="totalPages > 1">
+
+    <ul class="pagination justify-content-center flex-wrap">
+
+      <!-- Prev -->
+      <li class="page-item" [class.disabled]="currentPage === 1">
+        <button class="page-link" (click)="changePage(currentPage - 1)">
+          <i class="fas fa-angle-left"></i>
+        </button>
+      </li>
+
+      <!-- Pages -->
+      <li class="page-item" *ngFor="let page of visiblePages" [class.active]="page === currentPage">
+        <button class="page-link" (click)="changePage(page)">
+          {{ page }}
+        </button>
+      </li>
+
+      <!-- Next -->
+      <li class="page-item" [class.disabled]="currentPage === totalPages">
+        <button class="page-link" (click)="changePage(currentPage + 1)">
+          <i class="fas fa-angle-right"></i>
+        </button>
+      </li>
+
+    </ul>
+
+  </nav>
+
 </div>

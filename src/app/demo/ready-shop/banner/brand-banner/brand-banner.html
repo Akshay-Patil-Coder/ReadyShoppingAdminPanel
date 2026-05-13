@@ -6,13 +6,12 @@
       <!-- Head Category -->
       <div class="col-md-6 mb-3">
         <label class="form-label fw-semibold">Head Category</label>
-        <select class="form-select" formControlName="HeadCategoryId"
-        (change)="onHeadCategoryChange($event)">
-        <option value="">Select Head Category</option>
-        <option *ngFor="let cat of MainCategories" [value]="cat._id">
+        <select class="form-select" formControlName="HeadCategoryId" (change)="onHeadCategoryChange($event)">
+          <option value="">Select Head Category</option>
+          <option *ngFor="let cat of MainCategories" [value]="cat._id">
             {{ cat.categoryName }}
-        </option>
-    </select>
+          </option>
+        </select>
       </div>
 
       <!-- Sub Category -->
@@ -49,12 +48,7 @@
       <!-- Banner Name -->
       <div class="col-md-12 mb-3">
         <label class="form-label fw-semibold">Banner Name</label>
-        <input
-          type="text"
-          class="form-control"
-          formControlName="BannerName"
-          placeholder="Enter Banner Name"
-        />
+        <input type="text" class="form-control" formControlName="BannerName" placeholder="Enter Banner Name" />
       </div>
 
       <!-- Upload Image -->
@@ -63,21 +57,31 @@
         <input type="file" class="form-control" (change)="uploadBrandImage($event)" />
 
         <div *ngIf="imagePreviewUrl" class="mt-3 text-center">
-          <img
-            [src]="imagePreviewUrl"
-            alt="Preview"
-            class="img-fluid rounded shadow-sm border"
-            style="max-height: 200px;"
-          />
+          <img [src]="imagePreviewUrl" alt="Preview" class="img-fluid rounded shadow-sm border"
+            style="max-height: 200px;" />
         </div>
       </div>
     </div>
 
     <!-- Submit Button -->
-    <div class="text-center mt-4">
+    <!-- <div class="text-center mt-4">
       <button class="btn btn-primary px-5 py-2" type="submit">
         <i class="bi bi-plus-circle me-2"></i> Add Banner
       </button>
+    </div> -->
+
+    <div class="text-center mt-4">
+      <button class="btn btn-primary px-5 py-2" type="submit" [disabled]="isSubmitting">
+        <span *ngIf="!isSubmitting">
+          <i class="bi bi-plus-circle me-2"></i> Add Banner
+        </span>
+        <span *ngIf="isSubmitting">
+          <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+          Adding Banner...
+        </span>
+      </button>
     </div>
+
+
   </form>
 </div>

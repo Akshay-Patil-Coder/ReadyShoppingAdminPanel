@@ -8,6 +8,7 @@ import { DialogModule } from 'primeng/dialog';
 import { Addproductservice } from '../../shopping services/addproductservice';
 import { ToastrService } from 'ngx-toastr';
 import Swal from 'sweetalert2';
+import { Globalservice } from 'src/app/core/global_service/globalservice';
 
 @Component({
   selector: 'app-productadd',
@@ -32,12 +33,16 @@ export class Productadd implements OnInit {
 
   // Pagination
   currentPage = 1;
-  itemsPerPage = 10;
+  itemsPerPage = 12;
   totalPages = 1;
   pages: number[] = [];
   companyId: any;
 
-  constructor(private router: Router, private productService: Addproductservice, private toastr: ToastrService) {
+
+
+isLoading: boolean = false;
+
+  constructor(private router: Router, private productService: Addproductservice, private toastr: ToastrService,private globalservices:Globalservice) {
 
   }
 
@@ -47,6 +52,7 @@ export class Productadd implements OnInit {
   }
 
   loadUsers() {
+     this.isLoading = true;
     this.productService.getProductsDetails().subscribe((res: any) => {
       if (res.success) {
         // Your API returns array → res.data
@@ -54,12 +60,19 @@ export class Productadd implements OnInit {
           _id: p._id,
           ProductName: p.ProductName,
           BrandName: p?.Brands?.[0]?.BrandName || '-',
-          Price: p?.VariantProducts?.[0]?.Price || '0'
+          Price: p?.VariantProducts?.[0]?.Price || '0',
+
+          ProductImage:
+    p?.CommonImages?.length > 0
+      ? this.globalservices.ProductImage + p.CommonImages[0]
+      : 'assets/no-image.png'
         }));
 
         this.filteredUsers = [...this.userList];
         this.updatePagination();
       }
+            this.isLoading = false;
+
     });
   }
   filterUsers() {

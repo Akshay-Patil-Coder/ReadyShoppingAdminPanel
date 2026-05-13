@@ -128,10 +128,10 @@
                     <div class="text-center mb-2">
                       <img *ngIf="product.VariantProductImage?.length > 0; else noImage"
                         [src]="ProductImagePath + product.VariantProductImage[0]" class="img-fluid rounded shadow-sm border"
-                        style="height: 120px; object-fit: cover;" />
+                        style="height: 120px; object-fit: contain;" />
                       <ng-template #noImage>
                         <img src="assets/default/image-not-found.jpg" class="img-fluid rounded shadow-sm border"
-                          style="height: 120px; object-fit: cover;" />
+                          style="height: 120px; object-fit: contain;" />
                       </ng-template>
                     </div>
                   </div>

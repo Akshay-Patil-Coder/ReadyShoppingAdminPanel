@@ -17,17 +17,28 @@ export class AuthCheckerInterceptor implements HttpInterceptor {
   private isAlertShown = false;
 
   intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
-    return next.handle(req).pipe(
+    const token = localStorage.getItem('access_token')
+    let clonedRequest = req;
+
+    if (token) {
+      clonedRequest = req.clone({
+        setHeaders: {
+          Authorization: `Bearer ${token}`
+        }
+      });
+    }
+   
+    return next.handle(clonedRequest).pipe(
       catchError((error: HttpErrorResponse) => {
         // Offline
         if (!navigator.onLine) {
           this.showAlert('error', 'Network Error', 'No Internet Connection');
           // this.router.navigate(['/network-error']);
-           this.router.navigate(['/maintenance/network-error']);
+          this.router.navigate(['/maintenance/network-error']);
         }
         else if (error.status == 0) {
           this.showAlert('error', 'Connection Problem', 'Please check your connection or try again later.');
-           this.router.navigate(['/maintenance/network-error']);;
+          this.router.navigate(['/maintenance/network-error']);;
         }
         else if (error.status == 401 || error.status == 403) {
           this.showAlert('warning', 'Session Expired', 'Please login again.', true)

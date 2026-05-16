@@ -45,5 +45,53 @@ getServiceOrders(filters: any) {
     ...this.global.gettoken()
   });
 }
+
+
+
+
+
+sendOtp(orderId: string, serviceId: string) {
+
+  return this.http.post(
+    `${this.cartBaseUrls}/requestOtp/${orderId}/${serviceId}`,
+    {},
+    this.global.gettoken()
+  );
+
+}
+
+
+
+updateServiceStatus(
+  orderId: string,
+  serviceId: string,
+  body: any
+) {
+
+  return this.http.post(
+    `${this.cartBaseUrls}/updateServiceStatus/${orderId}/${serviceId}`,
+    body,
+    this.global.gettoken()
+  );
+
+}
+
+
+
+
+
+verifyOtpAndComplete(
+  orderId: string,
+  serviceId: string,
+  body: any
+) {
+
+  return this.http.post(
+    `${this.cartBaseUrls}/verifyOtpAndComplete/${orderId}/${serviceId}`,
+    body,
+    this.global.gettoken()
+  );
+
+}
   
 }

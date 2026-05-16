@@ -82,14 +82,12 @@
 <!-- ═══════════════════════════════════════════════════════════════
      STYLED p-dialog — Service Order Details
      ═══════════════════════════════════════════════════════════════ -->
-<p-dialog
-    [(visible)]="displayDialog"
-    [modal]="true"
-    [closable]="false"
-    [style]="{ width: '72vw', maxWidth: '820px' }"
-    [contentStyle]="{ padding: '0', overflowY: 'auto', maxHeight: '65vh' }"
-    styleClass="custom-order-dialog"
-    (onHide)="closeDialog()">
+<p-dialog [(visible)]="displayDialog" [modal]="true" [closable]="false" [baseZIndex]="1080"
+    [style]="{ width: '72vw', maxWidth: '820px' }" [contentStyle]="{
+      padding: '0',
+      overflowY: 'auto',
+      maxHeight: '65vh'
+    }" styleClass="custom-order-dialog" (onHide)="closeDialog()">
 
     <!-- ── CUSTOM HEADER ── -->
     <ng-template pTemplate="header">
@@ -199,8 +197,7 @@
                 <div class="cod-pay-card">
                     <div class="cod-pay-label">Status &amp; Amount</div>
                     <div class="cod-pay-status-row">
-                        <span
-                            [ngClass]="{
+                        <span [ngClass]="{
                                 'cod-badge-success': selectedOrder?.PaymentSession?.status === 'SUCCESS',
                                 'cod-badge-danger':  selectedOrder?.PaymentSession?.status === 'FAILED',
                                 'cod-badge-warning': selectedOrder?.PaymentSession?.status === 'PENDING'
@@ -217,16 +214,15 @@
                 <span class="cod-section-icon">🛠️</span> Services
             </div>
 
-            <div *ngFor="let service of selectedOrder?.Services" class="cod-service-card">
+            <div *ngFor="let service of selectedOrder?.Services;let i = index" class="cod-service-card">
 
                 <ng-container *ngIf="service?.ServiceData as data">
 
                     <!-- SERVICE HEADER -->
                     <div class="cod-service-header">
                         <div class="cod-service-img">
-                            <img *ngIf="data?.ServiceInfo?.Images?.length"
-                                 [src]="data.ServiceInfo.Images[0]"
-                                 alt="service image" />
+                            <img *ngIf="data?.ServiceInfo?.Images?.length" [src]="data.ServiceInfo.Images[0]"
+                                alt="service image" />
                             <span *ngIf="!data?.ServiceInfo?.Images?.length">🔧</span>
                         </div>
 
@@ -235,8 +231,7 @@
                             <div class="cod-service-desc">
                                 {{ data?.ServiceInfo?.Description?.TextDescription || 'N/A' }}
                             </div>
-                            <ul class="cod-service-points"
-                                *ngIf="data?.ServiceInfo?.Description?.Points?.length">
+                            <ul class="cod-service-points" *ngIf="data?.ServiceInfo?.Description?.Points?.length">
                                 <li *ngFor="let point of data.ServiceInfo.Description.Points">{{ point }}</li>
                             </ul>
                         </div>
@@ -269,16 +264,14 @@
                             <div class="cod-sub-label">Status Timeline</div>
                             <div class="cod-timeline">
                                 <div *ngFor="let status of service.OrderStatus" class="cod-timeline-item">
-                                    <div class="cod-tl-left"
-                                        [ngClass]="{
+                                    <div class="cod-tl-left" [ngClass]="{
                                             'cod-status-initiated':   status.Status === 'INITIATED',
                                             'cod-status-confirmed':   status.Status === 'CONFIRMED',
                                             'cod-status-inprogress':  status.Status === 'IN_PROGRESS',
                                             'cod-status-completed':   status.Status === 'COMPLETED',
                                             'cod-status-cancelled':   status.Status === 'CANCELLED'
                                         }">
-                                        <div class="cod-tl-dot"
-                                            [ngClass]="{
+                                        <div class="cod-tl-dot" [ngClass]="{
                                                 'dot-initiated':  status.Status === 'INITIATED',
                                                 'dot-confirmed':  status.Status === 'CONFIRMED',
                                                 'dot-inprogress': status.Status === 'IN_PROGRESS',
@@ -299,7 +292,8 @@
                             <div class="cod-parts-list">
                                 <div *ngFor="let part of service.Parts">
                                     <div *ngIf="part?.selected" class="cod-part-row">
-                                        <div class="cod-part-name"><span class="cod-check">✔</span> {{ part.partName }}</div>
+                                        <div class="cod-part-name"><span class="cod-check">✔</span> {{ part.partName }}
+                                        </div>
                                         <span>₹{{ part.partPrice }}</span>
                                     </div>
                                 </div>
@@ -365,7 +359,248 @@
                 </div>
             </div>
 
+
+            <div class="cod-section-title">
+                <span class="cod-section-icon">⚙️</span> Actions & Status
+            </div>
+
+            <div class="service-status-wrapper">
+
+                <!-- CURRENT STATUS -->
+                <div class="current-status-box" *ngFor="let service of selectedOrder?.Services; let i = index">
+
+                    <i class="pi pi-info-circle"></i>
+
+                    <span>
+                        Current Status:
+
+                        <b [ngClass]="{
+                'status-confirmed': service?.OrderStatus?.[service?.OrderStatus?.length - 1]?.Status === 'CONFIRMED',
+                'status-progress': service?.OrderStatus?.[service?.OrderStatus?.length - 1]?.Status === 'IN_PROGRESS',
+                'status-completed': service?.OrderStatus?.[service?.OrderStatus?.length - 1]?.Status === 'COMPLETED',
+                'status-cancelled': service?.OrderStatus?.[service?.OrderStatus?.length - 1]?.Status === 'CANCELLED',
+                'status-initiated': service?.OrderStatus?.[service?.OrderStatus?.length - 1]?.Status === 'INITIATED'
+            }">
+
+                            {{ service?.OrderStatus?.[service?.OrderStatus?.length - 1]?.Status || 'INITIATED' }}
+
+                        </b>
+                    </span>
+
+                </div>
+
+                <!-- ACTION BUTTONS -->
+
+                <div class="service-action-wrapper" *ngFor="let service of selectedOrder?.Services; let i = index">
+
+                    <!-- NORMAL BUTTONS -->
+                    <div class="service-main-actions" *ngIf="showCancelActionsIndex !== i">
+
+                        <!-- START -->
+                        <button class="service-btn service-btn-start"
+                            *ngIf="service?.OrderStatus?.[service?.OrderStatus?.length - 1]?.Status === 'CONFIRMED'"
+                            (click)="updateServiceStatus(service, 'IN_PROGRESS')">
+
+                            <i class="pi pi-play"></i>
+                            Start / In Progress
+                        </button>
+
+                        <!-- CANCEL -->
+                        <button class="service-btn service-btn-cancel" (click)="showCancelActionsIndex = i">
+
+                            <i class="pi pi-times"></i>
+                            Cancel Service
+                        </button>
+
+                    </div>
+
+                    <!-- AFTER CLICK CANCEL -->
+                    <div class="cancel-card" *ngIf="showCancelActionsIndex === i">
+
+                        <div class="cancel-card-header">
+
+                            <div class="cancel-icon">
+                                <i class="pi pi-exclamation-triangle"></i>
+                            </div>
+
+                            <div>
+                                <h4>Cancel Service Options</h4>
+                                <p>Select what you want to do</p>
+                            </div>
+
+                        </div>
+
+                        <!-- ONLY 2 BUTTON -->
+                        <div class="cancel-btn-grid">
+
+                            <!-- CANCEL ORDER -->
+                            <button class="service-btn service-btn-danger" (click)="cancelService(service)">
+
+                                <i class="pi pi-times-circle"></i>
+
+                                <div>
+                                    <span>Cancelled Order</span>
+                                    <small>Cancel this appointment</small>
+                                </div>
+
+                            </button>
+
+                            <!-- MAKE BUSY -->
+                            <button class="service-btn service-btn-busy"
+                                (click)="makeItBusys(service?.ServiceData?.AppointmentInfo, service)">
+
+                                <i class="pi pi-ban"></i>
+
+                                <div>
+                                    <span>Make It Busy</span>
+                                    <small>Block this slot</small>
+                                </div>
+
+                            </button>
+
+                        </div>
+
+                        <!-- BACK -->
+                        <div class="cancel-back">
+
+                            <button class="back-btn" (click)="showCancelActionsIndex = null">
+
+                                <i class="pi pi-arrow-left"></i>
+                                Back
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- OTP CARD -->
+                <!-- OTP CARD -->
+                <ng-container *ngFor="let service of selectedOrder?.Services">
+
+                    <div class="service-otp-card"
+                        *ngIf="service?.OrderStatus?.[service?.OrderStatus?.length - 1]?.Status === 'IN_PROGRESS'">
+
+                        <div class="service-otp-header">
+
+                            <div class="service-otp-left">
+
+                                <div class="service-otp-icon">
+                                    <i class="pi pi-shield"></i>
+                                </div>
+
+                                <div>
+
+                                    <div class="service-otp-title">
+                                        Service Completion (OTP Verification)
+                                    </div>
+
+                                    <div class="service-otp-subtitle">
+                                        Send OTP to customer and verify to complete service
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <!-- STEPS -->
+                        <div class="service-steps-grid">
+
+                            <!-- STEP 1 -->
+                            <div class="service-step">
+
+                                <div class="step-circle active">1</div>
+
+                                <div class="step-text">Send OTP</div>
+
+                                <div class="step-card">
+
+                                    <div class="mobile-card">
+
+                                        <i class="pi pi-phone"></i>
+
+                                        <div>
+                                            <small>Customer Mobile</small>
+                                            <h5>{{ selectedOrder?.UserDetails?.Phone }}</h5>
+                                        </div>
+
+                                    </div>
+
+                                    <button class="service-btn service-btn-send" (click)="sendOtp(service)"
+                                        [disabled]="!canResendOtp">
+
+                                        <i class="pi pi-send"></i>
+
+                                        <span *ngIf="canResendOtp">
+                                            Send OTP
+                                        </span>
+
+                                        <span *ngIf="!canResendOtp">
+                                            Resend in {{ resendCountdown }}s
+                                        </span>
+
+                                    </button>
+
+                                </div>
+
+                            </div>
+
+                            <!-- STEP 2 -->
+                            <div class="service-step">
+
+                                <div class="step-circle">2</div>
+
+                                <div class="step-text">Enter OTP</div>
+
+                                <div class="step-card">
+
+                                    <label>Enter 4-digit OTP</label>
+
+                                    <div class="otp-box-wrapper">
+
+                                        <input type="text" maxlength="1" [(ngModel)]="otp1">
+
+                                        <input type="text" maxlength="1" [(ngModel)]="otp2">
+
+                                        <input type="text" maxlength="1" [(ngModel)]="otp3">
+
+                                        <input type="text" maxlength="1" [(ngModel)]="otp4">
+
+                                    </div>
+
+                                    <button class="service-btn service-btn-submit" (click)="verifyOtp(service)">
+
+                                        <i class="pi pi-check"></i>
+                                        Submit OTP
+
+                                    </button>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <!-- FOOTER -->
+                        <div class="service-otp-footer">
+
+                            <i class="pi pi-info-circle"></i>
+
+                            OTP valid for 5 minutes only.
+
+                        </div>
+
+                    </div>
+
+                </ng-container>
+
+            </div>
+
         </ng-container>
+
     </ng-template>
 
     <!-- ── FOOTER ── -->

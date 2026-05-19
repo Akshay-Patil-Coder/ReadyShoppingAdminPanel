@@ -1,3 +1,4 @@
+<!-- service-product.html -->
 <div class="card border-1">
   <div class="card-body">
 
@@ -18,16 +19,16 @@
       <div class="col-md-4">
 
         <input type="text" class="form-control" placeholder="Search by name, category or provider..."
-          [(ngModel)]="searchText" (input)="filterProducts()" />
+          [(ngModel)]="searchText" (input)="onSearchInput()" />
 
       </div>
     </div>
 
     <!-- Product Cards -->
-    <!-- Product Cards -->
     <div class="row mt-4 g-4">
 
-      <div class="col-12 col-md-6 col-xl-4" *ngFor="let product of paginatedProducts; let i = index">
+      <div class="col-12 col-md-6 col-xl-4"
+        *ngFor="let product of filteredProducts; let i = index; trackBy: trackByProductId">
 
         <div class="service-card">
 
@@ -47,7 +48,7 @@
             <div class="service-card-top">
 
               <div class="service-index">
-                #{{ (currentPage - 1) * itemsPerPage + i + 1 }}
+                #{{ i + 1 }}
               </div>
 
               <!-- ACTION -->
@@ -139,52 +140,44 @@
 
       </div>
 
-      <!-- Empty -->
-      <div class="col-12" *ngIf="paginatedProducts.length === 0">
+      <!-- Loading Indicator -->
+      <div class="col-12" *ngIf="isLoading && filteredProducts.length > 0">
+        <div class="text-center py-4">
+          <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
+          </div>
+          <p class="mt-2 text-muted">Loading more products...</p>
+        </div>
+      </div>
 
+      <!-- Initial Loading -->
+      <div class="col-12" *ngIf="isLoading && filteredProducts.length === 0">
+        <div class="text-center py-5">
+          <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
+          </div>
+          <p class="mt-3 text-muted">Loading products...</p>
+        </div>
+      </div>
+
+      <!-- Empty -->
+      <!-- Empty -->
+      <div class="col-12" *ngIf="!isLoading && filteredProducts.length === 0">
         <div class="empty-card">
           No Products Found
         </div>
+      </div>
 
+
+      <!-- No More Products -->
+      <div class="col-12"
+        *ngIf="!hasMoreProducts && filteredProducts.length > 0 && !isLoading && !isCategoryFilterActive">
+        <div class="text-center py-3">
+          <p class="text-muted">✨ You've reached the end! No more products to load ✨</p>
+        </div>
       </div>
 
     </div>
-
-    <!-- Pagination -->
-    <nav *ngIf="totalPages > 1" class="mt-4">
-
-      <ul class="pagination justify-content-center">
-
-        <!-- Prev -->
-        <li class="page-item" [class.disabled]="currentPage === 1">
-
-          <button class="page-link" (click)="changePage(currentPage - 1)">
-            Previous
-          </button>
-
-        </li>
-
-        <!-- Pages -->
-        <li class="page-item" *ngFor="let page of pages" [class.active]="page === currentPage">
-
-          <button class="page-link" (click)="changePage(page)">
-            {{ page }}
-          </button>
-
-        </li>
-
-        <!-- Next -->
-        <li class="page-item" [class.disabled]="currentPage === totalPages">
-
-          <button class="page-link" (click)="changePage(currentPage + 1)">
-            Next
-          </button>
-
-        </li>
-
-      </ul>
-
-    </nav>
 
   </div>
 </div>

@@ -15,9 +15,16 @@ export class DoorstepProductservice {
 
   }
 
-  getserviceProduct() {
-    return this.http.get(`${this.baseUrls}/getServiceProductByData?companyId=${this.companyId}`);
+  // getserviceProduct() {
+  //   return this.http.get(`${this.baseUrls}/getServiceProductByData?companyId=${this.companyId}`);
+  // }
+
+  // doorstep-productservice.ts
+  getserviceProduct(page: number = 1, limit: number = 10) {
+    return this.http.get(`${this.baseUrls}/getServiceProductByData?companyId=${this.companyId}&page=${page}&limit=${limit}`);
   }
+
+
   getserviceProductByCategoryName(data: any) {
     return this.http.get(`${this.baseUrls}/getServiceProductByData?companyId=${this.companyId}&CategoryName=${data}`);
   }
@@ -30,12 +37,25 @@ export class DoorstepProductservice {
   getserviceProductById(_id: any) {
     return this.http.get(`${this.baseUrls}/getServiceProductByData?companyId=${this.companyId}&ServiceProductId=${_id}`);
   }
-  getserviceProductByProviderId(id: any) {
-    return this.http.get(`${this.baseUrls}/getServiceProductByData?companyId=${this.companyId}&ProviderId=${id}`);
+  // getserviceProductByProviderId(id: any) {
+  //   return this.http.get(`${this.baseUrls}/getServiceProductByData?companyId=${this.companyId}&ProviderId=${id}`);
+  // }
+
+  
+  getserviceProductByProviderId(id: any, page: number = 1, limit: number = 10) {
+    return this.http.get(`${this.baseUrls}/getServiceProductByData?companyId=${this.companyId}&ProviderId=${id}&page=${page}&limit=${limit}`);
   }
-  getserviceProductBySubId(_id: any) {
-    return this.http.get(`${this.baseUrls}/getServiceProductByData?companyId=${this.companyId}&SubServiceId=${_id}`);
+
+  // getserviceProductBySubId(_id: any) {
+  //   return this.http.get(`${this.baseUrls}/getServiceProductByData?companyId=${this.companyId}&SubServiceId=${_id}`);
+  // }
+
+  getserviceProductBySubId(_id: any, page: number = 1) {
+    return this.http.get(
+      `${this.baseUrls}/getServiceProductByData?companyId=${this.companyId}&SubServiceId=${_id}&page=${page}&perPage=10`
+    );
   }
+
   // getserviceProductByAndProviderId(_id:any){
   //   return this.http.get(`${this.baseUrls}/getServiceProductByData?companyId=${this.companyId}&SubServiceId=${_id}&ProviderId=${this.common.ServiceProviderId}`);
   // }
@@ -60,7 +80,7 @@ export class DoorstepProductservice {
   }
 
 
-  
+
   //   updateTimeSlotsBooking(operation:any,data:any){
   //     return this.http.put(`${this.baseUrls}serceappointment/updateTimeSlotsBooking?companyId=${this.companyId}&operation=${operation}`,data,this.global.gettoken())
   //   }

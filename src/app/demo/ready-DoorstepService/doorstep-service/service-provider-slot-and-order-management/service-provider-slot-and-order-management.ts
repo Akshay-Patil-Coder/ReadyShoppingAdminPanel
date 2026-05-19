@@ -1,5 +1,6 @@
+// service-provider-slot-and-order-management.ts
 import { CommonModule } from '@angular/common';
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, OnDestroy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
@@ -9,23 +10,8 @@ import { Categoryservice } from '../../services-doorstep/categoryservice';
 import { DoorstepProductservice } from '../../services-doorstep/doorstep-productservice';
 import { Appointmentsmanagement } from '../../services-doorstep/appointmentsmanagement';
 import { DoorstepTimeSlot } from '../../services-doorstep/doorstep-time-slot';
-
-export interface Product {
-  id: number;
-  name: string;
-  image: string;
-  duration: number;
-  price: number;
-  status: 'ACTIVE' | 'INACTIVE';
-}
-
-export interface Vendor {
-  name: string;
-  email: string;
-  phone: string;
-  location: string;
-  avatar: string;
-}
+import { fromEvent, Subject } from 'rxjs';
+import { debounceTime, takeUntil, filter, map } from 'rxjs/operators';
 
 @Component({
   selector: 'app-service-provider-slot-and-order-management',
@@ -33,42 +19,44 @@ export interface Vendor {
   templateUrl: './service-provider-slot-and-order-management.html',
   styleUrl: './service-provider-slot-and-order-management.scss'
 })
-export class ServiceProviderSlotAndOrderManagement implements OnInit {
+export class ServiceProviderSlotAndOrderManagement implements OnInit, OnDestroy {
   
-  // ── Image base paths (same pattern as service-provider.ts) ──
   serviceProviderImage: any;
   serviceProductImage: any;
 
-  // ── Provider lists ──
   serviceProviderList: any[] = [];
   filteredProviders: any[] = [];
 
-  // ── Head / Sub categories (same as service-provider.ts) ──
   headServices: any[] = [];
   allsubNewServices: any[] = [];
 
-  // ── Filter state ──
   searchText: string = '';
   searchHeadId: string = '';
   searchSubId: string = '';
   searchCity: string = '';
 
-
   selectedProvider: any = null;
 
-  // ── Products inside modal ──
+  // ── Products with INFINITE SCROLL ──
   selectedProviderProducts: any[] = [];
   filteredModalProducts: any[] = [];
   productsLoading: boolean = false;
-  productFilter: string = 'all';   // 'all' | 'active' | 'pending'
+  productFilter: string = 'all';
   productSearch: string = '';
 
+  // ── Infinite Scroll Pagination (NEW) ──
+  currentProductPage: number = 1;
+  productsPerPage: number = 10;
+  hasMoreProducts: boolean = true;
+  totalProductsCount: number = 0;
+  private destroy$ = new Subject<void>();
+  private productListScrollListener: any = null;
 
-
+  // ── ORIGINAL VARIABLES (NOT CHANGED) ──
   companyId: string = '';
   providerId: string = '';
 
-  updateDate: any = new Date(); // or ''
+  updateDate: any = new Date();
   ServiceProviderId: string = '';
   ServiceProductId: string = '';
 
@@ -88,13 +76,10 @@ export class ServiceProviderSlotAndOrderManagement implements OnInit {
     private productService: DoorstepProductservice,
     private Appointmentsmanagementservice: Appointmentsmanagement,
     private doorsteptimeslot: DoorstepTimeSlot,
-
   ) {
     this.serviceProviderImage = this.global.serviceProviderImage;
     this.serviceProductImage = this.global.serviceProductImage;
   }
-
-
 
   ngOnInit(): void {
     this.companyId = localStorage.getItem('companyId') || '';
@@ -102,13 +87,117 @@ export class ServiceProviderSlotAndOrderManagement implements OnInit {
 
     if (this.providerId) {
       this.selectedProvider = { _id: this.providerId };
-      this.loadProductsForProvider(this.providerId);
+      this.loadProductsForProvider(this.providerId, true);
+      setTimeout(() => {
+        this.setupProductScrollListener();
+      }, 200);
     } else {
       this.toaster.error('Provider not found');
     }
   }
 
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+    this.removeProductScrollListener();
+  }
 
+  // ═══════════════════════════════════════════════════════════
+  //  NEW: INFINITE SCROLL FOR PRODUCTS
+  // ═══════════════════════════════════════════════════════════
+
+  setupProductScrollListener() {
+    this.removeProductScrollListener();
+    
+    const productList = document.querySelector('.product-list');
+    if (!productList) return;
+
+    this.productListScrollListener = fromEvent(productList, 'scroll')
+      .pipe(
+        debounceTime(200),
+        map(() => this.isProductListNearBottom()),
+        filter(isNearBottom => isNearBottom && !this.productsLoading && this.hasMoreProducts && this.productFilter === 'all' && !this.productSearch),
+        takeUntil(this.destroy$)
+      )
+      .subscribe(() => {
+        this.loadMoreProducts();
+      });
+  }
+
+  private isProductListNearBottom(): boolean {
+    const productList = document.querySelector('.product-list');
+    if (!productList) return false;
+    
+    const scrollTop = productList.scrollTop;
+    const scrollHeight = productList.scrollHeight;
+    const clientHeight = productList.clientHeight;
+    const threshold = 100;
+    
+    return scrollTop + clientHeight >= scrollHeight - threshold;
+  }
+
+  private removeProductScrollListener() {
+    if (this.productListScrollListener) {
+      this.productListScrollListener.unsubscribe();
+      this.productListScrollListener = null;
+    }
+  }
+
+  // NEW: Load products with pagination
+  loadProductsForProvider(providerId: string, reset: boolean = true): void {
+    if (this.productsLoading) return;
+
+    if (reset) {
+      this.currentProductPage = 1;
+      this.selectedProviderProducts = [];
+      this.filteredModalProducts = [];
+      this.hasMoreProducts = true;
+      this.totalProductsCount = 0;
+    }
+
+    this.productsLoading = true;
+
+    this.productService.getserviceProductByProviderId(providerId, this.currentProductPage, this.productsPerPage)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (result: any) => {
+          if (!result) {
+            this.toaster.error('Products not found');
+            this.productsLoading = false;
+            return;
+          }
+
+          const newProducts = result?.data || [];
+          this.totalProductsCount = result?.total || 0;
+
+          if (reset) {
+            this.selectedProviderProducts = newProducts;
+          } else {
+            this.selectedProviderProducts = [...this.selectedProviderProducts, ...newProducts];
+          }
+
+          this.hasMoreProducts = this.selectedProviderProducts.length < this.totalProductsCount;
+          this.productsLoading = false;
+          this.applyModalFilters();
+        },
+        error: () => {
+          this.toaster.error('Products not found');
+          this.productsLoading = false;
+        }
+      });
+  }
+
+  // NEW: Load more products on scroll
+  loadMoreProducts() {
+    if (this.productsLoading || !this.hasMoreProducts) return;
+    
+    this.currentProductPage++;
+    this.loadProductsForProvider(this.providerId, false);
+  }
+
+  // ═══════════════════════════════════════════════════════════
+  //  ORIGINAL METHODS (NOT CHANGED - KEEP AS IS)
+  // ═══════════════════════════════════════════════════════════
 
   SubmitTimeSlot() {
     if (!this.opd_time || this.opd_time.length < 2) {
@@ -163,10 +252,8 @@ export class ServiceProviderSlotAndOrderManagement implements OnInit {
     });
   }
 
-
   getOrders(slot: any) {
     const filters: any = {
-      // Pass slot context so the correct order is fetched
       AppointmentId: slot?._id || null
     };
 
@@ -177,7 +264,6 @@ export class ServiceProviderSlotAndOrderManagement implements OnInit {
           this.selectedOrder = res.data[0];
         } else {
           this.selectedOrder = null;
-          // this.toaster.error('No order found for this slot');
         }
       },
       error: (error: any) => {
@@ -188,12 +274,7 @@ export class ServiceProviderSlotAndOrderManagement implements OnInit {
     });
   }
 
-
-
-
-
   makeItBusy(slot: any, productId: string) {
-
     const TimeSlot = {
       ServiceStartTime: slot.ServiceStartTime,
       ServiceEndTime: slot.ServiceEndTime,
@@ -209,7 +290,6 @@ export class ServiceProviderSlotAndOrderManagement implements OnInit {
     this.Appointmentsmanagementservice.updateTimeSlotsBooking('booked', data).subscribe({
       next: () => {
         this.toaster.success('Slot booked');
-
         this.AvailableSlots = this.AvailableSlots.filter((s: any) =>
           !(s.ServiceStartTime === TimeSlot.ServiceStartTime &&
             s.ServiceEndTime === TimeSlot.ServiceEndTime)
@@ -240,7 +320,6 @@ export class ServiceProviderSlotAndOrderManagement implements OnInit {
           return this.toaster.error('Failed to cancel slot');
         }
         this.toaster.success('Successfully cancelled the slot');
-        // FIX: corrected filter logic — remove slot where BOTH times match
         this.BookingSlots = this.BookingSlots.filter((slot: any) =>
           !(slot.ServiceStartTime === TimeSlot.ServiceStartTime &&
             slot.ServiceEndTime === TimeSlot.ServiceEndTime)
@@ -253,42 +332,29 @@ export class ServiceProviderSlotAndOrderManagement implements OnInit {
     });
   }
 
-
-  loadProductsForProvider(providerId: string): void {
-    this.productsLoading = true;
-    this.selectedProviderProducts = [];
-    this.filteredModalProducts = [];
-    try {
-      this.productService.getserviceProductByProviderId(providerId).subscribe({
-        next: (result: any) => {
-          if (!result) {
-            this.toaster.error('Products not found');
-            this.productsLoading = false;
-            return;
-          }
-          this.selectedProviderProducts = result.data || [];
-          this.productsLoading = false;
-          this.applyModalFilters();
-        },
-        error: () => {
-          this.toaster.error('Products not found');
-          this.productsLoading = false;
-        }
-      });
-    } catch (error: any) {
-      console.error(error.message);
-      this.productsLoading = false;
-    }
-  }
+  // ═══════════════════════════════════════════════════════════
+  //  FILTER METHODS (SLIGHTLY MODIFIED TO RESET PAGINATION)
+  // ═══════════════════════════════════════════════════════════
 
   setProductFilter(filter: string): void {
     this.productFilter = filter;
+    // Reset pagination when filter changes
+    if (filter !== 'all') {
+      this.hasMoreProducts = false;
+    } else if (!this.productSearch) {
+      this.hasMoreProducts = this.selectedProviderProducts.length < this.totalProductsCount;
+    }
     this.applyModalFilters();
   }
 
-
   filterModalProducts(): void {
     this.applyModalFilters();
+    // Reset infinite scroll when search is active
+    if (this.productSearch) {
+      this.hasMoreProducts = false;
+    } else if (this.productFilter === 'all') {
+      this.hasMoreProducts = this.selectedProviderProducts.length < this.totalProductsCount;
+    }
   }
 
   applyModalFilters(): void {
@@ -305,6 +371,9 @@ export class ServiceProviderSlotAndOrderManagement implements OnInit {
     });
   }
 
+  // ═══════════════════════════════════════════════════════════
+  //  NAVIGATION (ORIGINAL - NOT CHANGED)
+  // ═══════════════════════════════════════════════════════════
 
   manageAppointments(productId: string): void {
     try {
@@ -317,7 +386,6 @@ export class ServiceProviderSlotAndOrderManagement implements OnInit {
     }
   }
 
-  /** Navigate to manage-time-slot page for a product */
   manageTimeSlot(productId: string, serviceTime: string, ServiceProviderId: string): void {
     try {
       this.router.navigate(

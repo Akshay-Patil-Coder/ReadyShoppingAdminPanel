@@ -216,6 +216,9 @@ export class AddServiceProduct implements OnInit {
   getProductById() {
     this.productService.getserviceProductById(this.routeData.product_id).subscribe((res: any) => {
       const d = res.data[0];
+
+       console.log('GOOGLE LOCATION =>', d.googleLocation);
+
       this.ServiceProductId = d._id;
 
       this.addMasterProductForm.patchValue({
@@ -229,6 +232,8 @@ export class AddServiceProduct implements OnInit {
         googleLocation: d.googleLocation,
         offerPercentage:d.offerPercentage || 0
       });
+      
+      this.searchControl.setValue(d.googleLocation);
 
       this.selectedImages = d.serviceImages || [];
       this.service_parts = d.service_parts || [];

@@ -861,23 +861,36 @@ $radius-xl:  16px;
 
 .sp-service-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  grid-template-columns: repeat(3, 1fr);
   gap: 18px;
   padding: 1.2rem;
+}
+
+@media (max-width: 992px) {
+  .sp-service-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .sp-service-grid {
+    grid-template-columns: 1fr;
+    padding: 0.8rem;
+  }
 }
 
 .sp-service-card {
   background: $white;
   border: 1px solid $primary-border;
-  border-radius: 18px;
+  border-radius: 14px;
   overflow: hidden;
   transition: all 0.25s ease;
-  box-shadow: 0 4px 14px rgba(26, 107, 85, 0.06);
+  box-shadow: 0 3px 10px rgba(26, 107, 85, 0.05);
 
   &:hover {
-    transform: translateY(-4px);
+    transform: translateY(-2px);
     border-color: $primary;
-    box-shadow: 0 14px 32px rgba(26, 107, 85, 0.14);
+    box-shadow: 0 8px 20px rgba(26, 107, 85, 0.12);
   }
 }
 
@@ -915,7 +928,7 @@ $radius-xl:  16px;
 // Image
 .sp-service-image {
   width: 100%;
-  height: 180px;
+  height: 140px; // BEFORE 180px
   background: $gray-100;
   overflow: hidden;
 
@@ -938,22 +951,19 @@ $radius-xl:  16px;
 
 // Content
 .sp-card-content {
-  padding: 14px;
+  padding: 10px;
 }
 
+
 .sp-service-title {
-  font-size: 15px;
-  font-weight: 700;
-  color: $primary-text;
-  margin-bottom: 6px;
+  font-size: 14px;
+  margin-bottom: 4px;
 }
 
 .sp-service-desc {
-  font-size: 12.5px;
-  line-height: 1.6;
-  color: $gray-600;
-  margin-bottom: 14px;
-  min-height: 40px;
+  font-size: 11.5px;
+  margin-bottom: 10px;
+  min-height: 34px;
 }
 
 .sp-service-bottom {
@@ -963,9 +973,7 @@ $radius-xl:  16px;
 }
 
 .sp-price {
-  font-size: 18px;
-  font-weight: 800;
-  color: $primary;
+  font-size: 16px;
 }
 
 .sp-time {
@@ -987,4 +995,79 @@ $radius-xl:  16px;
   .sp-service-image {
     height: 160px;
   }
+}
+
+@media (max-width: 992px) {
+  .sp-service-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .sp-service-grid {
+    grid-template-columns: 1fr;
+    padding: 0.8rem;
+  }
+
+  .sp-service-image {
+    height: 130px;
+  }
+}
+
+// ─────────────────────────────
+// INFINITE SCROLL
+// ─────────────────────────────
+
+.sp-service-grid-wrapper {
+  height: calc(100vh - 180px);
+  overflow-y: auto;
+  padding-right: 4px;
+
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: $primary-border;
+    border-radius: 20px;
+  }
+}
+
+
+// Loader
+.sp-scroll-loader {
+  width: 100%;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  color: $primary;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.sp-loader-ring {
+  width: 34px;
+  height: 34px;
+  border: 3px solid $primary-light;
+  border-top-color: $primary;
+  border-radius: 50%;
+  animation: spLoader 0.7s linear infinite;
+}
+
+@keyframes spLoader {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+
+// No More
+.sp-no-more {
+  text-align: center;
+  padding: 18px;
+  color: $gray-400;
+  font-size: 13px;
+  font-weight: 600;
 }

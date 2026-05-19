@@ -94,6 +94,20 @@ export class ServiceBanner implements OnInit {
   productImg!: string;
   BannerImagePath!: string;
 
+  // ===== INFINITE SCROLL — CREATE MODAL (allProductListInSubCategory) =====
+  productPage: number = 1;
+  productTotalPages: number = 1;
+  productTotal: number = 0;          // actual total count from API
+  isLoadingMoreProducts: boolean = false;
+  allCreateProductsLoaded: boolean = false;  // definitive stop flag
+
+  // ===== INFINITE SCROLL — EDIT MODAL ADD TAB (newProductListToAddInOffers) =====
+  newProductPage: number = 1;
+  newProductTotalPages: number = 1;
+  newProductTotal: number = 0;       // actual total count from API
+  isLoadingMoreNewProducts: boolean = false;
+  allEditProductsLoaded: boolean = false;    // definitive stop flag
+
   // ===== COMPUTED PROPERTIES =====
   get totalBanners(): number {
     return this.allBannersListForUpdate?.length || 0;
@@ -181,6 +195,12 @@ export class ServiceBanner implements OnInit {
     this.UpdateImagePreviewUrl = null;
     this.ProductListToaddInOfferBanner = [];
     this.dataList = false;
+    // reset infinite scroll state
+    this.newProductPage = 1;
+    this.newProductTotalPages = 1;
+    this.newProductTotal = 0;
+    this.isLoadingMoreNewProducts = false;
+    this.allEditProductsLoaded = false;
   }
 
   openDeleteModal(banner: any): void {
@@ -305,31 +325,71 @@ export class ServiceBanner implements OnInit {
     this.addBannerFormOfOffers.get('Position')?.reset();
     this.SubCategoryIdForOffer = null;
     this.SubCategoryIdForOffer = this.addBannerFormOfOffers.get('SubCategoryId')?.value;
+    // reset all pagination state before fresh load
     this.allProductListInSubCategory = [];
-    this.allProductsInSubcategory(this.SubCategoryIdForOffer);
+    this.productPage = 1;
+    this.productTotalPages = 1;
+    this.productTotal = 0;
+    this.isLoadingMoreProducts = false;
+    this.allCreateProductsLoaded = false;
+    this.allProductsInSubcategory(this.SubCategoryIdForOffer, 1);
   }
 
-  allProductsInSubcategory(_id: any): void {
+  allProductsInSubcategory(_id: any, page: number = 1): void {
     try {
       if (!_id) {
         this.toaster.error('please select SubCategory');
         return;
       }
-      this.productServices.getserviceProductBySubId(_id).subscribe({
+      // Guard: already loading or everything loaded — do nothing
+      if (this.isLoadingMoreProducts || this.allCreateProductsLoaded) return;
+
+      if (page === 1) {
+        this.allProductListInSubCategory = [];
+        this.allCreateProductsLoaded = false;
+      }
+      this.isLoadingMoreProducts = true;
+
+      this.productServices.getserviceProductBySubId(_id, page).subscribe({
         next: (result: any) => {
-          if (result.data) {
-            this.allProductListInSubCategory = result.data;
-            console.log(this.allProductListInSubCategory, 'all product');
+          if (result.data && result.data.length > 0) {
+            this.allProductListInSubCategory = [
+              ...this.allProductListInSubCategory,
+              ...result.data,
+            ];
+            this.productTotalPages = result.totalPages ?? 1;
+            this.productTotal = result.total ?? this.allProductListInSubCategory.length;
+            this.productPage = result.currentPage ?? page;
+
+            // Check if all records are now loaded
+            if (this.allProductListInSubCategory.length >= this.productTotal
+              || this.productPage >= this.productTotalPages) {
+              this.allCreateProductsLoaded = true;
+            }
+            console.log(`Create products: loaded ${this.allProductListInSubCategory.length}/${this.productTotal}, page ${this.productPage}/${this.productTotalPages}`);
           } else {
-            this.toaster.error('product Not Found');
+            // Empty data = nothing more to load
+            this.allCreateProductsLoaded = true;
+            if (page === 1) this.toaster.error('product Not Found');
           }
+          this.isLoadingMoreProducts = false;
         },
         error: (error: any) => {
           this.toaster.error('product Not Found');
+          this.isLoadingMoreProducts = false;
         },
       });
     } catch (error) {
       console.log('Brand Not Found');
+      this.isLoadingMoreProducts = false;
+    }
+  }
+
+  /** Called when user scrolls near the bottom of the Create modal product list */
+  loadMoreProducts(): void {
+    // Only fetch if: not currently loading AND not all loaded
+    if (!this.isLoadingMoreProducts && !this.allCreateProductsLoaded) {
+      this.allProductsInSubcategory(this.SubCategoryIdForOffer, this.productPage + 1);
     }
   }
 
@@ -523,13 +583,13 @@ export class ServiceBanner implements OnInit {
     this.BannerIdOfOffer = EachBannerId;
     console.log(this.BannerIdOfOffer, 'id');
 
+    // ── fetch products already linked to this banner (Remove tab) ──
     if (this.BannerIdOfOffer) {
       try {
         this.bannerServices.getBannersByBannerId(this.BannerIdOfOffer).subscribe({
           next: (result: any) => {
             if (result.data) {
               console.log(result.data, 'data');
-              // IMPORTANT: Access ServicesInfo from the first banner in the array
               this.ProductsAlltoDelete = result.data[0]?.ServicesInfo || [];
               console.log(this.ProductsAlltoDelete, 'all product to delete');
               this.dataList = true;
@@ -548,27 +608,105 @@ export class ServiceBanner implements OnInit {
 
     console.log(this.ProductsAlltoDelete, 'banner product');
 
+    // ── fetch available products for Add tab — reset then load page 1 ──
     try {
       if (!this.SubIdForUpdateDetail) {
         this.toaster.error('please select SubCategory');
         return;
       }
-      this.productServices.getserviceProductBySubId(this.SubIdForUpdateDetail).subscribe({
+      // fully reset Edit modal pagination state
+      this.newProductListToAddInOffers = [];
+      this.newProductPage = 1;
+      this.newProductTotalPages = 1;
+      this.newProductTotal = 0;
+      this.isLoadingMoreNewProducts = true;     // mark loading immediately so scroll can't double-fire
+      this.allEditProductsLoaded = false;
+
+      this.productServices.getserviceProductBySubId(this.SubIdForUpdateDetail, 1).subscribe({
         next: (result: any) => {
-          if (result.data) {
+          if (result.data && result.data.length > 0) {
             this.newProductListToAddInOffers = result.data;
-            console.log(this.newProductListToAddInOffers, 'newer product');
+            this.newProductTotalPages = result.totalPages ?? 1;
+            this.newProductTotal = result.total ?? result.data.length;
+            this.newProductPage = result.currentPage ?? 1;
+
+            // If first page already has everything, mark done
+            if (this.newProductListToAddInOffers.length >= this.newProductTotal
+              || this.newProductPage >= this.newProductTotalPages) {
+              this.allEditProductsLoaded = true;
+            }
+            console.log(`Edit products: loaded ${this.newProductListToAddInOffers.length}/${this.newProductTotal}, page ${this.newProductPage}/${this.newProductTotalPages}`);
             this.dataList = true;
           } else {
+            this.allEditProductsLoaded = true;
             this.toaster.error('Products Not Found');
           }
+          this.isLoadingMoreNewProducts = false;
         },
         error: (error: any) => {
           this.toaster.error('Products Not Found');
+          this.isLoadingMoreNewProducts = false;
         },
       });
     } catch (error) {
       console.log('Product Not Found');
+      this.isLoadingMoreNewProducts = false;
+    }
+  }
+
+  /** Load the next page of available products in the Edit → Add Products tab */
+  loadMoreNewProducts(): void {
+    // Guard: already loading OR everything is loaded — do nothing
+    if (this.isLoadingMoreNewProducts || this.allEditProductsLoaded) return;
+
+    this.isLoadingMoreNewProducts = true;
+    this.productServices
+      .getserviceProductBySubId(this.SubIdForUpdateDetail, this.newProductPage + 1)
+      .subscribe({
+        next: (result: any) => {
+          if (result.data && result.data.length > 0) {
+            this.newProductListToAddInOffers = [
+              ...this.newProductListToAddInOffers,
+              ...result.data,
+            ];
+            this.newProductTotalPages = result.totalPages ?? this.newProductTotalPages;
+            this.newProductTotal = result.total ?? this.newProductTotal;
+            this.newProductPage = result.currentPage ?? this.newProductPage + 1;
+
+            // Check if all records loaded now
+            if (this.newProductListToAddInOffers.length >= this.newProductTotal
+              || this.newProductPage >= this.newProductTotalPages) {
+              this.allEditProductsLoaded = true;
+            }
+            console.log(`Edit products: loaded ${this.newProductListToAddInOffers.length}/${this.newProductTotal}, page ${this.newProductPage}/${this.newProductTotalPages}`);
+          } else {
+            // Empty response = truly done
+            this.allEditProductsLoaded = true;
+          }
+          this.isLoadingMoreNewProducts = false;
+        },
+        error: () => {
+          this.isLoadingMoreNewProducts = false;
+        },
+      });
+  }
+
+  /**
+   * Unified scroll handler — fires on scroll event of the product list container.
+   * Triggers next-page load only when within 80px of the bottom.
+   * context = 'create' → Create modal product list
+   * context = 'edit'   → Edit modal "Add Products" list
+   */
+  onProductListScroll(event: Event, context: 'create' | 'edit'): void {
+    const el = event.target as HTMLElement;
+    // nearBottom: remaining scroll distance < 80px
+    const nearBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+    if (!nearBottom) return;
+
+    if (context === 'create') {
+      this.loadMoreProducts();
+    } else if (context === 'edit') {
+      this.loadMoreNewProducts();
     }
   }
 
@@ -607,10 +745,9 @@ export class ServiceBanner implements OnInit {
       return;
     }
 
-    // Try sending as array since backend expects array for $in operator
     let obj = {
       "BannerId": this.BannerIdOfOffer,
-      "ServicesId": [_id],  // Wrap in array
+      "ServicesId": [_id],
       "BannerType": "Offer"
     };
 
@@ -693,5 +830,11 @@ export class ServiceBanner implements OnInit {
     this.SubCategoryIdForOffer = null;
     this.SubCategoryId = [];
     this.productListToAdd = [];
+    // reset all pagination & loaded flags
+    this.productPage = 1;
+    this.productTotalPages = 1;
+    this.productTotal = 0;
+    this.isLoadingMoreProducts = false;
+    this.allCreateProductsLoaded = false;
   }
 }

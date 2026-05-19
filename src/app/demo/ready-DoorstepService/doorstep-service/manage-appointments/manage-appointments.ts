@@ -1,5 +1,5 @@
-
-import { Component, OnInit } from '@angular/core';
+// manage-appointments.ts
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -8,15 +8,18 @@ import { Globalservice } from 'src/app/core/global_service/globalservice';
 import { DoorstepProviderservice } from '../../services-doorstep/doorstep-providerservice';
 import { Categoryservice } from '../../services-doorstep/categoryservice';
 import { DoorstepProductservice } from '../../services-doorstep/doorstep-productservice';
+import { fromEvent, Subject } from 'rxjs';
+import { debounceTime, takeUntil, filter, map } from 'rxjs/operators';
+
 @Component({
   selector: 'app-manage-appointments',
-  imports: [CommonModule,ReactiveFormsModule,FormsModule],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule],
   templateUrl: './manage-appointments.html',
   styleUrl: './manage-appointments.scss'
 })
-export class ManageAppointments implements OnInit {
+export class ManageAppointments implements OnInit, OnDestroy {
 
-  // ── Image base paths (same pattern as service-provider.ts) ──
+  // ── Image base paths ──
   serviceProviderImage: any;
   serviceProductImage: any;
 
@@ -24,7 +27,7 @@ export class ManageAppointments implements OnInit {
   serviceProviderList: any[] = [];
   filteredProviders: any[] = [];
 
-  // ── Head / Sub categories (same as service-provider.ts) ──
+  // ── Head / Sub categories ──
   headServices: any[] = [];
   allsubNewServices: any[] = [];
 
@@ -38,12 +41,20 @@ export class ManageAppointments implements OnInit {
   showModal: boolean = false;
   selectedProvider: any = null;
 
-  // ── Products inside modal ──
+  // ── Products inside modal with INFINITE SCROLL ──
   selectedProviderProducts: any[] = [];
   filteredModalProducts: any[] = [];
   productsLoading: boolean = false;
   productFilter: string = 'all';   // 'all' | 'active' | 'pending'
   productSearch: string = '';
+  
+  // ── Infinite Scroll Pagination for Products ──
+  currentProductPage: number = 1;
+  productsPerPage: number = 10;
+  hasMoreProducts: boolean = true;
+  totalProductsCount: number = 0;
+  private destroy$ = new Subject<void>();
+  private modalScrollListener: any = null;
 
   constructor(
     private router: Router,
@@ -51,10 +62,10 @@ export class ManageAppointments implements OnInit {
     private global: Globalservice,
     private providerService: DoorstepProviderservice,
     private categoryService: Categoryservice,
-    private productService:DoorstepProductservice
+    private productService: DoorstepProductservice
   ) {
     this.serviceProviderImage = this.global.serviceProviderImage;
-    this.serviceProductImage  = this.global.serviceProductImage;
+    this.serviceProductImage = this.global.serviceProductImage;
   }
 
   ngOnInit(): void {
@@ -62,11 +73,16 @@ export class ManageAppointments implements OnInit {
     this.getAllProviders();
   }
 
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+    this.removeModalScrollListener();
+  }
+
   // ────────────────────────────────────────────────
   //  DATA LOADING
   // ────────────────────────────────────────────────
 
-  /** Load all head categories for filter dropdown (mirrors service-provider.ts) */
   loadHeadServices(): void {
     try {
       this.categoryService.getServiceCategoryTree().subscribe({
@@ -82,16 +98,15 @@ export class ManageAppointments implements OnInit {
     }
   }
 
-  /** Fetch all service providers */
   getAllProviders(): void {
     try {
       this.serviceProviderList = [];
-      this.filteredProviders   = [];
+      this.filteredProviders = [];
       this.providerService.getServiceProvider().subscribe({
         next: (result: any) => {
           if (!result) return this.toaster.error('Service providers not found');
           this.serviceProviderList = result.data;
-          this.filteredProviders   = [...this.serviceProviderList];
+          this.filteredProviders = [...this.serviceProviderList];
         },
         error: () => this.toaster.error('Service providers not found')
       });
@@ -100,7 +115,6 @@ export class ManageAppointments implements OnInit {
     }
   }
 
-  /** Load sub-categories recursively for a selected head (mirrors service-provider.ts) */
   async newsubserviceList(_id: any, categoryName: any): Promise<void> {
     try {
       const result: any = await this.categoryService.getSubSevicesCategory(_id).toPromise();
@@ -118,20 +132,45 @@ export class ManageAppointments implements OnInit {
     }
   }
 
-  /** Load products for a specific provider (uses same API as time-slot-management.ts) */
-  loadProductsForProvider(providerId: string): void {
-    this.productsLoading         = true;
-    this.selectedProviderProducts = [];
-    this.filteredModalProducts   = [];
-    try {
-      this.productService.getserviceProductByProviderId(providerId).subscribe({
+  // ────────────────────────────────────────────────
+  //  LOAD PRODUCTS WITH INFINITE SCROLL
+  // ────────────────────────────────────────────────
+
+  loadProductsForProvider(providerId: string, reset: boolean = true) {
+    if (this.productsLoading) return;
+
+    if (reset) {
+      this.currentProductPage = 1;
+      this.selectedProviderProducts = [];
+      this.filteredModalProducts = [];
+      this.hasMoreProducts = true;
+      this.totalProductsCount = 0;
+    }
+
+    this.productsLoading = true;
+
+    this.productService.getserviceProductByProviderId(providerId, this.currentProductPage, this.productsPerPage)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
         next: (result: any) => {
           if (!result) {
             this.toaster.error('Products not found');
             this.productsLoading = false;
             return;
           }
-          this.selectedProviderProducts = result.data || [];
+
+          const newProducts = result?.data || [];
+          this.totalProductsCount = result?.total || 0;
+
+          if (reset) {
+            this.selectedProviderProducts = newProducts;
+          } else {
+            this.selectedProviderProducts = [...this.selectedProviderProducts, ...newProducts];
+          }
+
+          // Check if more products exist
+          this.hasMoreProducts = this.selectedProviderProducts.length < this.totalProductsCount;
+
           this.productsLoading = false;
           this.applyModalFilters();
         },
@@ -140,9 +179,53 @@ export class ManageAppointments implements OnInit {
           this.productsLoading = false;
         }
       });
-    } catch (error: any) {
-      console.error(error.message);
-      this.productsLoading = false;
+  }
+
+  loadMoreProducts() {
+    if (this.productsLoading || !this.hasMoreProducts) return;
+    
+    this.currentProductPage++;
+    this.loadProductsForProvider(this.selectedProvider?._id, false);
+  }
+
+  // ────────────────────────────────────────────────
+  //  MODAL SCROLL LISTENER
+  // ────────────────────────────────────────────────
+
+  setupModalScrollListener() {
+    this.removeModalScrollListener();
+    
+    const modalBody = document.querySelector('.at-modal-body');
+    if (!modalBody) return;
+
+    this.modalScrollListener = fromEvent(modalBody, 'scroll')
+      .pipe(
+        debounceTime(200),
+        map(() => this.isModalNearBottom()),
+        filter(isNearBottom => isNearBottom && !this.productsLoading && this.hasMoreProducts && this.productFilter === 'all' && !this.productSearch),
+        takeUntil(this.destroy$)
+      )
+      .subscribe(() => {
+        this.loadMoreProducts();
+      });
+  }
+
+  private isModalNearBottom(): boolean {
+    const modalBody = document.querySelector('.at-modal-body');
+    if (!modalBody) return false;
+    
+    const scrollTop = modalBody.scrollTop;
+    const scrollHeight = modalBody.scrollHeight;
+    const clientHeight = modalBody.clientHeight;
+    const threshold = 100;
+    
+    return scrollTop + clientHeight >= scrollHeight - threshold;
+  }
+
+  private removeModalScrollListener() {
+    if (this.modalScrollListener) {
+      this.modalScrollListener.unsubscribe();
+      this.modalScrollListener = null;
     }
   }
 
@@ -150,7 +233,6 @@ export class ManageAppointments implements OnInit {
   //  FILTER — PROVIDER LIST
   // ────────────────────────────────────────────────
 
-  /** Client-side filter across name, email, phone, city */
   filterProviders(): void {
     const text = this.searchText?.toLowerCase().trim();
     const city = this.searchCity?.toLowerCase().trim();
@@ -167,25 +249,23 @@ export class ManageAppointments implements OnInit {
     });
   }
 
-  /** Head category changed → reload sub-list + fetch by head */
   onHeadCategoryChange(): void {
     this.allsubNewServices = [];
-    this.searchSubId       = '';
+    this.searchSubId = '';
 
     if (!this.searchHeadId) {
       this.getAllProviders();
       return;
     }
 
-    // Fetch providers by head category
     try {
       this.serviceProviderList = [];
-      this.filteredProviders   = [];
+      this.filteredProviders = [];
       this.providerService.getServiceProviderByHeadId(this.searchHeadId).subscribe({
         next: (result: any) => {
           if (!result) return this.toaster.error('Service providers not found');
           this.serviceProviderList = result.data;
-          this.filteredProviders   = [...this.serviceProviderList];
+          this.filteredProviders = [...this.serviceProviderList];
         },
         error: () => this.toaster.error('Service providers not found')
       });
@@ -193,11 +273,9 @@ export class ManageAppointments implements OnInit {
       console.error(error.message);
     }
 
-    // Build sub-category list
     this.newsubserviceList(this.searchHeadId, '');
   }
 
-  /** Sub category changed → fetch by sub */
   filterBySubCategory(): void {
     if (!this.searchSubId) {
       this.onHeadCategoryChange();
@@ -205,12 +283,12 @@ export class ManageAppointments implements OnInit {
     }
     try {
       this.serviceProviderList = [];
-      this.filteredProviders   = [];
+      this.filteredProviders = [];
       this.providerService.getServiceProviderBySubId(this.searchSubId).subscribe({
         next: (result: any) => {
           if (!result) return this.toaster.error('Service providers not found');
           this.serviceProviderList = result.data;
-          this.filteredProviders   = [...this.serviceProviderList];
+          this.filteredProviders = [...this.serviceProviderList];
         },
         error: () => this.toaster.error('Service providers not found')
       });
@@ -219,12 +297,11 @@ export class ManageAppointments implements OnInit {
     }
   }
 
-  /** Reset all filters back to default */
   resetFilter(): void {
-    this.searchText    = '';
-    this.searchHeadId  = '';
-    this.searchSubId   = '';
-    this.searchCity    = '';
+    this.searchText = '';
+    this.searchHeadId = '';
+    this.searchSubId = '';
+    this.searchCity = '';
     this.allsubNewServices = [];
     this.getAllProviders();
   }
@@ -233,49 +310,56 @@ export class ManageAppointments implements OnInit {
   //  MODAL
   // ────────────────────────────────────────────────
 
-  /** Open modal for a provider and load their products */
   openProviderModal(provider: any): void {
-    this.selectedProvider     = provider;
-    this.showModal            = true;
-    this.productFilter        = 'all';
-    this.productSearch        = '';
+    this.selectedProvider = provider;
+    this.showModal = true;
+    this.productFilter = 'all';
+    this.productSearch = '';
     this.selectedProviderProducts = [];
-    this.filteredModalProducts    = [];
-    this.loadProductsForProvider(provider._id);
+    this.filteredModalProducts = [];
+    this.hasMoreProducts = true;
+    this.currentProductPage = 1;
+    
+    // Load products with pagination
+    this.loadProductsForProvider(provider._id, true);
+    
+    // Setup scroll listener after modal is rendered
+    setTimeout(() => {
+      this.setupModalScrollListener();
+    }, 200);
   }
 
-  /** Close the modal and reset state */
   closeModal(): void {
-    this.showModal            = false;
-    this.selectedProvider     = null;
+    this.showModal = false;
+    this.selectedProvider = null;
     this.selectedProviderProducts = [];
-    this.filteredModalProducts    = [];
-    this.productSearch        = '';
-    this.productFilter        = 'all';
+    this.filteredModalProducts = [];
+    this.productSearch = '';
+    this.productFilter = 'all';
+    this.hasMoreProducts = true;
+    this.currentProductPage = 1;
+    this.removeModalScrollListener();
   }
 
   // ────────────────────────────────────────────────
   //  FILTER — MODAL PRODUCTS
   // ────────────────────────────────────────────────
 
-  /** Set status filter chip */
   setProductFilter(filter: string): void {
     this.productFilter = filter;
     this.applyModalFilters();
   }
 
-  /** Called on product search input */
   filterModalProducts(): void {
     this.applyModalFilters();
   }
 
-  /** Apply both status filter and search text to modal product list */
   applyModalFilters(): void {
     const query = this.productSearch?.toLowerCase().trim();
     this.filteredModalProducts = this.selectedProviderProducts.filter(product => {
       const matchStatus =
         this.productFilter === 'all' ||
-        (this.productFilter === 'active'  &&  product.isActive) ||
+        (this.productFilter === 'active' && product.isActive) ||
         (this.productFilter === 'pending' && !product.isActive);
 
       const matchSearch = !query || product.ServiceName?.toLowerCase().includes(query);
@@ -285,27 +369,25 @@ export class ManageAppointments implements OnInit {
   }
 
   // ────────────────────────────────────────────────
-  //  NAVIGATION (same routes as time-slot-management.ts)
+  //  NAVIGATION
   // ────────────────────────────────────────────────
 
-  /** Navigate to manage-appointments page for a product */
   manageAppointments(productId: string): void {
     try {
       this.router.navigate(
         ['doorstep-service/appointments-management'],
-        { queryParams: { product_id: productId,ServiceProviderId: this.selectedProvider?._id } }
+        { queryParams: { product_id: productId, ServiceProviderId: this.selectedProvider?._id } }
       );
     } catch (error) {
       console.error(error);
     }
   }
 
-  /** Navigate to manage-time-slot page for a product */
-  manageTimeSlot(productId: string, serviceTime: string,ServiceProviderId:string): void {
+  manageTimeSlot(productId: string, serviceTime: string, ServiceProviderId: string): void {
     try {
       this.router.navigate(
         ['doorstep-service/time-slot-managment'],
-        { queryParams: { product_id: productId, serviceTime ,ServiceProviderId:ServiceProviderId} }
+        { queryParams: { product_id: productId, serviceTime, ServiceProviderId: ServiceProviderId } }
       );
     } catch (error) {
       console.error(error);

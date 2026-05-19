@@ -60,6 +60,16 @@ export class AddServiceProviderProduct implements OnInit {
   allBrandsListInSubCategory: any[] = [];
   suggestions: any[] = [];
 
+
+
+
+
+  page = 1;
+  limit = 10;
+
+  isScrollLoading = false;
+  hasMoreData = true;
+
   // ✅ FIX: Single source of truth for edit mode
   get isEditMode(): boolean {
     return !!this.ServiceProductId;
@@ -101,19 +111,107 @@ export class AddServiceProviderProduct implements OnInit {
 
   ngOnInit(): void {
     this.allMainCategories();
-    this.getAllProducts();
+    this.resetAndLoadProducts();
   }
 
+  resetAndLoadProducts() {
+
+    this.page = 1;
+
+    this.filteredProducts = [];
+
+    this.paginatedProducts = [];
+
+    this.hasMoreData = true;
+
+    this.getAllProducts();
+
+  }
+
+
+  // getAllProducts() {
+  //   this.productService.getserviceProductByProviderId(this.providerId).subscribe({
+  //     next: (result: any) => {
+  //       // ✅ FIX: Simplified filter — trust the API, only do minimal client check
+  //       this.filteredProducts = result?.data || [];
+  //       this.currentPage = 1;
+  //       this.updatePagination();
+  //     },
+  //     error: () => this.toaster.error('Services not found')
+  //   });
+  // }
+
   getAllProducts() {
-    this.productService.getserviceProductByProviderId(this.providerId).subscribe({
-      next: (result: any) => {
-        // ✅ FIX: Simplified filter — trust the API, only do minimal client check
-        this.filteredProducts = result?.data || [];
-        this.currentPage = 1;
-        this.updatePagination();
-      },
-      error: () => this.toaster.error('Services not found')
-    });
+
+    if (this.isScrollLoading || !this.hasMoreData) {
+      return;
+    }
+
+    this.isScrollLoading = true;
+
+    this.productService
+      .getserviceProductByProviderId(
+        this.providerId,
+        this.page,
+        this.limit
+      )
+      .subscribe({
+
+        next: (result: any) => {
+
+          const newData = result?.data || [];
+
+          // NO MORE DATA
+          if (newData.length < this.limit) {
+            this.hasMoreData = false;
+          }
+
+          // APPEND DATA
+          this.filteredProducts = [
+            ...this.filteredProducts,
+            ...newData
+          ];
+
+          this.paginatedProducts = [
+            ...this.filteredProducts
+          ];
+
+          // NEXT PAGE
+          this.page++;
+
+          this.isScrollLoading = false;
+
+        },
+
+        error: () => {
+
+          this.isScrollLoading = false;
+
+          this.toaster.error(
+            'Services not found'
+          );
+
+        }
+
+      });
+
+  }
+
+  onScroll(event: any) {
+
+    const element = event.target;
+
+    const atBottom =
+      element.scrollHeight -
+      element.scrollTop <=
+      element.clientHeight + 100;
+
+    if (atBottom) {
+
+      this.getAllProducts();
+
+    }
+
   }
 
   SubCategoryList() {
@@ -311,7 +409,7 @@ export class AddServiceProviderProduct implements OnInit {
         this.toaster.success('Service added successfully');
         this.isLoading = false;
         this.closedialog();
-        this.getAllProducts();
+        this.resetAndLoadProducts();
       },
       error: (err: any) => {
         this.isLoading = false;
@@ -401,7 +499,7 @@ export class AddServiceProviderProduct implements OnInit {
         this.toaster.success('Service updated successfully');
         this.isLoading = false;
         this.closedialog();
-        this.getAllProducts();
+        this.resetAndLoadProducts();
       },
       error: (err: any) => {
         this.isLoading = false;
@@ -436,7 +534,7 @@ export class AddServiceProviderProduct implements OnInit {
           if (this.paginatedProducts.length === 1 && this.currentPage > 1) {
             this.currentPage--;
           }
-          this.updatePagination();
+          this.resetAndLoadProducts();
         },
         error: (err: any) => {
           this.toaster.error(err?.error?.message || 'Delete failed');
@@ -454,11 +552,11 @@ export class AddServiceProviderProduct implements OnInit {
 
 
   limitWords(text: string, limit: number = 5): string {
-  if (!text) return '—';
-  const words = text.trim().split(/\s+/);
-  return words.length > limit 
-    ? words.slice(0, limit).join(' ') + '...' 
-    : text;
-}
+    if (!text) return '—';
+    const words = text.trim().split(/\s+/);
+    return words.length > limit
+      ? words.slice(0, limit).join(' ') + '...'
+      : text;
+  }
 
 }

@@ -302,99 +302,130 @@
 
 
 <!-- ===== TABLE ===== -->
-<div class="sp-service-grid">
+<!-- ===== SERVICE GRID WRAPPER ===== -->
+<div class="sp-service-grid-wrapper"
+     (scroll)="onScroll($event)">
 
-  <div class="sp-service-card"
-       *ngFor="let product of paginatedProducts; let i = index">
+  <!-- ===== TABLE ===== -->
+  <div class="sp-service-grid">
 
-    <!-- Top -->
-    <div class="sp-card-top">
+    <div class="sp-service-card"
+         *ngFor="let product of paginatedProducts; let i = index">
 
-      <div class="sp-provider-info">
-        <div class="sp-avatar">
-          {{ (product?.Providers?.[0]?.FirstName || '?')[0] }}
+      <!-- Top -->
+      <div class="sp-card-top">
+
+        <div class="sp-provider-info">
+          <div class="sp-avatar">
+            {{ (product?.Providers?.[0]?.FirstName || '?')[0] }}
+          </div>
+
+          <div>
+            <h4>
+              {{ product?.Providers?.[0]?.FirstName || '' }}
+              {{ product?.Providers?.[0]?.LastName || '' }}
+            </h4>
+
+            <span>
+              {{ product?.SubServices?.[0]?.serviceCategoryName || 'Category' }}
+            </span>
+          </div>
         </div>
 
-        <div>
-          <h4>
-            {{ product?.Providers?.[0]?.FirstName || '' }}
-            {{ product?.Providers?.[0]?.LastName || '' }}
-          </h4>
+        <div class="sp-card-actions">
 
-          <span>
-            {{ product?.SubServices?.[0]?.serviceCategoryName || 'Category' }}
-          </span>
+          <button class="sp-img-btn icon-only"
+                  title="Edit"
+                  (click)="editProduct(product._id)">
+            <svg width="14" height="14"
+                 viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="2">
+              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+            </svg>
+          </button>
+
+          <button class="sp-img-btn icon-only delete"
+                  title="Delete"
+                  (click)="onClickDeleteProduct(product._id)">
+            <svg width="14" height="14"
+                 viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="2">
+              <polyline points="3 6 5 6 21 6"/>
+              <path d="M19 6l-1 14H6L5 6"/>
+              <path d="M10 11v6"/>
+              <path d="M14 11v6"/>
+              <path d="M9 6V4h6v2"/>
+            </svg>
+          </button>
+
         </div>
+
       </div>
 
-      <div class="sp-card-actions">
+      <!-- Image -->
+      <div class="sp-service-image">
 
-        <button class="sp-img-btn icon-only"
-                title="Edit"
-                (click)="editProduct(product._id)">
-          <svg width="14" height="14" viewBox="0 0 24 24"
-               fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
-            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
-          </svg>
-        </button>
+        <img *ngIf="product?.serviceImages?.length"
+             [src]="serviceProductImage + product.serviceImages[0]"
+             alt="service">
 
-        <button class="sp-img-btn icon-only delete"
-                title="Delete"
-                (click)="onClickDeleteProduct(product._id)">
-          <svg width="14" height="14" viewBox="0 0 24 24"
-               fill="none" stroke="currentColor" stroke-width="2">
-            <polyline points="3 6 5 6 21 6"/>
-            <path d="M19 6l-1 14H6L5 6"/>
-            <path d="M10 11v6"/>
-            <path d="M14 11v6"/>
-            <path d="M9 6V4h6v2"/>
-          </svg>
-        </button>
+        <div class="sp-no-image"
+             *ngIf="!product?.serviceImages?.length">
+          No Image
+        </div>
+
+      </div>
+
+      <!-- Content -->
+      <div class="sp-card-content">
+
+        <h3 class="sp-service-title">
+          {{ limitWords(product?.ServiceName, 8) }}
+        </h3>
+
+        <p class="sp-service-desc">
+          {{ limitWords(product?.service_description, 18) }}
+        </p>
+
+        <div class="sp-service-bottom">
+
+          <div class="sp-price">
+            ₹{{ product?.service_base_price || 0 }}
+          </div>
+
+          <div class="sp-time"
+               *ngIf="product?.serviceTime">
+            {{ product?.serviceTime }} mins
+          </div>
+
+        </div>
 
       </div>
 
     </div>
 
-    <!-- Image -->
-    <div class="sp-service-image">
+  </div>
 
-      <img *ngIf="product?.serviceImages?.length"
-           [src]="serviceProductImage + product.serviceImages[0]"
-           alt="service">
+  <!-- ===== LOADER ===== -->
+  <div class="sp-scroll-loader"
+       *ngIf="isScrollLoading">
 
-      <div class="sp-no-image"
-           *ngIf="!product?.serviceImages?.length">
-        No Image
-      </div>
+    <div class="sp-loader-ring"></div>
 
-    </div>
+    <span>Loading services...</span>
 
-    <!-- Content -->
-    <div class="sp-card-content">
+  </div>
 
-      <h3 class="sp-service-title">
-        {{ limitWords(product?.ServiceName, 8) }}
-      </h3>
+  <!-- ===== NO MORE DATA ===== -->
+  <div class="sp-no-more"
+       *ngIf="!hasMoreData && filteredProducts.length">
 
-      <p class="sp-service-desc">
-        {{ limitWords(product?.service_description, 18) }}
-      </p>
-
-      <div class="sp-service-bottom">
-
-        <div class="sp-price">
-          ₹{{ product?.service_base_price || 0 }}
-        </div>
-
-        <div class="sp-time"
-             *ngIf="product?.serviceTime">
-          {{ product?.serviceTime }} mins
-        </div>
-
-      </div>
-
-    </div>
+    No more services
 
   </div>
 

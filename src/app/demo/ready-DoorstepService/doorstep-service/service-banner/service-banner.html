@@ -73,9 +73,6 @@
     <div class="sb-empty-state" *ngIf="!allBannersListForUpdate || allBannersListForUpdate.length === 0">
         <div class="sb-empty-icon">🪧</div>
         <div class="sb-empty-text">No banners found. Select categories above or create a new banner.</div>
-        <!-- <button class="sb-btn sb-btn-primary" style="margin-top: 1rem;" (click)="openCreateModal()">
-            + Create Banner
-        </button> -->
     </div>
 </div>
 
@@ -150,12 +147,20 @@
                     </div>
                 </div>
 
-                <!-- Product Selection -->
+                <!-- ── Product Selection with Infinite Scroll ── -->
                 <div class="sb-form-group"
                     *ngIf="allProductListInSubCategory && allProductListInSubCategory.length > 0">
-                    <label class="sb-form-label">Select Products <span class="sb-hint">({{ productListToAdd.length }}
-                            selected)</span></label>
-                    <div class="sb-product-list">
+                    <label class="sb-form-label">
+                        Select Products
+                        <span class="sb-hint">({{ productListToAdd.length }} selected)</span>
+                        <span class="sb-hint" *ngIf="productTotal > 0">
+                            · {{ allProductListInSubCategory.length }}/{{ productTotal }} loaded
+                        </span>
+                    </label>
+
+                    <!-- scrollable list with (scroll) binding -->
+                    <div class="sb-product-list" (scroll)="onProductListScroll($event, 'create')">
+
                         <div class="sb-product-row" *ngFor="let product of allProductListInSubCategory">
                             <input type="checkbox" [value]="product._id"
                                 (change)="addProductInOfferList(product._id, $event)" />
@@ -176,7 +181,27 @@
                             </div>
                             <div class="sb-product-price">{{ product.service_base_price | currency: 'INR' }}</div>
                         </div>
+
+                        <!-- Infinite scroll loader -->
+                        <div class="sb-scroll-loader" *ngIf="isLoadingMoreProducts">
+                            <span class="sb-scroll-spinner"></span>
+                            Loading more products...
+                        </div>
+
+                        <!-- All loaded indicator -->
+                        <div class="sb-scroll-end"
+                            *ngIf="!isLoadingMoreProducts && allCreateProductsLoaded && allProductListInSubCategory.length > 0">
+                            ✓ All {{ allProductListInSubCategory.length }} products loaded
+                        </div>
+
                     </div>
+                </div>
+
+                <!-- Loading state when first page is loading -->
+                <div class="sb-scroll-loader sb-scroll-loader-standalone"
+                    *ngIf="isLoadingMoreProducts && allProductListInSubCategory.length === 0">
+                    <span class="sb-scroll-spinner"></span>
+                    Loading products...
                 </div>
 
                 <div class="sb-modal-footer">
@@ -252,16 +277,23 @@
                         (click)="productEditTab = 'delete'">Remove Products</div>
                 </div>
 
-                <!-- Add Products -->
+                <!-- ── Add Products with Infinite Scroll ── -->
                 <div *ngIf="productEditTab === 'add'">
                     <div class="sb-section-label">
                         Available Products
                         <span class="sb-hint" *ngIf="ProductListToaddInOfferBanner.length > 0">
                             ({{ ProductListToaddInOfferBanner.length }} selected)
                         </span>
+                        <span class="sb-hint" *ngIf="newProductTotal > 0">
+                            · {{ newProductListToAddInOffers.length }}/{{ newProductTotal }} loaded
+                        </span>
                     </div>
+
+                    <!-- scrollable list with (scroll) binding -->
                     <div class="sb-product-list"
-                        *ngIf="newProductListToAddInOffers && newProductListToAddInOffers.length > 0">
+                        *ngIf="newProductListToAddInOffers && newProductListToAddInOffers.length > 0"
+                        (scroll)="onProductListScroll($event, 'edit')">
+
                         <div class="sb-product-row" *ngFor="let product of newProductListToAddInOffers">
                             <input type="checkbox" [value]="product._id"
                                 (change)="addProductInOfferBanner(product._id, $event)" />
@@ -281,11 +313,26 @@
                             </div>
                             <div class="sb-product-price">{{ product.service_base_price | currency: 'INR' }}</div>
                         </div>
+
+                        <!-- Infinite scroll loader -->
+                        <div class="sb-scroll-loader" *ngIf="isLoadingMoreNewProducts">
+                            <span class="sb-scroll-spinner"></span>
+                            Loading more products...
+                        </div>
+
+                        <!-- All loaded indicator -->
+                        <div class="sb-scroll-end"
+                            *ngIf="!isLoadingMoreNewProducts && allEditProductsLoaded && newProductListToAddInOffers.length > 0">
+                            ✓ All {{ newProductListToAddInOffers.length }} products loaded
+                        </div>
+
                     </div>
+
                     <div class="sb-empty-state sb-empty-sm"
                         *ngIf="!newProductListToAddInOffers || newProductListToAddInOffers.length === 0">
                         No available products found.
                     </div>
+
                     <div class="sb-modal-footer" style="border-top: none; padding-top: 0.5rem;"
                         *ngIf="ProductListToaddInOfferBanner && ProductListToaddInOfferBanner.length > 0">
                         <button class="sb-btn sb-btn-primary sb-btn-sm" (click)="SubmitProductsInOfferBanner()">
@@ -295,8 +342,6 @@
                 </div>
 
                 <!-- Remove Products -->
-                <!-- delete product -->
-                <!-- REMOVE PRODUCTS -->
                 <div *ngIf="productEditTab === 'delete'" class="remove-products-wrapper">
 
                     <!-- PRODUCT LIST -->
@@ -309,95 +354,57 @@
 
                                 <!-- IMAGE -->
                                 <div class="remove-image-box">
-
                                     <img *ngIf="product.serviceImages?.length > 0; else noImage"
                                         [src]="productImg + product.serviceImages[0]"
                                         class="remove-product-img" />
-
                                     <ng-template #noImage>
                                         <img src="../../../assets/default/image-not-found.jpg"
                                             class="remove-product-img" />
                                     </ng-template>
-
                                 </div>
 
                                 <!-- DETAILS -->
                                 <div class="remove-details">
 
                                     <div class="remove-top-row">
-
-                                        <h4 class="remove-title">
-                                            {{ product.ServiceName }}
-                                        </h4>
-
-                                        <div class="remove-price">
-                                            ₹{{ product.service_base_price }}
-                                        </div>
-
+                                        <h4 class="remove-title">{{ product.ServiceName }}</h4>
+                                        <div class="remove-price">₹{{ product.service_base_price }}</div>
                                     </div>
 
                                     <!-- INFO -->
                                     <div class="remove-info-row">
-
                                         <span *ngIf="product.Providers?.length > 0">
-                                            👤
-                                            {{product.Providers[0].FirstName}}
-                                            {{product.Providers[0].LastName}}
+                                            👤 {{product.Providers[0].FirstName}} {{product.Providers[0].LastName}}
                                         </span>
-
                                         <span *ngIf="product.SubServices?.length > 0">
-                                            📂
-                                            {{product.SubServices[0].serviceCategoryName}}
+                                            📂 {{product.SubServices[0].serviceCategoryName}}
                                         </span>
-
-                                        <span>
-                                            ⏱ {{ product.serviceTime }} mins
-                                        </span>
-
+                                        <span>⏱ {{ product.serviceTime }} mins</span>
                                     </div>
 
                                     <!-- DESC -->
-                                    <p class="remove-desc">
-                                        {{ product.service_description }}
-                                    </p>
+                                    <p class="remove-desc">{{ product.service_description }}</p>
 
                                     <!-- PARTS -->
                                     <div class="remove-parts-wrapper" *ngIf="product.service_parts?.length">
-
-                                        <div class="remove-parts-title">
-                                            Service Parts
-                                        </div>
-
+                                        <div class="remove-parts-title">Service Parts</div>
                                         <div class="remove-parts">
-
                                             <div class="remove-part-chip" *ngFor="let entry of product.service_parts">
-
                                                 {{ entry.partName }}
-
-                                                <span>
-                                                    ₹{{ entry.partPrice }}
-                                                </span>
-
+                                                <span>₹{{ entry.partPrice }}</span>
                                             </div>
-
                                         </div>
-
                                     </div>
 
                                 </div>
-
                             </div>
 
                             <!-- RIGHT -->
                             <div class="remove-right-section">
-
                                 <button class="remove-product-btn" (click)="DeleteProductFromBanner(product._id)">
-
                                     <i class="fas fa-trash-alt"></i>
                                     Remove
-
                                 </button>
-
                             </div>
 
                         </div>
@@ -406,20 +413,12 @@
 
                     <!-- EMPTY -->
                     <div *ngIf="!ProductsAlltoDelete || ProductsAlltoDelete.length === 0" class="empty-remove-state">
-
                         <div class="empty-icon">📦</div>
-
                         <h5>No Products Found</h5>
-
-                        <p>
-                            No products linked to this banner yet.
-                        </p>
-
+                        <p>No products linked to this banner yet.</p>
                     </div>
 
                 </div>
-
-
 
             </div>
         </div>

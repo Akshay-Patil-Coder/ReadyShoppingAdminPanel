@@ -157,6 +157,7 @@ export class ServiceProduct implements OnInit, OnDestroy {
   getAllCategories() {
     this.categoryService.getServiceCategoryTree().subscribe({
       next: (result: any) => {
+        console.warn('sagar.............',result)
         if (result.success) {
           this.categoryData = result.data;
           this.availableCategories = this.categoryData;

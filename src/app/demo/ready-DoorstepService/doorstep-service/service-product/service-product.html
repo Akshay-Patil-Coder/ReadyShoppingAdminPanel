@@ -4,23 +4,18 @@
 
     <!-- Header -->
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
-
       <h5 class="mb-0">Service Products</h5>
-
       <button class="btn btn-primary" (click)="addProduct()">
         <i class="fas fa-plus me-2"></i>
         Add Product
       </button>
-
     </div>
 
     <!-- Search -->
     <div class="row mt-4">
       <div class="col-md-4">
-
         <input type="text" class="form-control" placeholder="Search by name, category or provider..."
           [(ngModel)]="searchText" (input)="onSearchInput()" />
-
       </div>
     </div>
 
@@ -36,42 +31,24 @@
           <div class="service-image-wrapper">
 
             <img *ngIf="product?.serviceImages?.length"
-              [src]="globalservice.serviceProductImage + product.serviceImages[0]" alt="service-image"
-              class="service-image" />
+              [src]="globalservice.serviceProductImage + product.serviceImages[0]"
+              alt="service-image" class="service-image" />
 
-            <!-- No Image -->
             <div *ngIf="!product?.serviceImages?.length" class="service-image-placeholder">
-              No Image
+              <i class="fas fa-image"></i>
+              <span>No Image</span>
             </div>
 
-            <!-- TOP -->
+            <!-- TOP BAR -->
             <div class="service-card-top">
-
-              <div class="service-index">
-                #{{ i + 1 }}
-              </div>
-
-              <!-- ACTION -->
+              <div class="service-index">#{{ i + 1 }}</div>
               <div ngbDropdown container="body">
-
-                <button class="action-btn" ngbDropdownToggle>
-                  ⋮
-                </button>
-
+                <button class="action-btn" ngbDropdownToggle>⋮</button>
                 <div ngbDropdownMenu>
-
-                  <button class="dropdown-item" (click)="editProduct(product._id)">
-                    Edit
-                  </button>
-
-                  <button class="dropdown-item text-danger" (click)="onClickDeleteProduct(product._id)">
-                    Delete
-                  </button>
-
+                  <button class="dropdown-item" (click)="editProduct(product._id)">Edit</button>
+                  <button class="dropdown-item text-danger" (click)="onClickDeleteProduct(product._id)">Delete</button>
                 </div>
-
               </div>
-
             </div>
 
           </div>
@@ -79,9 +56,14 @@
           <!-- BODY -->
           <div class="service-card-body">
 
-            <!-- Category -->
-            <div class="category-badge">
-              {{ product?.SubServices?.[0]?.serviceCategoryName || '-' }}
+            <!-- Category + Offer Row -->
+            <div class="cat-row">
+              <span class="category-badge">
+                {{ product?.SubServices?.[0]?.serviceCategoryName || '-' }}
+              </span>
+              <span class="offer-badge" *ngIf="product?.offerPercentage">
+                {{ product?.offerPercentage }}% OFF
+              </span>
             </div>
 
             <!-- Service Name -->
@@ -89,47 +71,30 @@
               {{ product?.ServiceName || '-' }}
             </h4>
 
-            <!-- Price -->
-            <div class="service-price">
+            <!-- Separator -->
+            <div class="card-sep"></div>
 
-              ₹{{ product?.service_base_price || 0 }}
+            <!-- Footer -->
+            <div class="card-footer-row">
 
-              <span *ngIf="product?.offerPercentage">
-                {{ product?.offerPercentage }}% OFF
-              </span>
-
-            </div>
-
-            <!-- Provider -->
-            <div class="provider-section">
-
-              <!-- Avatar -->
-              <div class="provider-avatar">
-
-                {{
-                (
-                product?.Providers?.[0]?.FirstName ||
-                'S'
-                ).charAt(0)
-                }}
-
+              <!-- Provider -->
+              <div class="provider-section">
+                <div class="provider-avatar">
+                  {{ (product?.Providers?.[0]?.FirstName || 'S').charAt(0) }}
+                </div>
+                <div class="provider-info">
+                  <span class="provider-label">Provider</span>
+                  <h6>
+                    {{ product?.Providers?.[0]?.FirstName || '' }}
+                    {{ product?.Providers?.[0]?.LastName || '' }}
+                  </h6>
+                </div>
               </div>
 
-              <!-- Info -->
-              <div class="provider-info">
-
-                <span class="provider-label">
-                  Service Provider
-                </span>
-
-                <h6>
-
-                  {{ product?.Providers?.[0]?.FirstName || '' }}
-
-                  {{ product?.Providers?.[0]?.LastName || '' }}
-
-                </h6>
-
+              <!-- Price -->
+              <div class="service-price">
+                <small>Base price</small>
+                <span class="price-amount">₹{{ product?.service_base_price || 0 }}</span>
               </div>
 
             </div>
@@ -140,7 +105,7 @@
 
       </div>
 
-      <!-- Loading Indicator -->
+      <!-- Loading more -->
       <div class="col-12" *ngIf="isLoading && filteredProducts.length > 0">
         <div class="text-center py-4">
           <div class="spinner-border text-primary" role="status">
@@ -150,7 +115,7 @@
         </div>
       </div>
 
-      <!-- Initial Loading -->
+      <!-- Initial loading -->
       <div class="col-12" *ngIf="isLoading && filteredProducts.length === 0">
         <div class="text-center py-5">
           <div class="spinner-border text-primary" role="status">
@@ -161,15 +126,11 @@
       </div>
 
       <!-- Empty -->
-      <!-- Empty -->
       <div class="col-12" *ngIf="!isLoading && filteredProducts.length === 0">
-        <div class="empty-card">
-          No Products Found
-        </div>
+        <div class="empty-card">No Products Found</div>
       </div>
 
-
-      <!-- No More Products -->
+      <!-- No more -->
       <div class="col-12"
         *ngIf="!hasMoreProducts && filteredProducts.length > 0 && !isLoading && !isCategoryFilterActive">
         <div class="text-center py-3">

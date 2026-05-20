@@ -133,8 +133,12 @@ export class BrandManagement implements OnInit {
     this.categoryOptions = [];
     this.displayCards = [];
 
-    if (!headId) return;
+    if (!headId) {
+      this.loadallbrand();
+      return;
+    }
 
+    this.displayCards = [];
 
     this.brandservice.getdropodownlisttree(headId).subscribe((res: any) => {
       this.buildCategoryPaths(res.data || []);

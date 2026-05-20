@@ -1321,3 +1321,14 @@
   padding: 20px 22px;
   max-height: calc(90vh - 200px);
 }
+
+
+.at-modal-body {
+  overflow-y: auto;
+
+  scroll-behavior: auto;
+
+  overscroll-behavior: contain;
+
+  -webkit-overflow-scrolling: touch;
+}

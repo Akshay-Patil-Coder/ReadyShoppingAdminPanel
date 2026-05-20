@@ -47,7 +47,7 @@ export class ManageAppointments implements OnInit, OnDestroy {
   productsLoading: boolean = false;
   productFilter: string = 'all';   // 'all' | 'active' | 'pending'
   productSearch: string = '';
-  
+
   // ── Infinite Scroll Pagination for Products ──
   currentProductPage: number = 1;
   productsPerPage: number = 10;
@@ -97,6 +97,10 @@ export class ManageAppointments implements OnInit, OnDestroy {
       console.error(error);
     }
   }
+
+ trackByProduct(index: number, item: any): string {
+  return item?._id || index.toString();
+}
 
   getAllProviders(): void {
     try {
@@ -181,20 +185,75 @@ export class ManageAppointments implements OnInit, OnDestroy {
       });
   }
 
-  loadMoreProducts() {
-    if (this.productsLoading || !this.hasMoreProducts) return;
-    
-    this.currentProductPage++;
-    this.loadProductsForProvider(this.selectedProvider?._id, false);
-  }
+  // loadMoreProducts() {
+  //   if (this.productsLoading || !this.hasMoreProducts) return;
+
+  //   this.currentProductPage++;
+  //   this.loadProductsForProvider(this.selectedProvider?._id, false);
+  // }
 
   // ────────────────────────────────────────────────
   //  MODAL SCROLL LISTENER
   // ────────────────────────────────────────────────
 
+
+  loadMoreProducts() {
+
+  if (this.productsLoading || !this.hasMoreProducts) return;
+
+  const modalBody: any = document.querySelector('.at-modal-body');
+
+  // save current scroll position
+  const currentScroll = modalBody?.scrollTop || 0;
+
+  this.currentProductPage++;
+
+  this.productsLoading = true;
+
+  this.productService
+    .getserviceProductByProviderId(
+      this.selectedProvider?._id,
+      this.currentProductPage,
+      this.productsPerPage
+    )
+    .pipe(takeUntil(this.destroy$))
+    .subscribe({
+      next: (result: any) => {
+
+        const newProducts = result?.data || [];
+
+        this.totalProductsCount = result?.total || 0;
+
+        // append only
+        this.selectedProviderProducts = [
+          ...this.selectedProviderProducts,
+          ...newProducts
+        ];
+
+        this.hasMoreProducts =
+          this.selectedProviderProducts.length < this.totalProductsCount;
+
+        this.applyModalFilters();
+
+        this.productsLoading = false;
+
+        // restore scroll after DOM render
+        setTimeout(() => {
+          if (modalBody) {
+            modalBody.scrollTop = currentScroll;
+          }
+        }, 0);
+      },
+
+      error: () => {
+        this.productsLoading = false;
+      }
+    });
+}
+
   setupModalScrollListener() {
     this.removeModalScrollListener();
-    
+
     const modalBody = document.querySelector('.at-modal-body');
     if (!modalBody) return;
 
@@ -213,12 +272,12 @@ export class ManageAppointments implements OnInit, OnDestroy {
   private isModalNearBottom(): boolean {
     const modalBody = document.querySelector('.at-modal-body');
     if (!modalBody) return false;
-    
+
     const scrollTop = modalBody.scrollTop;
     const scrollHeight = modalBody.scrollHeight;
     const clientHeight = modalBody.clientHeight;
     const threshold = 100;
-    
+
     return scrollTop + clientHeight >= scrollHeight - threshold;
   }
 
@@ -319,10 +378,10 @@ export class ManageAppointments implements OnInit, OnDestroy {
     this.filteredModalProducts = [];
     this.hasMoreProducts = true;
     this.currentProductPage = 1;
-    
+
     // Load products with pagination
     this.loadProductsForProvider(provider._id, true);
-    
+
     // Setup scroll listener after modal is rendered
     setTimeout(() => {
       this.setupModalScrollListener();

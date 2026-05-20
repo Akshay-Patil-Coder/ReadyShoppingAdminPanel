@@ -212,7 +212,7 @@
 
       <!-- Product List -->
       <div class="at-product-list" *ngIf="!productsLoading && filteredModalProducts?.length">
-        <div class="at-product-item" *ngFor="let product of filteredModalProducts">
+        <div class="at-product-item" *ngFor="let product of filteredModalProducts; trackBy: trackByProduct">
 
           <div class="at-product-img">
             <img *ngIf="product.serviceImages?.length" [src]="serviceProductImage + product.serviceImages[0]"

@@ -19,15 +19,15 @@ export class AuthCheckerInterceptor implements HttpInterceptor {
   intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     const token = localStorage.getItem('access_token')
     let clonedRequest = req;
+    if (!req.url.toLowerCase().includes('ifsc.razorpay.com'))
+      if (token) {
+        clonedRequest = req.clone({
+          setHeaders: {
+            Authorization: `Bearer ${token}`
+          }
+        });
+      }
 
-    if (token) {
-      clonedRequest = req.clone({
-        setHeaders: {
-          Authorization: `Bearer ${token}`
-        }
-      });
-    }
-   
     return next.handle(clonedRequest).pipe(
       catchError((error: HttpErrorResponse) => {
         // Offline
@@ -37,8 +37,20 @@ export class AuthCheckerInterceptor implements HttpInterceptor {
           this.router.navigate(['/maintenance/network-error']);
         }
         else if (error.status == 0) {
-          this.showAlert('error', 'Connection Problem', 'Please check your connection or try again later.');
-          this.router.navigate(['/maintenance/network-error']);;
+          const skipNetworkRedirect =
+            req.url.toLowerCase().includes('ifsc.razorpay.com');
+
+          if (!skipNetworkRedirect) {
+
+            this.showAlert(
+              'error',
+              'Connection Problem',
+              'Please check your connection or try again later.'
+            );
+
+            this.router.navigate(['/maintenance/network-error']);
+          }
+
         }
         else if (error.status == 401 || error.status == 403) {
           this.showAlert('warning', 'Session Expired', 'Please login again.', true)

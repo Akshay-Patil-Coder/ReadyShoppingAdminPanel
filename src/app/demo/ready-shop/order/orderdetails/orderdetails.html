@@ -1,81 +1,141 @@
 <div class="order-summary-wrapper">
 
-  <!-- Order Number & Payment -->
-  <div class="card" *ngIf="data">
-    <p class="label text-primary">ORDER NUMBER</p>
-    <p class="order-number">{{data?.PaymentSession?.orderId}}</p>
+  <!-- ============== ORDER & PAYMENT CARD ============== -->
+  <div class="card payment-info-card" *ngIf="data">
 
-    <p class="label text-primary"> Ordered At:</p>
-    <p class="order-number">{{ data?.createdAt | date:'MMM d, y, h:mm a' }}</p>
+    <div class="payment-card-top">
+      <div class="order-id-block">
+        <p class="label text-primary">ORDER NUMBER</p>
+        <p class="order-number">{{ data?.PaymentSession?.orderId }}</p>
+      </div>
 
-    <p class="placed-date text-primary">
-      Order Placed on
-      <span>{{data?.CreatedAt | date:'MMM d, y, h:mm a'}}</span>
-    </p>
+      <div class="payment-type-pill"
+           [ngClass]="isCODOrder() ? 'cod-pill' : 'online-pill'">
+        <span class="pt-icon">{{ getPaymentTypeIcon() }}</span>
+        <span class="pt-text">{{ getPaymentTypeLabel() }}</span>
+      </div>
+    </div>
 
-    <p class="payment-status" [ngClass]="data?.PaymentSession?.status === 'SUCCESS' ? 'success' : 'failed'">
-      Payment: {{data?.PaymentSession?.status}}
-    </p>
+    <hr class="my-3"/>
+
+    <div class="payment-details-grid">
+      <div class="payment-detail-item">
+        <span class="pd-label">Ordered At</span>
+        <span class="pd-value">{{ data?.createdAt | date:'MMM d, y, h:mm a' }}</span>
+      </div>
+
+      <div class="payment-detail-item">
+        <span class="pd-label">Amount</span>
+        <span class="pd-value amount">₹ {{ data?.FinalCartPrice | number }}</span>
+      </div>
+
+      <div class="payment-detail-item">
+        <span class="pd-label">Payment Status</span>
+        <span class="pd-value payment-status-badge"
+              [ngClass]="getPaymentStatusColor()">
+          {{ getPaymentStatusLabel() }}
+        </span>
+      </div>
+
+      <div class="payment-detail-item" *ngIf="data?.PaymentSession?.txnId">
+        <span class="pd-label">Transaction ID</span>
+        <span class="pd-value txn-id">{{ data?.PaymentSession?.txnId }}</span>
+      </div>
+    </div>
+
+    <div class="payment-hint-banner" *ngIf="isCODOrder() && data?.PaymentSession?.status !== 'SUCCESS'">
+      💵 <strong>COD order:</strong> Customer will pay <strong>₹{{ data?.FinalCartPrice }}</strong>
+      in cash at delivery. Use the <strong>"Collect COD Payment"</strong> button below once cash is collected.
+    </div>
+
+    <div class="payment-hint-banner online" *ngIf="!isCODOrder() && data?.PaymentSession?.status === 'SUCCESS'">
+      💳 <strong>Online payment received.</strong> Verify delivery via OTP from the customer at handover.
+    </div>
+
+    <div class="payment-hint-banner warning"
+         *ngIf="!isCODOrder() && data?.PaymentSession?.status !== 'SUCCESS'">
+      ⚠️ <strong>Payment not completed yet.</strong> Status: {{ data?.PaymentSession?.status }}.
+      Confirm payment before processing this order.
+    </div>
+
   </div>
 
   <!-- Shipping Address -->
   <div class="card" *ngIf="data?.UserDetails">
     <p class="label text-primary">Shipping address</p>
-
-    <p class="address-name" *ngIf="data?.UserDetails?.UserName">
-      {{ data.UserDetails.UserName }}
-    </p>
-
-    <p class="address-type" *ngIf="data?.UserDetails?.AddressType">
-      Address Type: {{ data.UserDetails.AddressType }}
-    </p>
-
-    <p class="address-name" *ngIf="data?.UserDetails?.AddresserName">
-      Addresser: {{ data.UserDetails.AddresserName }}
-    </p>
-
-    <p class="address-lines" *ngIf="data?.UserDetails?.ManualAddress">
-      Manual Address: {{ data.UserDetails.ManualAddress }}
-    </p>
-
-    <p class="address-number" *ngIf="data?.UserDetails?.AddresserNumber">
-      Addresser Number: {{ data.UserDetails.AddresserNumber }}
-    </p>
-
-    <p class="address-street" *ngIf="data?.UserDetails?.Street?.trim()">
-      Street: {{ data.UserDetails.Street }}
-    </p>
-
-    <p class="address-city" *ngIf="data?.UserDetails?.City">
-      City: {{ data.UserDetails.City }}
-    </p>
-
-    <p class="address-postal" *ngIf="data?.UserDetails?.PostalCode">
-      Postal Code: {{ data.UserDetails.PostalCode }}
-    </p>
-
-    <p class="address-state" *ngIf="data?.UserDetails?.State">
-      State: {{ data.UserDetails.State }}
-    </p>
-
-    <p class="address-country" *ngIf="data?.UserDetails?.Country">
-      Country: {{ data.UserDetails.Country }}
-    </p>
-
-    <p class="address-phone" *ngIf="data?.UserDetails?.Phone">
-      Phone: {{ data.UserDetails.Phone }}
-    </p>
-
-    <p class="address-email" *ngIf="data?.UserDetails?.Email">
-      Email: {{ data.UserDetails.Email }}
-    </p>
-
+    <p class="address-name" *ngIf="data?.UserDetails?.UserName">{{ data.UserDetails.UserName }}</p>
+    <p class="address-type" *ngIf="data?.UserDetails?.AddressType">Address Type: {{ data.UserDetails.AddressType }}</p>
+    <p class="address-name" *ngIf="data?.UserDetails?.AddresserName">Addresser: {{ data.UserDetails.AddresserName }}</p>
+    <p class="address-lines" *ngIf="data?.UserDetails?.ManualAddress">Manual Address: {{ data.UserDetails.ManualAddress }}</p>
+    <p class="address-number" *ngIf="data?.UserDetails?.AddresserNumber">Addresser Number: {{ data.UserDetails.AddresserNumber }}</p>
+    <p class="address-street" *ngIf="data?.UserDetails?.Street?.trim()">Street: {{ data.UserDetails.Street }}</p>
+    <p class="address-city" *ngIf="data?.UserDetails?.City">City: {{ data.UserDetails.City }}</p>
+    <p class="address-postal" *ngIf="data?.UserDetails?.PostalCode">Postal Code: {{ data.UserDetails.PostalCode }}</p>
+    <p class="address-state" *ngIf="data?.UserDetails?.State">State: {{ data.UserDetails.State }}</p>
+    <p class="address-country" *ngIf="data?.UserDetails?.Country">Country: {{ data.UserDetails.Country }}</p>
+    <p class="address-phone" *ngIf="data?.UserDetails?.Phone">Phone: {{ data.UserDetails.Phone }}</p>
+    <p class="address-email" *ngIf="data?.UserDetails?.Email">Email: {{ data.UserDetails.Email }}</p>
     <p class="address-coordinates" *ngIf="data?.UserDetails?.Latitude && data?.UserDetails?.Longitude">
-      Coordinates: {{ data.UserDetails.Latitude }},
-      {{ data.UserDetails.Longitude }}
+      Coordinates: {{ data.UserDetails.Latitude }}, {{ data.UserDetails.Longitude }}
     </p>
   </div>
 
+  <!-- ============== ORDER-LEVEL ACTIONS ============== -->
+  <div class="card order-actions-card"
+       *ngIf="data && (canShowBulkActions() || hasAnyOutForDelivery() || canCollectCOD())">
+
+    <p class="label text-primary mb-2">Order Actions</p>
+
+    <div class="bulk-update-section" *ngIf="canShowBulkActions()">
+      <div class="bulk-update-row">
+        <label class="action-label">Update ALL products to:</label>
+
+        <select class="form-select status-select" [(ngModel)]="bulkNextStatus">
+          <option value="">-- Select Status --</option>
+          <option *ngFor="let s of getBulkAllowedStatuses()" [value]="s">
+            {{ s }}
+          </option>
+        </select>
+
+        <input
+          *ngIf="bulkNextStatus === 'CANCELED'"
+          class="form-control reason-input"
+          type="text"
+          placeholder="Reason (optional)"
+          [(ngModel)]="bulkCancelReason" />
+
+        <button
+          class="action-btn bulk"
+          [disabled]="!bulkNextStatus || bulkUpdating"
+          (click)="bulkUpdateStatus()">
+          ⚡ {{ bulkUpdating ? 'Updating...' : 'Update All Products' }}
+        </button>
+      </div>
+      <small class="hint">
+        Applies the selected status to <strong>every active product</strong> in this order.
+      </small>
+    </div>
+
+    <hr *ngIf="canShowBulkActions() && (hasAnyOutForDelivery() || canCollectCOD())" class="my-3"/>
+
+    <div class="order-actions-buttons">
+
+      <button
+        *ngIf="!isCODOrder() && hasAnyOutForDelivery()"
+        class="action-btn primary"
+        (click)="openFullOrderOtp()">
+        🔐 Verify Full Order (Send OTP)
+      </button>
+
+      <button
+        *ngIf="canCollectCOD()"
+        class="action-btn cod"
+        [disabled]="codCollectLoading"
+        (click)="collectCOD()">
+        💰 {{ codCollectLoading ? 'Collecting...' : 'Collect COD Payment' }}
+      </button>
+    </div>
+  </div>
 
 </div>
 
@@ -85,15 +145,15 @@
 
   <div class="product-card" *ngFor="let product of data?.Products; let idx = index">
 
-    <!-- Product Header -->
     <div class="product-header">
       <div class="product-left" (click)="toggleAccordion(idx)">
-        <img [src]="getImageUrl(product?.ProductData?.VariantProductInfo?.VariantProductImage?.[0])" alt="Product Image"
-          class="product-img">
+        <img [src]="getImageUrl(product?.ProductData?.VariantProductInfo?.VariantProductImage?.[0])"
+             alt="Product Image" class="product-img">
 
         <div>
           <h3>{{ product?.ProductData?.ProductInfo?.ProductName }}</h3>
-          <p class="variant text-primary">Variant: {{ product?.ProductData?.VariantProductInfo?.VariantProductName }}
+          <p class="variant text-primary">
+            Variant: {{ product?.ProductData?.VariantProductInfo?.VariantProductName }}
           </p>
           <p class="qty text-primary">Qty: {{ product?.Quantity }}</p>
           <p class="price text-primary">Price: ₹ {{ product?.FinalPrice | number }}</p>
@@ -104,30 +164,18 @@
         </div>
       </div>
 
-
-
       <div class="product-right">
-
         <span class="toggle-btn" (click)="toggleAccordion(idx)">
           {{ expandedIndex === idx ? 'See Less' : 'See More' }}
         </span>
       </div>
-
     </div>
 
-
-
-    <!-- Accordion Content -->
     <div class="accordion-content" *ngIf="expandedIndex === idx">
-
-      <!-- Status Timeline -->
 
       <div class="card shadow-sm mb-3" *ngIf="product?.OrderStatus?.length">
         <div class="card-header bg-light fw-semibold d-flex justify-content-between align-items-center">
-          <span>
-            Order Status for {{ product.ProductName || product.Id }}
-          </span>
-
+          <span>Order Status for {{ product.ProductName || product.Id }}</span>
           <button class="journey-btn" (click)="toggleJourney(idx)">
             {{ showFullJourney[idx] ? 'Hide Journey' : 'View Full Journey' }}
           </button>
@@ -138,142 +186,117 @@
             *ngFor="let timeline of (showFullJourney[idx] ? getTimelineStatuses(product.OrderStatus) : [getTimelineStatuses(product.OrderStatus)[0]])"
             class="status-timeline">
             <div *ngFor="let s of timeline; let i = index" class="status-step" [ngClass]="{
-             completed: isCompleted(s.Status, { OrderStatus: timeline }),
-             active: isActive(s.Status, { OrderStatus: timeline }),
-             canceled: isCanceled(s.Status, { OrderStatus: timeline }),
-              returned: isReturned(s.Status)
-           }">
-
+                completed: isCompleted(s.Status, { OrderStatus: timeline }),
+                active: isActive(s.Status, { OrderStatus: timeline }),
+                canceled: isCanceled(s.Status, { OrderStatus: timeline }),
+                returned: isReturned(s.Status)
+              }">
               <div class="circle">
                 <span *ngIf="isCompleted(s.Status, { OrderStatus: timeline })">✓</span>
                 <span *ngIf="isActive(s.Status, { OrderStatus: timeline })">⟳</span>
                 <span *ngIf="isCanceled(s.Status, { OrderStatus: timeline })">✕</span>
                 <span *ngIf="isReturned(s.Status)">↩</span>
               </div>
-
               <div class="label">{{ s.Status }}</div>
               <small>{{ s.StatusAt | date:'MMM d, y, h:mm a' }}</small>
-
               <div class="line" *ngIf="i !== timeline.length - 1"></div>
             </div>
           </div>
         </div>
       </div>
 
+      <div class="status-action-panel" *ngIf="canShowStatusActions(product) || canRequestProductOtp(product)">
+        <h5 class="panel-title">Manage Status (This Product Only)</h5>
 
+        <div class="action-row" *ngIf="canShowStatusActions(product)">
+          <label class="action-label">Next Status:</label>
 
+          <select class="form-select status-select" [(ngModel)]="selectedNextStatus[product._id]">
+            <option value="">-- Select --</option>
+            <option *ngFor="let s of getNextAllowedStatuses(product)" [value]="s">
+              {{ s }}
+            </option>
+          </select>
 
+          <input
+            *ngIf="selectedNextStatus[product._id] === 'CANCELED'"
+            class="form-control reason-input"
+            type="text"
+            placeholder="Reason for cancellation"
+            [(ngModel)]="cancelReason[product._id]" />
 
+          <button
+            class="action-btn update"
+            [disabled]="!selectedNextStatus[product._id] || statusUpdating[product._id]"
+            (click)="updateStatus(product)">
+            {{ statusUpdating[product._id] ? 'Updating...' : 'Update Status' }}
+          </button>
+        </div>
+
+        <div class="action-row" *ngIf="canRequestProductOtp(product)">
+          <button class="action-btn primary" (click)="openProductOtp(product)">
+            🔐 Verify Delivery (Send OTP)
+          </button>
+          <small class="hint">OTP will be sent to customer's phone for this product.</small>
+        </div>
+      </div>
 
       <div class="product-service" *ngIf="product?.ProductFreeServices?.length">
         <div class="service-header free" (click)="freeServiceOpen = !freeServiceOpen">
-
-          <span class="service-title free">
-            Free Product Services
-          </span>
-
-          <span class="service-amount free">
-            ₹ {{ getTotalServiceAmount(product?.ProductFreeServices) }}
-          </span>
-
-          <span class="toggle-icon">
-            {{ freeServiceOpen ? '−' : '+' }}
-          </span>
-
+          <span class="service-title free">Free Product Services</span>
+          <span class="service-amount free">₹ {{ getTotalServiceAmount(product?.ProductFreeServices) }}</span>
+          <span class="toggle-icon">{{ freeServiceOpen ? '−' : '+' }}</span>
         </div>
-
         <div class="service-body" *ngIf="freeServiceOpen">
           <div class="service-card" *ngFor="let s of product.ProductFreeServices">
-
             <h4 class="service-name">
               {{ s.ServiceName }}
-              <span class="service-price free">
-                ₹ {{ s.ProductServiceAmount }}
-              </span>
+              <span class="service-price free">₹ {{ s.ProductServiceAmount }}</span>
             </h4>
-
-            <p class="service-head">
-              <strong>{{ s.Description?.Head }}</strong>
-            </p>
-
+            <p class="service-head"><strong>{{ s.Description?.Head }}</strong></p>
             <ul class="service-points">
               <li *ngFor="let p of s.Description?.Points">{{ p }}</li>
             </ul>
-
             <p class="service-text">{{ s.Description?.TextDescription }}</p>
-
             <p class="service-expiry">
               <strong>Expiry:</strong>
-              {{ s.ExpiryDate?.Day }}d
-              {{ s.ExpiryDate?.Month }}m
-              {{ s.ExpiryDate?.Year }}y
+              {{ s.ExpiryDate?.Day }}d {{ s.ExpiryDate?.Month }}m {{ s.ExpiryDate?.Year }}y
             </p>
-
             <div class="service-images" *ngIf="s.ServiceImages?.length">
               <img *ngFor="let img of s.ServiceImages" [src]="getImageUrl(img)" class="service-img" />
             </div>
-
           </div>
         </div>
       </div>
-
 
       <div class="product-service" *ngIf="product?.ProductServices?.length">
         <div class="service-header paid" (click)="paidServiceOpen = !paidServiceOpen">
-
-          <span class="service-title paid">
-            Paid Product Services
-          </span>
-
-          <span class="service-amount paid">
-            ₹ {{ getTotalServiceAmount(product?.ProductServices) }}
-          </span>
-
-          <span class="toggle-icon">
-            {{ paidServiceOpen ? '−' : '+' }}
-          </span>
-
+          <span class="service-title paid">Paid Product Services</span>
+          <span class="service-amount paid">₹ {{ getTotalServiceAmount(product?.ProductServices) }}</span>
+          <span class="toggle-icon">{{ paidServiceOpen ? '−' : '+' }}</span>
         </div>
-
         <div class="service-body" *ngIf="paidServiceOpen">
           <div class="service-card" *ngFor="let s of product.ProductServices">
-
             <h4 class="service-name">
               {{ s.ServiceName }}
-              <span class="service-price paid">
-                ₹ {{ s.ProductServiceAmount }}
-              </span>
+              <span class="service-price paid">₹ {{ s.ProductServiceAmount }}</span>
             </h4>
-
-            <p class="service-head">
-              <strong>{{ s.Description?.Head }}</strong>
-            </p>
-
+            <p class="service-head"><strong>{{ s.Description?.Head }}</strong></p>
             <ul class="service-points">
               <li *ngFor="let p of s.Description?.Points">{{ p }}</li>
             </ul>
-
             <p class="service-text">{{ s.Description?.TextDescription }}</p>
-
             <p class="service-expiry">
               <strong>Expiry:</strong>
-              {{ s.ExpiryDate?.Day }}d
-              {{ s.ExpiryDate?.Month }}m
-              {{ s.ExpiryDate?.Year }}y
+              {{ s.ExpiryDate?.Day }}d {{ s.ExpiryDate?.Month }}m {{ s.ExpiryDate?.Year }}y
             </p>
-
             <div class="service-images" *ngIf="s.ServiceImages?.length">
               <img *ngFor="let img of s.ServiceImages" [src]="getImageUrl(img)" class="service-img" />
             </div>
-
           </div>
         </div>
       </div>
 
-
-
-
-      <!-- Variant & Specs -->
       <div class="product-details text-primary">
         <p>
           <strong>Variant Fields: </strong>
@@ -281,60 +304,129 @@
             {{v.VariantName}}:{{v.VariantValue}} {{v.Extension}}
           </span>
         </p>
-
-        <p>
-          <strong>Specifications: </strong>
-          <span *ngFor="let s of product?.ProductData?.VariantProductInfo?.Specification">
-            {{s.SpecificationKey}} : {{s.SpecificationValue}}
-          </span>
-        </p>
+       
       </div>
 
     </div>
-
-
   </div>
-
 </div>
 
 
 <!-- PRICE SUMMARY -->
 <div class="price-summary-container">
-
-  <div class="header">
-    <h2>Price Summary</h2>
-  </div>
-
+  <div class="header"><h2>Price Summary</h2></div>
   <div class="saving-banner">
     <span class="save-icon">🔝</span>
     You are saving ₹ {{data?.TotalCartPrice - data?.DiscountCartPrice}}
   </div>
-
   <div class="summary-details">
-
     <div class="summary-row">
       <span class="label">Total Cart Price</span>
       <span class="value">₹ {{data?.TotalCartPrice}}</span>
     </div>
-
     <div class="summary-row discount">
       <span class="label">Discount</span>
-      <span class="value">-₹ {{data?.DiscountCartPrice}} </span>
+      <span class="value">-₹ {{data?.DiscountCartPrice}}</span>
     </div>
-
     <div class="summary-row subtotal">
       <span class="label">Sub Total</span>
-      <span class="value">₹ {{data?.FinalCartPrice}} </span>
+      <span class="value">₹ {{data?.FinalCartPrice}}</span>
     </div>
-
     <div class="summary-row">
       <span class="label">Shipping Charges</span>
-      <span class="value">₹ {{data?.ShippingCharges}} </span>
+      <span class="value">₹ {{data?.ShippingCharges}}</span>
     </div>
-
     <div class="summary-row total">
       <span class="label">You Pay</span>
-      <span class="value">₹ {{data?.FinalCartPrice}} </span>
+      <span class="value">₹ {{data?.FinalCartPrice}}</span>
+    </div>
+  </div>
+</div>
+
+
+<!-- ============ SINGLE PRODUCT OTP MODAL ============ -->
+<div class="otp-modal" *ngIf="productOtpModalOpen">
+  <div class="otp-modal-content">
+    <span class="close" (click)="closeProductOtp()">&times;</span>
+    <h3>Verify Product Delivery</h3>
+    <p class="otp-product-name">
+      {{ otpProduct?.ProductData?.ProductInfo?.ProductName }}
+    </p>
+
+    <div *ngIf="!productOtpSent">
+      <p class="otp-info">Click below to send OTP to the customer's phone.</p>
+      <button class="submit-btn"
+              [disabled]="productOtpLoading"
+              (click)="sendProductOtp()">
+        {{ productOtpLoading ? 'Sending...' : 'Send OTP to Customer' }}
+      </button>
+    </div>
+
+    <div *ngIf="productOtpSent">
+      <p class="otp-info">Enter the OTP shared by the customer:</p>
+      <input
+        type="text"
+        class="otp-input"
+        maxlength="6"
+        placeholder="Enter OTP"
+        [(ngModel)]="productOtpInput" />
+      <div class="otp-actions">
+        <button class="submit-btn"
+                [disabled]="productOtpLoading"
+                (click)="verifyProductOtp()">
+          {{ productOtpLoading ? 'Verifying...' : 'Verify & Deliver' }}
+        </button>
+        <button class="resend-btn"
+                [disabled]="productOtpLoading"
+                (click)="sendProductOtp()">
+          Resend OTP
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ============ FULL ORDER OTP MODAL ============ -->
+<div class="otp-modal" *ngIf="fullOrderOtpModalOpen">
+  <div class="otp-modal-content">
+    <span class="close" (click)="closeFullOrderOtp()">&times;</span>
+    <h3>Verify Full Order Delivery</h3>
+    <p class="otp-product-name">
+      Order: {{ data?.PaymentSession?.orderId }}
+    </p>
+
+    <div *ngIf="!fullOrderOtpSent">
+      <p class="otp-info">
+        This will send a single OTP covering all OUTFORDELIVERY products in this order.
+      </p>
+      <button class="submit-btn"
+              [disabled]="fullOrderOtpLoading"
+              (click)="sendFullOrderOtp()">
+        {{ fullOrderOtpLoading ? 'Sending...' : 'Send OTP to Customer' }}
+      </button>
+    </div>
+
+    <div *ngIf="fullOrderOtpSent">
+      <p class="otp-info">Enter the OTP shared by the customer:</p>
+      <input
+        type="text"
+        class="otp-input"
+        maxlength="6"
+        placeholder="Enter OTP"
+        [(ngModel)]="fullOrderOtpInput" />
+      <div class="otp-actions">
+        <button class="submit-btn"
+                [disabled]="fullOrderOtpLoading"
+                (click)="verifyFullOrderOtp()">
+          {{ fullOrderOtpLoading ? 'Verifying...' : 'Verify & Deliver' }}
+        </button>
+        <button class="resend-btn"
+                [disabled]="fullOrderOtpLoading"
+                (click)="sendFullOrderOtp()">
+          Resend OTP
+        </button>
+      </div>
     </div>
   </div>
 </div>

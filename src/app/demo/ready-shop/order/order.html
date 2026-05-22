@@ -48,6 +48,11 @@
                     <div class="status" [ngClass]="getStatusClass(order.PaymentSession.status)">
                         {{ order.PaymentSession.status }}
                     </div>
+                    <!-- Payment Gateway Badge -->
+                    <div class="status" [ngClass]="getGatewayClass(order.PaymentSession.paymentGateway)"
+                        *ngIf="order.PaymentSession.paymentGateway">
+                        {{ order.PaymentSession.paymentGateway }}
+                    </div>
                 </div>
 
                 <!-- Thumbnails -->

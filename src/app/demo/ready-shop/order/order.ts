@@ -110,5 +110,16 @@ export class Order implements OnInit {
     this.router.navigate(['ready-shop/orderdetails', product._id])
   }
 
+getGatewayClass(gateway: string) {
+  switch (gateway?.toUpperCase()) {
+    case 'COD':
+    case 'CASH ON DELIVERY':
+      return 'gateway-cod';
+    case 'PAYTM':
+      return 'gateway-paytm';
+    default:
+      return 'gateway-default';
+  }
+}
 
 }
